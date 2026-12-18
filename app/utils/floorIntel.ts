@@ -35,13 +35,39 @@ export function intelFromReport(def: MachineDef, report: ExactRtpReport): FloorI
 }
 
 /**
- * Exact-report options for "what does THIS bet do": stepper and Bally exact
- * math consume `coins` and recompute instantly; video's 24⁵ enumeration must
- * never be forked per bet (its per-coin RTP doesn't depend on it anyway).
+ * Exact-report options for "what does THIS bet do" to the EDGE: stepper, Bally
+ * and wheel exact math consume `coins` and recompute instantly (the wheel's
+ * topper only arms at max coins, so its RTP drops ~22 points below that).
+ * Video's 24⁵ enumeration is not forked per bet here — its per-coin RTP
+ * doesn't depend on the line count (see labReportOpts for volatility).
  */
 export function edgeOpts(def: MachineDef, coins: number | undefined): FloorIntelOptions {
   if (coins === undefined) return {}
-  return def.family === 'stepper' || def.family === 'bally-em' ? { coins } : {}
+  return def.family === 'stepper' || def.family === 'bally-em' || def.family === 'wheel' ? { coins } : {}
+}
+
+/**
+ * The one bet a machine accepts, or null when the player may choose 1..maxCoins.
+ * Fixed-bet video (ways / feature machines) and pachislo reject anything else
+ * in the engine; the cascade cabinet is a flat-bet machine whose Grand pays
+ * the whole meter regardless of stake, so a smaller bet would be a
+ * player-favourable game the cabinet never offers.
+ */
+export function requiredBet(def: MachineDef): number | null {
+  if (def.family === 'video' && def.fixedBet) return def.maxCoins
+  if (def.family === 'pachislo' || def.family === 'cascade') return def.maxCoins
+  return null
+}
+
+/**
+ * Sim Lab report options: like edgeOpts, plus the active line count for
+ * selectable-line video — RTP/coin is unchanged, but hit frequency and
+ * variance per coin are not (one line is far swingier per coin than 25).
+ */
+export function labReportOpts(def: MachineDef, coins: number | undefined): FloorIntelOptions {
+  if (coins === undefined) return {}
+  if (def.family === 'video' && def.betMode.kind === 'lines' && !def.fixedBet) return { coins }
+  return edgeOpts(def, coins)
 }
 
 const cache = new Map<string, FloorIntel>()

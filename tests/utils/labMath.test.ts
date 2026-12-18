@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { exactRtp } from '../../app/engine'
 import type { ExactRtpReport, MachineDef } from '../../app/engine'
 import { SEVENS_ABLAZE } from '../../app/machines/sevens-ablaze'
-import { edgeOpts } from '../../app/utils/floorIntel'
+import { edgeOpts, labReportOpts, requiredBet } from '../../app/utils/floorIntel'
+import { FLOOR } from '../../app/machines'
+import { createSimLabRun } from '../../app/engine/sessions'
 import { labExpectedMath } from '../../app/utils/labMath'
 
 // Hand-checkable fixture: $1 denom, 90% RTP, per-coin variance 25.
@@ -50,5 +52,48 @@ describe('edgeOpts', () => {
     expect(edgeOpts({ family: 'video' } as MachineDef, 10)).toEqual({})
     expect(edgeOpts({ family: 'pachislo' } as MachineDef, 2)).toEqual({})
     expect(edgeOpts(SEVENS_ABLAZE, undefined)).toEqual({})
+  })
+})
+
+describe('bet rules the Sim Lab must respect', () => {
+  const byId = (id: string) => FLOOR.find(m => m.id === id)!
+
+  it('edgeOpts forwards coins for the wheel: the topper only arms at max coins', () => {
+    const ww = byId('wonder-wheel')
+    expect(edgeOpts(ww, 1)).toEqual({ coins: 1 })
+    const low = exactRtp(ww, edgeOpts(ww, 1)).rtpPerCoin
+    const max = exactRtp(ww, edgeOpts(ww, ww.maxCoins)).rtpPerCoin
+    expect(max - low).toBeGreaterThan(0.2) // ~92.5% vs ~70.5%
+  })
+
+  it('requiredBet locks fixed-bet video, pachislo and the cascade to max coins', () => {
+    for (const id of ['dragons-hoard', 'thunder-vault', 'ruby-of-gargoyle', 'stock-rush', 'temple-of-gold']) {
+      expect(requiredBet(byId(id)), id).toBe(byId(id).maxCoins)
+    }
+    for (const id of ['wonder-wheel', 'canal-royale', 'diamond-doubler', 'sevens-ablaze', 'series-e-3line', 'series-e-multiplier']) {
+      expect(requiredBet(byId(id)), id).toBeNull()
+    }
+  })
+
+  it('labReportOpts carries the line count for selectable-line video only', () => {
+    expect(labReportOpts(byId('canal-royale'), 5)).toEqual({ coins: 5 })
+    expect(labReportOpts(byId('dragons-hoard'), 25)).toEqual({})
+    expect(labReportOpts(byId('wonder-wheel'), 2)).toEqual({ coins: 2 })
+  })
+
+  it('every floor machine runs in the Sim Lab at every bet the form can emit, with a real house edge', () => {
+    for (const def of FLOOR) {
+      const locked = requiredBet(def)
+      const bets = locked !== null ? [locked] : [1, def.maxCoins]
+      for (const bet of bets) {
+        const run = createSimLabRun(def, {
+          machineId: def.id, sessions: 3, seed: 1, startCredits: 200, bet, spinCap: 20, progressiveMode: 'static'
+        })
+        run.runBatch(3)
+        const edge = run.result().houseEdge
+        expect(edge, `${def.id} @ ${bet}`).toBeGreaterThan(0)
+        expect(edge, `${def.id} @ ${bet}`).toBeLessThan(0.35)
+      }
+    }
   })
 })
