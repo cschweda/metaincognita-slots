@@ -19,7 +19,10 @@ const EMOJI: Record<string, string> = {
 function onKey(e: KeyboardEvent): void {
   if (e.repeat || (e.code !== 'Space' && e.code !== 'Enter')) return
   const t = e.target as HTMLElement | null
-  if (t !== null && ['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return
+  // Leave native activation alone: Enter on a focused link must follow it.
+  if (t !== null && (['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'A', 'SUMMARY'].includes(t.tagName) || t.isContentEditable)) return
+  // Never spin behind an open dialog (PAR sheet).
+  if (document.querySelector('[role="dialog"][data-state="open"]') !== null) return
   e.preventDefault()
   if (c.phase.value === 'idle') void c.spin()
 }
@@ -229,7 +232,7 @@ const busy = computed(() => c.phase.value !== 'idle')
         </span>
         <span>payback <b>{{ c.fedCents.value > 0 ? c.paybackPct.value.toFixed(1) + '%' : '—' }}</b></span>
       </div>
-      <span class="tg-ledger-foot">→ settles toward ~90%. The 10% gap is the house edge — shown as a fact, taken from no one.</span>
+      <span class="tg-ledger-foot">→ settles toward ~91%. The 9% gap is the house edge — shown as a fact, taken from no one.</span>
     </div>
   </div>
 </template>

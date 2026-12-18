@@ -68,7 +68,8 @@ export type WinTier = 'none' | 'small' | 'medium' | 'big' | 'huge'
  */
 export function winTier(out: SpinOutcome): WinTier {
   if (out.totalPayout <= 0) return 'none'
-  const ratio = out.totalPayout / Math.max(1, out.coinsIn)
+  // Free games (coinsIn 0) are rated against the bet that bought the feature.
+  const ratio = out.totalPayout / Math.max(1, out.coinsIn > 0 ? out.coinsIn : out.coins)
   if (ratio < 1) return 'small'
   if (ratio < 4) return 'medium'
   if (ratio < 15) return 'big'

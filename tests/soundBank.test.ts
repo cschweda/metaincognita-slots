@@ -38,6 +38,12 @@ describe('winTier', () => {
     expect(winTier(out({ totalPayout: 250 }))).toBe('big')
     expect(winTier(out({ totalPayout: 2000 }))).toBe('huge')
   })
+
+  it('rates a free game against the bet that bought it, not against zero', () => {
+    // 15 credits on a free spin of a 25-credit machine is still under the bet
+    expect(winTier(out({ coinsIn: 0, coins: 25, totalPayout: 15 }))).toBe('small')
+    expect(winTier(out({ coinsIn: 0, coins: 25, totalPayout: 500 }))).toBe('huge')
+  })
 })
 
 describe('voiceFor', () => {
