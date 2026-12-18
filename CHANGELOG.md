@@ -5,7 +5,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-18
+
+A correctness release: an assessment of the whole app, and everything it found
+that could be fixed without a design decision. No machine's math or RTP changed.
+
+### Added
+- **Break-even meter on the PAR sheet.** For the single-meter progressives
+  (Sevens Ablaze, Series E Multiplier) the Exact math tab now states the meter
+  value at which a max-coin bet returns exactly 100%, where the meter resets
+  and caps, and how far the live meter is from break-even. Sevens Ablaze's
+  history has always said this was computable; now the cabinet computes it.
+- **End session asks first.** The button turns into "End and clear this
+  session? End it / Keep playing" in the same place, so a session is never
+  destroyed by a stray click.
+- The bottom bar carries the version string and a "play money only — bankrolls
+  are fictitious" line.
+- README: badges under the share image, the play-money disclaimer as a
+  blockquote, and a family footer linking the whole suite.
+
 ### Changed
+- The Bally Series E machines are dated 1979 throughout. The sources disagree
+  (the UI said 1979, the definitions carried the 1981 parts catalog's date);
+  the older date is used and the catalog stays cited as a source.
 - **`pnpm verify` checks every bet level that changes a machine's math**, not
   just the headline one: 21 rows instead of 11 (Wonder Wheel at 1, 2 and 3
   coins, the Bally three-liner at each line count, and so on). The bet rules
@@ -13,6 +35,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The CSP smoke test now boots a cabinet page from a cold deep link and runs a
   real Sim Lab simulation, so the simulation worker is proven under the
   production policy.
+
+### Security
+- Vite updated to 7.3.8 for the dev-server remote code execution advisory
+  GHSA-p4f5-76q4-ffq7 (CVE-2026-140097). Dev-only; the deployed site was never
+  affected.
 
 ### Fixed
 - Money of $1,000 and over keeps its cents ("$1,000.50") instead of rounding

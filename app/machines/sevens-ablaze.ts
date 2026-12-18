@@ -56,6 +56,6 @@ export const SEVENS_ABLAZE: StepperMachineDef = {
     feedRate: 0.01
   },
   history: 'A Blazing 7s-style two-coin progressive stepper. One percent of every coin in feeds the meter; '
-    + 'the flaming sevens only pay it on the second coin. Because the meter grows while the odds stay '
-    + 'fixed, the machine\'s return climbs with it: the PAR sheet shows the exact figure at the reset value.'
+    + 'the flaming sevens only pay it on the second coin. The meter\'s break-even point — where this becomes '
+    + 'a positive-EV machine — is computable, and the PAR sheet computes it for you.'
 }

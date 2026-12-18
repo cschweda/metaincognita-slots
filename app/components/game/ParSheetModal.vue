@@ -5,7 +5,8 @@ import { exactRtpAsync } from '~/utils/rtpClient'
 import { crashOdds } from '~/engine/blackjackReelRtp'
 import { bonusEv, bonusOdds } from '~/engine/lockReelRtp'
 import { pachisloBonusValues } from '~/engine/pachisloRtp'
-import { formatOdds, formatPercent } from '~/utils/format'
+import { breakEvenMeter } from '~/engine/breakEven'
+import { formatCredits, formatOdds, formatPercent } from '~/utils/format'
 import type { ExactRtpReport, MachineDef } from '~/engine'
 
 const props = defineProps<{ open: boolean }>()
@@ -41,6 +42,13 @@ watch([() => props.open, def, tab], async ([open, d, t]) => {
   report.value = result
   computing.value = false
 }, { immediate: true })
+
+// Break-even meter (single-meter progressives): where max-coin play turns +EV.
+const breakEven = computed(() => def.value === null ? null : breakEvenMeter(def.value))
+const liveMeter = computed<number | null>(() => {
+  const p = store.currentState?.progressive
+  return p !== null && p !== undefined && (p.kind === 'percent' || p.kind === 'single') ? Math.floor(p.value) : null
+})
 
 interface StripRow { symbol: string, label: string, counts: number[], weights?: number[] }
 const stripRows = computed<StripRow[]>(() => {
@@ -470,6 +478,38 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
                   {{ Math.sqrt(report.variancePerCoin).toFixed(2) }} sd
                 </div>
               </div>
+            </div>
+            <div
+              v-if="breakEven"
+              data-test="break-even"
+              class="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-neutral-300 space-y-1"
+            >
+              <div class="text-[10px] uppercase tracking-widest text-amber-400/90">
+                Break-even meter
+              </div>
+              <p v-if="breakEven.reachable">
+                At max coins this machine returns exactly 100% when the jackpot meter reads
+                <span class="font-mono text-amber-300">{{ formatCredits(Math.ceil(breakEven.meterCredits)) }}</span>
+                credits. Above that the bet is briefly in the player's favor; the meter resets to
+                <span class="font-mono">{{ formatCredits(breakEven.resetCredits) }}</span> after a hit
+                and stops growing at <span class="font-mono">{{ formatCredits(breakEven.maxCredits) }}</span>
+                ({{ formatPercent(breakEven.rtpAtMax, 1) }} there).
+              </p>
+              <p v-else>
+                The jackpot meter would have to read
+                <span class="font-mono text-amber-300">{{ formatCredits(Math.ceil(breakEven.meterCredits)) }}</span>
+                credits for a max-coin bet to return 100%, but it stops growing at
+                <span class="font-mono">{{ formatCredits(breakEven.maxCredits) }}</span>
+                ({{ formatPercent(breakEven.rtpAtMax, 1) }} there): this machine never turns in the player's favor.
+              </p>
+              <p
+                v-if="liveMeter !== null"
+                class="text-neutral-400"
+              >
+                Meter now: <span class="font-mono text-neutral-200">{{ formatCredits(liveMeter) }}</span>
+                — {{ liveMeter >= breakEven.meterCredits ? 'above break-even' : `${formatCredits(Math.ceil(breakEven.meterCredits) - liveMeter)} short of break-even` }}.
+                The exact figures above use the reset value.
+              </p>
             </div>
             <table class="w-full text-xs font-mono">
               <thead>
