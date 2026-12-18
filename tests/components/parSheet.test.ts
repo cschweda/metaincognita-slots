@@ -48,6 +48,25 @@ describe('ParSheetModal', () => {
     expect(wrapper.text()).toMatch(/Bell\s*×\s*5/) // reel-1 composition
   })
 
+  it('sevens-ablaze: the math tab states the break-even meter the history promises', async () => {
+    const { wrapper } = setup('sevens-ablaze')
+    await wrapper.find('[data-test="tab-math"]').trigger('click')
+    await new Promise(resolve => setTimeout(resolve, 80))
+    await wrapper.vm.$nextTick()
+    const box = wrapper.find('[data-test="break-even"]')
+    expect(box.exists()).toBe(true)
+    expect(box.text()).toMatch(/3,5\d\d/) // ~3,5xx credits
+    expect(box.text()).toContain('short of break-even') // a fresh meter sits at reset (2,000)
+  })
+
+  it('a machine with no single meter shows no break-even box', async () => {
+    const { wrapper } = setup('diamond-doubler')
+    await wrapper.find('[data-test="tab-math"]').trigger('click')
+    await new Promise(resolve => setTimeout(resolve, 80))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-test="break-even"]').exists()).toBe(false)
+  })
+
   it('stepper: strips tab includes Telnaes virtual weights', async () => {
     const { wrapper } = setup('diamond-doubler')
     await wrapper.find('[data-test="tab-strips"]').trigger('click')
