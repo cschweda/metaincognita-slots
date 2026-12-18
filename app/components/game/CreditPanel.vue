@@ -20,16 +20,22 @@ const denomTag = computed(() => store.currentDef ? denominationLabel(store.curre
         <div class="text-[10px] uppercase tracking-widest text-neutral-400">
           Credits
         </div>
-        <div class="text-2xl text-amber-300">
-          {{ formatCredits(store.creditBalance) }}
+        <div
+          data-test="credits"
+          class="text-2xl text-amber-300"
+        >
+          {{ formatCredits(store.shownCreditBalance) }}
         </div>
       </div>
       <div>
         <div class="text-[10px] uppercase tracking-widest text-neutral-400">
           Bankroll
         </div>
-        <div class="text-sm text-emerald-400">
-          {{ formatCents(store.bankrollCents) }}
+        <div
+          data-test="bankroll"
+          class="text-sm text-emerald-400"
+        >
+          {{ formatCents(store.shownBankrollCents) }}
         </div>
       </div>
     </div>
