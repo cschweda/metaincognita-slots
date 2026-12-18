@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
+import { APP_VERSION } from '~/utils/version'
 
 const store = useSlotsStore()
 const route = useRoute()
@@ -102,18 +103,29 @@ const navItems = [
           <span>{{ item.label }}</span>
         </NuxtLink>
       </div>
-      <a
-        href="https://github.com/cschweda/metaincognita-slots"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-neutral-600 hover:text-neutral-400 transition-colors"
-        aria-label="Source on GitHub"
-      >
-        <UIcon
-          name="i-lucide-github"
-          class="w-3.5 h-3.5"
-        />
-      </a>
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Below 768px the bar has no room; sr-only keeps the disclaimer in the a11y tree. -->
+        <span
+          data-test="play-money"
+          class="text-[10px] text-neutral-400 max-md:sr-only"
+        >Play money only — bankrolls are fictitious</span>
+        <span
+          data-test="app-version"
+          class="text-[10px] font-mono text-neutral-400 max-sm:hidden"
+        >v{{ APP_VERSION }}</span>
+        <a
+          href="https://github.com/cschweda/metaincognita-slots"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-neutral-600 hover:text-neutral-400 transition-colors"
+          aria-label="Source on GitHub"
+        >
+          <UIcon
+            name="i-lucide-github"
+            class="w-3.5 h-3.5"
+          />
+        </a>
+      </div>
     </nav>
   </div>
 </template>

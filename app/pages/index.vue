@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { FEATURED_ID, FLOOR } from '~/machines'
 import { formatCents } from '~/utils/format'
@@ -11,6 +11,12 @@ onMounted(() => {
   // direct navigation after reload: bring the session back silently
   if (store.phase === 'floor' && store.peekSavedSession()) store.resume()
 })
+
+const confirmingEnd = ref(false)
+function endSession() {
+  confirmingEnd.value = false
+  store.resetSession()
+}
 
 const FAMILY_ORDER = ['wheel', 'cascade', 'video', 'stepper', 'bally-em', 'pachislo'] as const
 const FAMILY_HEADING: Record<string, string> = {
@@ -101,15 +107,45 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
           >
             X-ray {{ store.settings.xray ? 'on' : 'off' }}
           </UButton>
+          <!-- Ending destroys the bankroll and history: always confirm first
+               (guidelines §5). Inline, same place, no modal to hunt for. -->
           <UButton
+            v-if="!confirmingEnd"
+            data-test="end-session"
             color="neutral"
             variant="ghost"
             size="xs"
             icon="i-lucide-rotate-ccw"
-            @click="store.resetSession()"
+            @click="confirmingEnd = true"
           >
             End session
           </UButton>
+          <span
+            v-else
+            class="flex items-center gap-1.5 text-xs text-neutral-300"
+            role="group"
+            aria-label="Confirm ending the session"
+          >
+            <span>End and clear this session?</span>
+            <UButton
+              data-test="end-session-confirm"
+              color="error"
+              variant="soft"
+              size="xs"
+              @click="endSession"
+            >
+              End it
+            </UButton>
+            <UButton
+              data-test="end-session-cancel"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              @click="confirmingEnd = false"
+            >
+              Keep playing
+            </UButton>
+          </span>
         </div>
       </div>
 
