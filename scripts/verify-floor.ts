@@ -6,12 +6,14 @@
  *   pnpm verify -- --spins 1000000  # custom N
  *   pnpm verify -- --seed 42
  *
- * Exit code 0 when every machine lands inside its 3.5-sigma band, 1 otherwise.
+ * Each machine is checked at every bet level that changes its math (see
+ * betLevelsToVerify). Exit code 0 when every row lands inside its 3.5-sigma
+ * band, 1 otherwise.
  */
 import { exactRtp } from '../app/engine'
 import { simulateMachine } from '../app/engine/simulate'
 import { validateMachineDef } from '../app/engine/validate'
-import type { MachineDef } from '../app/engine/types'
+import { betLevelsToVerify } from '../app/engine/betRules'
 import { FLOOR } from '../app/machines'
 
 function arg(name: string, fallback: number): number {
@@ -30,32 +32,21 @@ const seed = arg('seed', 20260612)
 
 const pct = (x: number) => (x * 100).toFixed(4).padStart(9) + '%'
 
-function coinsFor(def: MachineDef): number {
-  switch (def.family) {
-    case 'stepper': return def.maxCoins
-    case 'bally-em': return def.payMode === 'lines' ? 1 : def.maxCoins
-    case 'video': return def.maxCoins
-    case 'pachislo': return def.maxCoins
-    case 'blackjack-reel': return def.maxCoins
-    case 'lock-reel': return def.maxCoins
-    case 'cascade': return def.maxCoins
-    case 'wheel': return def.maxCoins
-    default: {
-      const exhaustive: never = def
-      throw new Error(`unhandled family ${(exhaustive as MachineDef).family}`)
-    }
-  }
-}
-
 console.log('=== metaincognita-slots floor verification ===')
 console.log(`spins/machine: ${spins.toLocaleString()}   base seed: ${seed}\n`)
 console.log('machine               coins   exact RTP    sim RTP      Δ           HF exact     HF sim      jackpots  σ-band')
 
 let allPass = true
 
-FLOOR.forEach((def, i) => {
+// Every legal bet level that changes the math is checked, not just the headline
+// one: max-coin gates (Wonder Wheel, the at-max progressives) and multi-line
+// joints only show up below or above it.
+const cases = FLOOR.flatMap((def) => {
   validateMachineDef(def)
-  const coins = coinsFor(def)
+  return betLevelsToVerify(def).map(coins => ({ def, coins }))
+})
+
+cases.forEach(({ def, coins }, i) => {
   const exact = exactRtp(def, { coins })
   let rtp: number
   let hf: number
@@ -113,6 +104,6 @@ console.log('\njackpots = progressive METER hits only (Bally dual/single, Sevens
 console.log('Pachislo REG/BIG are bonus flags, not progressives; stock-rush reports at its default')
 console.log(`odds level (4) with a block-empirical sigma. Spins are CYCLES: base/normal games. PASS requires RTP and HF inside 3.5-sigma.`)
 console.log(allPass
-  ? '\nPASS: every machine is inside its 3.5-sigma statistical band.'
+  ? '\nPASS: every machine, at every checked bet, is inside its 3.5-sigma statistical band.'
   : '\nFAIL: at least one machine fell outside its band — engine bug or band misconfiguration.')
 process.exit(allPass ? 0 : 1)

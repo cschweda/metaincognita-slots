@@ -16,6 +16,7 @@ export { exactRtp } from './exactRtp'
 export type { ExactRtpReport } from './exactRtp'
 export { nearMisses } from './nearMiss'
 export { validateMachineDef } from './validate'
+export { requiredBet, betLevelsToVerify } from './betRules'
 export { initProgressiveState, addCoinToProgressive, feedProgressive } from './progressive'
 export { freshBlackjackState, freshLockState } from './sessionState'
 
