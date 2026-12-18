@@ -70,6 +70,6 @@ export const DRAGONS_HOARD: VideoMachineDef = {
   progressive: null,
   history: 'A 243-ways game in the Reel Power lineage: no paylines — any symbol adjacent left to '
     + 'right pays, multiplied by how many of it land on each reel. Stacked pearl wilds on the middle '
-    + 'reels and retriggerable free spins make it the loosest machine on this floor at 94.0% — '
+    + 'reels and retriggerable free spins make it the loosest video machine on this floor at 94.0% — '
     + 'machine-choosing literacy starts with reading numbers like that off the PAR sheet.'
 }

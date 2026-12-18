@@ -5,6 +5,40 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Wonder Wheel: the wheel no longer vanishes mid-spin.** The reel animation was
+  ending the free topper spin after about 1.5 s, tearing the overlay down before
+  the 4.2 s wheel landed, so "The wheel pays N credits" never appeared. The wheel
+  now owns its own reveal. The overlay also waits for the arming spin's reels to
+  land, so you see the WHEEL symbol arrive before the wheel takes the window.
+- **Sim Lab respects each machine's bet rules.** Dragon's Hoard, Thunder Vault,
+  Ruby of Gargoyle and Stock Rush only take their full bet and used to error at
+  anything else; Temple of Gold is a flat-bet machine whose Grand pays the whole
+  meter, so a 1-credit bet simulated a 110% game the cabinet never offers. The
+  bet field now locks to the required bet on those machines and starts at max
+  coins on the rest.
+- **Wonder Wheel below max coins shows its real edge.** The Sim Lab's model
+  panel and the History page's expected-loss line used the max-coin 92.49% for
+  1- and 2-coin bets; the true figure there is 70.53%.
+- **Canal Royale's ±1σ follows the line count.** The Sim Lab model used the
+  25-line variance at every bet; one line is about 3.6× swingier per coin.
+- The Sim Lab says why Stock Rush's short sessions measure below its long-run
+  RTP (bonuses left in stock when the session ends), and caps spin cap and
+  session count at one million each.
+- **Keyboard:** Enter on a focused link follows the link instead of spinning,
+  and Space no longer spins a paid game behind the open PAR sheet.
+- Wheel spins are labelled "Wheel spin" in History (they reloaded as "Base").
+- A free-spin win smaller than the bet no longer gets the biggest fanfare.
+- Dragon's Hoard no longer links to the hold-and-spin explainer (it has no hold
+  and spin), and is described as the loosest *video* machine.
+- Copy brought in line with the code: Temple of Gold's ledger says ~91% / 9%
+  (exact 90.90%), Sevens Ablaze no longer promises a break-even calculator, the
+  glossary's "Stock" matches the engine, the "five million spins on every
+  build" claims say what the pipelines run, and the README's status, verify
+  count, Featured machine and audio notes are current.
+- `/learn/myths`, `/learn/volatility`, `/learn/psychology` and `/history` are
+  listed for prerender instead of relying on the link crawler.
+
 ## [0.17.0] - 2026-07-14
 
 ### Added
