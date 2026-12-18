@@ -153,8 +153,12 @@ export function simulateSession(
     // Deliberate asymmetry: a pachislo `bonus` that is still pending at the spin
     // cap is NOT force-drained here.  Unlike video free-spins, pachislo bonus
     // rounds are cost-bearing (nextSpinCost > 0), so force-playing them could
-    // overspend a bankroll that is already at rest.  The abandoned-tail EV is
-    // statistically negligible and matches the spec's stance.
+    // overspend a bankroll that is already at rest.  The abandoned tail (a
+    // pending bonus plus any flags still queued in stock) is NOT negligible for
+    // short sessions — at a 400-game cap Stock Rush measures ~84% against its
+    // 91.5% long-run RTP, converging by a few thousand games.  That is what a
+    // real player who walks away from a stock machine leaves behind, and the
+    // Sim Lab's model panel says so.
     while (state.videoFeature !== null || state.wheel?.pending === true) applySpin()
   }
 

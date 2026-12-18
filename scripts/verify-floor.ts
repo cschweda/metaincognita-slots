@@ -109,7 +109,7 @@ FLOOR.forEach((def, i) => {
   )
 })
 
-console.log('\njackpots = progressive METER hits only (Bally dual/single, Thunder Vault Grand).')
+console.log('\njackpots = progressive METER hits only (Bally dual/single, Sevens Ablaze, and the video/cascade Grands).')
 console.log('Pachislo REG/BIG are bonus flags, not progressives; stock-rush reports at its default')
 console.log(`odds level (4) with a block-empirical sigma. Spins are CYCLES: base/normal games. PASS requires RTP and HF inside 3.5-sigma.`)
 console.log(allPass

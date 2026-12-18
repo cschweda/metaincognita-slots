@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { useSimWorker } from '~/composables/useSimWorker'
 import type { SimRunParams } from '~/composables/useSimWorker'
 import { useExactRtp } from '~/composables/useExactRtp'
-import { edgeOpts } from '~/utils/floorIntel'
+import { labReportOpts } from '~/utils/floorIntel'
 import { labExpectedMath } from '~/utils/labMath'
 import { FLOOR } from '~/machines'
 import LabForm from '~/components/lab/LabForm.vue'
@@ -21,7 +21,7 @@ const { running, progress, completed, total, result, error, run, cancel } = useS
 // Live expected math (§2.5): recomputed as the form changes, before any run.
 const params = ref<SimRunParams | null>(null)
 const def = computed(() => params.value === null ? null : FLOOR.find(m => m.id === params.value!.machineId) ?? null)
-const report = useExactRtp(() => def.value, () => def.value === null ? {} : edgeOpts(def.value, params.value?.bet))
+const report = useExactRtp(() => def.value, () => def.value === null ? {} : labReportOpts(def.value, params.value?.bet))
 const model = computed(() => {
   if (def.value === null || report.value === null || params.value === null) return null
   return labExpectedMath(def.value, report.value, params.value)

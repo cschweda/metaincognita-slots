@@ -14,6 +14,12 @@ export interface ReelSpinOptions {
   visibleRows: number
   grid: () => string[][] // resolved visible grid [reel][row]
   filler: () => string[] // candidate ids shown while spinning
+  /**
+   * True when the spin that just started is NOT a reel spin and another
+   * surface owns its reveal (Wonder Wheel's topper). Read after the outcome is
+   * booked; when true this composable stays settled and never calls revealDone.
+   */
+  skip?: () => boolean
 }
 
 export function useReelSpin(opts: ReelSpinOptions) {
@@ -66,6 +72,7 @@ export function useReelSpin(opts: ReelSpinOptions) {
   watch(() => store.spinning, (spinning) => {
     clearTimers()
     if (!spinning) return
+    if (opts.skip?.() === true) return
     if (reduced.value) {
       settle()
       store.revealDone()

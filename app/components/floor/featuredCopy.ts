@@ -36,7 +36,7 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
       'Tumbling reels — wins cascade, the multiplier climbs',
       'FREE PLAY — spin forever, lose nothing',
       'A trick-exposer X-rays every single spin',
-      'Honest ledger · ~90% RTP shown, taken from no one'
+      'Honest ledger · ~91% RTP shown, taken from no one'
     ],
     playLabel: '▼ Play Temple of Gold',
     meta: '$0.01/credit · free play · the honest machine'

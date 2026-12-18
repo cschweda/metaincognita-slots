@@ -24,11 +24,19 @@ const grid = computed<string[][]>(() => {
   return d.physicalStrips.map(s => [s[s.length - 1]!, s[0]!, s[1]!])
 })
 const fillerIds = computed(() => Object.keys(def.value?.symbols ?? {}))
+// The free topper spin is the WHEEL's to animate: the reels stay put and the
+// overlay alone releases the session (revealDone) after its landing hold.
+const isWheelSpin = (): boolean => {
+  const out = store.lastOutcome
+  return out !== null && out.machineId === def.value?.id
+    && out.featureEvents.some(e => e.type === 'wheel-landed')
+}
 const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
   reelCount: () => 3,
   visibleRows: 3,
   grid: () => grid.value,
-  filler: () => fillerIds.value
+  filler: () => fillerIds.value,
+  skip: isWheelSpin
 })
 
 const WINDOW_W = 3 * REEL_CELL_PX + 2 * REEL_GAP_PX
@@ -47,12 +55,11 @@ const paylineWin = computed(() => wins.value.length > 0)
 const { iconFor, labelFor } = useReelSymbols(def)
 
 const wheelPending = computed(() => store.currentState?.wheel?.pending === true)
-const wheelResolving = computed(() => {
-  const out = store.lastOutcome
-  return store.spinning && out !== null && out.machineId === def.value?.id
-    && out.featureEvents.some(e => e.type === 'wheel-landed')
-})
-const overlayActive = computed(() => wheelPending.value || wheelResolving.value)
+const wheelResolving = computed(() => store.spinning && isWheelSpin())
+// The engine arms the topper the instant the arming spin is drawn; the overlay
+// waits for that spin's reels to land (spinning → false) so the player sees
+// the WHEEL symbol arrive before the wheel takes the window.
+const overlayActive = computed(() => (wheelPending.value && !store.spinning) || wheelResolving.value)
 
 const wasted = computed(() => {
   const out = store.lastOutcome

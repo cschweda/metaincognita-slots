@@ -62,6 +62,10 @@ export default defineNuxtConfig({
         '/learn/cascade-tumble',
         '/learn/pachislo',
         '/learn/ldw-near-miss',
+        '/learn/myths',
+        '/learn/volatility',
+        '/learn/psychology',
+        '/history',
         '/learn/glossary'
       ]
     }

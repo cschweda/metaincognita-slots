@@ -1,7 +1,8 @@
 [build]
   # Deploy gate: a push that fails lint, typecheck, tests, or the RTP
   # reconciliation must not deploy. Netlify builds independently of GitHub CI
-  # (no branch protection), so it runs the same gates itself — verify at 250k
+  # (no branch protection), so it runs the core gates itself (CI adds coverage thresholds and the
+  # CSP smoke) — verify at 250k
   # spins/machine keeps the build fast; the 3.5σ gate still catches gross
   # breaks (CI's deeper 1M-spin run happens in parallel on GitHub).
   command = "pnpm lint && pnpm typecheck && pnpm test && pnpm verify -- --spins 250000 && pnpm generate"

@@ -86,7 +86,7 @@ const symbolRows = computed(() => {
         See the math
       </h2>
       <p>Flip <b>🔬 X-ray</b> (top right) to break down the <i>last spin</i> link by link — every cascade, every multiplier, every cent.</p>
-      <p>Open the <b>PAR sheet</b> for the full paytable and the exact, computed return (a real absorbing-Markov enumeration, re-checked every build against a 5-million-spin simulation).</p>
+      <p>Open the <b>PAR sheet</b> for the full paytable and the exact, computed return (a real absorbing-Markov enumeration, re-checked on every build against a seeded simulation of the whole floor).</p>
     </section>
 
     <p class="cx-foot">

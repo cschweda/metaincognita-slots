@@ -28,7 +28,10 @@ function onKeydown(e: KeyboardEvent) {
   const isEnter = e.code === 'Enter'
   if (!isSpace && !isEnter) return
   const target = e.target as HTMLElement | null
-  if (target !== null && ['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+  // Leave native activation alone: Enter on a focused link must follow it.
+  if (target !== null && (['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'A', 'SUMMARY'].includes(target.tagName) || target.isContentEditable)) return
+  // Never spin (and debit) behind an open dialog such as the PAR sheet.
+  if (typeof document !== 'undefined' && document.querySelector('[role="dialog"][data-state="open"]') !== null) return
   if (store.currentDef?.family === 'pachislo') return // pachislo spins via its own controls
   if (store.currentDef?.family === 'cascade') return // cascade spins via its own cabinet
   if (store.currentDef?.family === 'blackjack-reel') {

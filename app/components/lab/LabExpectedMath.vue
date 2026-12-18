@@ -83,12 +83,13 @@ const measuredEndCents = computed(() => {
       no-bust model. That gap is bust truncation, not luck.
     </p>
     <p
-      v-if="def !== null && (def.family === 'video' || def.family === 'pachislo')"
+      v-if="def !== null && def.family === 'pachislo'"
       class="text-[10px] text-neutral-500"
     >
-      {{ def.family === 'video'
-        ? 'Volatility figure uses the machine\'s max-lines exact math.'
-        : 'Volatility figure is the attribution model at the default operator setting.' }}
+      Volatility figure is the attribution model at the default operator setting. A stock machine
+      also holds won bonuses back: a session that ends with flags still in stock walks away from
+      them, so short sessions measure well below the long-run RTP (roughly 84% over 400 games
+      against 91.5%). That gap is abandoned stock, not luck.
     </p>
   </section>
 </template>

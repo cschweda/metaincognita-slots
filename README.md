@@ -10,7 +10,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the engineered near-misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.15.1.** The floor is open: eleven machines, full game surfaces,
+**Status: v0.17.0.** The floor is open: eleven machines, full game surfaces,
 per-machine cabinet chrome, X-ray mode, PAR sheets (each machine's internal
 math card — pays, odds, reel maps), session history, a Monte-Carlo Sim Lab,
 and eleven /learn explainers on the math the floor never shows. 0.15.1 opens
@@ -67,8 +67,8 @@ pnpm dev        # open http://localhost:3000
 2. **Machine** — spin, adjust your bet, watch the reels inside each
    machine's bespoke decorative cabinet chrome (ten themed `GameMachineChrome`
    frames: gothic stone, pachinko neon, baroque gold, emerald scales, riveted
-   steel, ice facets, rising flames, warm brass, cool turquoise, carnival neon — while the
-   Featured Temple of Gold runs its own full bespoke gold cabinet instead) —
+   steel, ice facets, rising flames, warm brass, cool turquoise, carnival neon — while
+   Temple of Gold runs its own full bespoke gold cabinet instead) —
    and hear it: every cabinet has a period-authentic synthesized voice
    (steppers thunk and rattle coins, the 1979 Ballys ring a struck bell, the
    video slots chime digital arpeggios, Stock Rush beeps like a parlor), with
@@ -94,8 +94,8 @@ pnpm dev        # open http://localhost:3000
    edges against what it actually did (the export log keeps raw ids).
 7. **Learn** — eleven explainer pages: house edge (live floor-wide table),
    Telnaes virtual-reel mechanics, hold-and-spin as an absorbing Markov chain,
-   the Gargoyle's Eye additive multiplier, cascade/tumble math (the Featured
-   machine's branching process), the pachislo flag lottery + operator key
+   the Gargoyle's Eye additive multiplier, cascade/tumble math (Temple of
+   Gold's branching process), the pachislo flag lottery + operator key
    (exact RTP at all six settings), losses-disguised-as-wins and engineered
    near misses (a 10,000-spin experiment run live in your browser), slot
    **myths** — due jackpots, hot and cold streaks — refuted by a 250,000-spin
@@ -250,8 +250,9 @@ is suppressed by a single global `prefers-reduced-motion` media query guard.
 
 ## The floor has a voice
 
-Every machine is scored by a zero-file, CSP-clean Web Audio synth (no audio
-assets, everything generated). Four period-authentic voices: steppers thunk
+Every machine is scored by a CSP-clean Web Audio synth, generated in the
+browser; the only audio files are three recorded stings in `public/audio/`
+(two feature-arming hits and a jackpot). Four period-authentic voices: steppers thunk
 mechanically and rattle coins into the tray, the 1979 Bally EMs hum and ring
 a true struck bell, the video slots chime digital arpeggios, and Stock Rush
 beeps like a Japanese parlor. Reveals scale with the **payout** — which means
@@ -277,9 +278,10 @@ including proof that the `rtp.worker` loads and answers under `worker-src`.
 CI runs it on every push (`CSP_SMOKE_REQUIRE=1`); locally it skips loudly if
 no Chrome is found.
 
-`pnpm verify` now covers 10 machines and prints a jackpot-column footnote
-distinguishing progressive meter hits (Bally, Thunder Vault Grand) from
-pachislo bonus flags. Convergence tests include video cycle-SE cases and
+`pnpm verify` covers all eleven floor machines and prints a jackpot-column
+footnote distinguishing progressive meter hits (the Bally meters, Sevens
+Ablaze, and the Thunder Vault / Ruby of Gargoyle / Temple of Gold Grands)
+from pachislo bonus flags. Convergence tests include video cycle-SE cases and
 pachislo block-SE at levels 1/4/6.
 
 CI also enforces engine purity: a grep over `app/engine/` confirms no UI

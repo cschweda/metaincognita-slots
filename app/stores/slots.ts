@@ -67,7 +67,7 @@ function defaultSettings(): SlotsSettings {
 }
 
 /** The only gameKind values the engine emits — anything else loads as 'base'. */
-const GAME_KINDS = new Set(['base', 'normal', 'free-spin', 'respin', 'jac', 'interlude', 'deal'])
+const GAME_KINDS = new Set(['base', 'normal', 'free-spin', 'respin', 'jac', 'interlude', 'deal', 'wheel'])
 
 export const useSlotsStore = defineStore('slots', {
   state: () => ({

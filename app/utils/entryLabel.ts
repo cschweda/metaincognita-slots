@@ -17,7 +17,8 @@ const GAME_KIND_LABELS: Record<string, string> = {
   'respin': 'Respin',
   'jac': 'JAC',
   'interlude': 'Interlude',
-  'deal': 'Deal'
+  'deal': 'Deal',
+  'wheel': 'Wheel spin'
 }
 
 export function gameKindLabel(kind: string): string {

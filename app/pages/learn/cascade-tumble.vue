@@ -144,8 +144,8 @@ const anyFirstDropPay = computed(() =>
           with an explicit error bound. Out comes the exact per-spin mean <em>and</em>
           variance — no Monte-Carlo anywhere in the exact path. The full enumeration
           lives in the machine's <strong>PAR sheet</strong> (the spreadsheet button on
-          the cabinet), and <code>pnpm verify</code> re-checks it against five million
-          simulated spins on every change.
+          the cabinet), and <code>pnpm verify</code> re-checks it against a seeded simulation
+          (five million spins by default) and gates every build.
         </p>
       </template>
     </LearnSection>

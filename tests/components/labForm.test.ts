@@ -49,4 +49,28 @@ describe('LabForm', () => {
     const last = evs[evs.length - 1]![0] as Record<string, number | string>
     expect(last.startCredits).toBe(2000) // $20 at canal-royale's 1¢ denom
   })
+
+  it('locks the bet to the required one on fixed-bet machines', async () => {
+    const w = mount(LabForm, { props: { running: false }, global: { stubs } })
+    for (const id of ['dragons-hoard', 'stock-rush', 'temple-of-gold']) {
+      await w.find('[data-test="machine"]').setValue(id)
+      expect(w.find('[data-test="bet"]').attributes('disabled'), id).toBeDefined()
+      await w.find('[data-test="run"]').trigger('click')
+      const runs = w.emitted('run')!
+      const payload = runs[runs.length - 1]![0] as Record<string, number>
+      expect(payload.bet, id).toBe(FLOOR.find(m => m.id === id)!.maxCoins)
+    }
+    await w.find('[data-test="machine"]').setValue('diamond-doubler')
+    expect(w.find('[data-test="bet"]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('caps spin cap and sessions so a typo cannot exhaust memory', async () => {
+    const w = mount(LabForm, { props: { running: false }, global: { stubs } })
+    await w.find('[data-test="cap"]').setValue('5000000000')
+    await w.find('[data-test="sessions"]').setValue('5000000000')
+    await w.find('[data-test="run"]').trigger('click')
+    const payload = w.emitted('run')![0]![0] as Record<string, number>
+    expect(payload.spinCap).toBe(1_000_000)
+    expect(payload.sessions).toBe(1_000_000)
+  })
 })
