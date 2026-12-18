@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { mulberry32 } from '../../app/engine'
@@ -47,6 +47,40 @@ describe('ReelWheelGame surface', () => {
     await w.vm.$nextTick()
     expect(w.find('[data-test="wheel-overlay"]').exists()).toBe(true)
     expect(w.find('[data-test="wheel-spin"]').exists()).toBe(true)
+  })
+})
+
+describe('ReelWheelGame + WheelOverlay together — who owns the reveal', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('holds the overlay back until the arming spin\'s reels have landed', async () => {
+    const store = setup()
+    const w = mount(ReelWheelGame, { global: { stubs } })
+    // what spinOnce leaves behind on an arming spin: armed AND still revealing
+    store.spinning = true
+    store.machineStates['wonder-wheel']!.wheel = { pending: true }
+    await w.vm.$nextTick()
+    expect(w.find('[data-test="wheel-overlay"]').exists()).toBe(false)
+    await vi.advanceTimersByTimeAsync(1600) // third reel lands → revealDone
+    expect(store.spinning).toBe(false)
+    expect(w.find('[data-test="wheel-overlay"]').exists()).toBe(true)
+  })
+
+  it('the reels never end the wheel spin: the overlay survives its whole rotation', async () => {
+    const store = setup()
+    const w = mount(ReelWheelGame, { global: { stubs } })
+    store.machineStates['wonder-wheel']!.wheel = { pending: true }
+    await w.vm.$nextTick()
+    await w.find('[data-test="wheel-spin"]').trigger('click')
+    expect(store.lastOutcome!.featureEvents.some(e => e.type === 'wheel-landed')).toBe(true)
+    // well past the 1.54 s a reel spin would take; the wheel turns for 4.2 s
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(store.spinning).toBe(true)
+    expect(w.find('[data-test="wheel-overlay"]').exists()).toBe(true)
   })
 })
 
