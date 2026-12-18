@@ -278,7 +278,9 @@ including proof that the `rtp.worker` loads and answers under `worker-src`.
 CI runs it on every push (`CSP_SMOKE_REQUIRE=1`); locally it skips loudly if
 no Chrome is found.
 
-`pnpm verify` covers all eleven floor machines and prints a jackpot-column
+`pnpm verify` covers all eleven floor machines, each at every bet level
+that changes its math (21 rows: max-coin gates and multi-line play included),
+and prints a jackpot-column
 footnote distinguishing progressive meter hits (the Bally meters, Sevens
 Ablaze, and the Thunder Vault / Ruby of Gargoyle / Temple of Gold Grands)
 from pachislo bonus flags. Convergence tests include video cycle-SE cases and

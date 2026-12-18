@@ -4,7 +4,10 @@ export function formatCents(cents: number): string {
   const abs = Math.abs(cents)
   const dollars = abs / 100
   if (dollars >= 1000) {
-    return `${sign}$${dollars.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+    // thousands separators; cents only when there are some — never rounded away,
+    // so a balance can't read a dollar higher than it is
+    const digits = abs % 100 === 0 ? 0 : 2
+    return `${sign}$${dollars.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
   }
   if (abs % 100 === 0) {
     return `${sign}$${dollars.toFixed(0)}`

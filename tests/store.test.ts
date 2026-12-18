@@ -388,6 +388,21 @@ describe('spin orchestration', () => {
   })
 })
 
+describe('hasResumableSession', () => {
+  it('is true only for a save that holds an open session', () => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    const a = useSlotsStore()
+    expect(a.hasResumableSession()).toBe(false) // nothing saved
+    a.selectMachine('temple-of-gold') // a free-play visit saves with phase 'floor'
+    expect(a.peekSavedSession()).toBe(true)
+    expect(a.hasResumableSession()).toBe(false)
+    a.startSession(5000)
+    a.selectMachine('diamond-doubler')
+    expect(a.hasResumableSession()).toBe(true)
+  })
+})
+
 describe('peekSavedSession', () => {
   it('detects valid saves without mutating the store', async () => {
     const a = freshStore()

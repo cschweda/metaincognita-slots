@@ -5,7 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **`pnpm verify` checks every bet level that changes a machine's math**, not
+  just the headline one: 21 rows instead of 11 (Wonder Wheel at 1, 2 and 3
+  coins, the Bally three-liner at each line count, and so on). The bet rules
+  live in one engine module the Sim Lab and verify both read.
+- The CSP smoke test now boots a cabinet page from a cold deep link and runs a
+  real Sim Lab simulation, so the simulation worker is proven under the
+  production policy.
+
 ### Fixed
+- Money of $1,000 and over keeps its cents ("$1,000.50") instead of rounding
+  to the nearest dollar, which could show a balance a dollar high.
+- "Resume saved session" only appears when there is an open session to resume.
+- After the Wonder Wheel pays, the reels keep showing the spin that armed it.
 - **The credit meter no longer spoils the spin.** The balance was updated the
   instant Spin was pressed, win included, so the meter gave away the result
   while the reels were still turning. It now drops by the bet at the press and

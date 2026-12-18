@@ -1,6 +1,8 @@
 import { exactRtp } from '~/engine'
 import type { ExactRtpReport, MachineDef } from '~/engine'
 
+export { requiredBet } from '~/engine/betRules'
+
 export interface FloorIntel {
   rtp: number
   hitFrequency: number
@@ -44,19 +46,6 @@ export function intelFromReport(def: MachineDef, report: ExactRtpReport): FloorI
 export function edgeOpts(def: MachineDef, coins: number | undefined): FloorIntelOptions {
   if (coins === undefined) return {}
   return def.family === 'stepper' || def.family === 'bally-em' || def.family === 'wheel' ? { coins } : {}
-}
-
-/**
- * The one bet a machine accepts, or null when the player may choose 1..maxCoins.
- * Fixed-bet video (ways / feature machines) and pachislo reject anything else
- * in the engine; the cascade cabinet is a flat-bet machine whose Grand pays
- * the whole meter regardless of stake, so a smaller bet would be a
- * player-favourable game the cabinet never offers.
- */
-export function requiredBet(def: MachineDef): number | null {
-  if (def.family === 'video' && def.fixedBet) return def.maxCoins
-  if (def.family === 'pachislo' || def.family === 'cascade') return def.maxCoins
-  return null
 }
 
 /**

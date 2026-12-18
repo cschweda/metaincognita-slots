@@ -6,7 +6,7 @@
 // the whole window — mounted while the wheel is pending OR while an
 // unacknowledged wheel-landed outcome is animating (pending clears the moment
 // the engine draws; store.spinning holds the stage until revealDone).
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useReelSpin, REEL_CELL_PX, REEL_GAP_PX } from '~/composables/useReelSpin'
 import { useFitScale } from '~/composables/useFitScale'
@@ -16,11 +16,17 @@ import type { WheelMachineDef } from '~/engine'
 
 const store = useSlotsStore()
 const def = computed(() => store.currentDef as WheelMachineDef | null)
+// The topper's own outcome carries no reel grid, so the reels keep showing the
+// last real reel spin (the one that armed it) instead of snapping to a default.
+const lastReelGrid = ref<{ machineId: string, grid: string[][] } | null>(null)
+watch(() => store.lastOutcome, (out) => {
+  if (out !== null && out.grid.length === 3) lastReelGrid.value = { machineId: out.machineId, grid: out.grid }
+}, { immediate: true, flush: 'sync' }) // sync: the strips must never lag the booked outcome
 const grid = computed<string[][]>(() => {
   const d = def.value
   if (d === null) return []
-  const out = store.lastOutcome
-  if (out !== null && out.machineId === d.id && out.grid.length === 3) return out.grid
+  const kept = lastReelGrid.value
+  if (kept !== null && kept.machineId === d.id) return kept.grid
   return d.physicalStrips.map(s => [s[s.length - 1]!, s[0]!, s[1]!])
 })
 const fillerIds = computed(() => Object.keys(def.value?.symbols ?? {}))
