@@ -4,13 +4,21 @@
 
 # Metaincognita Slots
 
-An educational slot machine simulator — part of the Metaincognita Casino
-family (hold'em, video poker, craps, blackjack, flameout). Play authentic
+![version](https://img.shields.io/badge/version-0.17.1-d4a847)
+![tests](https://img.shields.io/badge/tests-728%20passing-16a34a)
+[![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
+![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
+![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
+![WCAG 2.1 AA](https://img.shields.io/badge/WCAG-2.1%20AA-1f6feb)
+
+An educational slot machine simulator — part of the
+[Metaincognita](https://metaincognita.com) casino family (blackjack, hold'em,
+craps, roulette, video poker, pachinko, flameout and the PAO speed trainer). Play authentic
 machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the engineered near-misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.17.0.** The floor is open: eleven machines, full game surfaces,
+**Status: v0.17.1.** The floor is open: eleven machines, full game surfaces,
 per-machine cabinet chrome, X-ray mode, PAR sheets (each machine's internal
 math card — pays, odds, reel maps), session history, a Monte-Carlo Sim Lab,
 and eleven /learn explainers on the math the floor never shows. 0.15.1 opens
@@ -123,7 +131,9 @@ pnpm dev        # open http://localhost:3000
     `` ` `` to pin it. A slim ghost bar wakes on movement with the way out; Esc
     leaves. Respects reduced motion.
 
-This is an educational simulator. No real money is involved.
+> **Single-player, play money only.** This is an educational simulator: no
+> real money is involved, bankrolls are fictitious, and nothing here can be
+> wagered, won or cashed out.
 
 ## The floor
 
@@ -335,3 +345,18 @@ original designs calibrated to documented real-world targets.
 
 MIT — see [LICENSE](LICENSE). The historical manuals referenced above are not
 part of this repository or its license.
+
+---
+
+Part of the **Metaincognita** suite — one floor, nine games, all at
+[metaincognita.com](https://metaincognita.com):
+[Blackjack](https://blackjack.metaincognita.com) ·
+[Hold'em](https://holdem.metaincognita.com) ·
+[Craps](https://craps.metaincognita.com) ·
+[Roulette](https://roulette.metaincognita.com) ·
+**Slots** ·
+[Video Poker](https://videopoker.metaincognita.com) ·
+[Pachinko](https://pachinko.metaincognita.com) ·
+[Flameout](https://flameout.metaincognita.com) ·
+[PAO Speed Trainer](https://pao.metaincognita.com).
+Built to the shared [Metaincognita guidelines](docs/METAINCOGNITA-GUIDELINES-v1.2.md).
