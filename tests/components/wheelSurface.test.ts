@@ -84,6 +84,25 @@ describe('ReelWheelGame + WheelOverlay together — who owns the reveal', () => 
   })
 })
 
+describe('ReelWheelGame reels after the topper pays', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('keeps the arming spin on the glass instead of snapping to a default', async () => {
+    const store = setup()
+    const w = mount(ReelWheelGame, { global: { stubs } })
+    const arming = [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']]
+    store.lastOutcome = { machineId: 'wonder-wheel', grid: arming, wins: [], featureEvents: [] } as never
+    await w.vm.$nextTick()
+    const before = w.html()
+    // the topper's outcome carries no grid
+    store.lastOutcome = {
+      machineId: 'wonder-wheel', grid: [], wins: [], featureEvents: [{ type: 'wheel-landed', wedgeIndex: 0, credits: 20 }]
+    } as never
+    await w.vm.$nextTick()
+    expect(w.html()).toBe(before)
+  })
+})
+
 describe('WheelOverlay honesty — the animation obeys the engine', () => {
   beforeEach(() => localStorage.clear())
 

@@ -660,6 +660,23 @@ export const useSlotsStore = defineStore('slots', {
       this.saveToLocalStorage()
     },
 
+    /**
+     * True only when the save holds an OPEN session (phase 'playing') — the
+     * thing "Resume saved session" promises. A free-play visit or a cold deep
+     * link also writes a save, but with nothing to resume.
+     */
+    hasResumableSession(): boolean {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw === null) return false
+        const data = JSON.parse(raw) as { v?: unknown, phase?: unknown } | null
+        return data !== null && typeof data === 'object'
+          && data.v === STORAGE_VERSION && data.phase === 'playing'
+      } catch {
+        return false
+      }
+    },
+
     /** True when valid-looking session data exists, WITHOUT loading it. */
     peekSavedSession(): boolean {
       try {
