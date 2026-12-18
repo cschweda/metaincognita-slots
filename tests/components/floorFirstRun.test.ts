@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import IndexPage from '../../app/pages/index.vue'
 import { FEATURED_ID, FLOOR } from '../../app/machines'
+import { useSlotsStore } from '../../app/stores/slots'
 
 const stubs = {
   NuxtLink: { template: '<a><slot /></a>' },
@@ -52,5 +53,28 @@ describe('floor first-run (no session yet)', () => {
     expect(w.find('[data-test="bankroll-setup"]').exists()).toBe(true)
     const html = w.html()
     expect(html.indexOf('bankroll-setup')).toBeLessThan(html.indexOf('machine-card'))
+  })
+})
+
+describe('End session always confirms before destroying the session', () => {
+  const clickable = { ...stubs, UButton: { template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' } }
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    localStorage.clear()
+  })
+
+  it('first click only asks; cancel keeps the session; confirm ends it', async () => {
+    const store = useSlotsStore()
+    store.startSession(5000)
+    const w = mount(IndexPage, { global: { stubs: clickable } })
+    await w.find('[data-test="end-session"]').trigger('click')
+    expect(store.phase).toBe('playing') // nothing destroyed yet
+    await w.find('[data-test="end-session-cancel"]').trigger('click')
+    expect(store.phase).toBe('playing')
+    expect(w.find('[data-test="end-session"]').exists()).toBe(true)
+
+    await w.find('[data-test="end-session"]').trigger('click')
+    await w.find('[data-test="end-session-confirm"]').trigger('click')
+    expect(store.phase).toBe('floor')
   })
 })

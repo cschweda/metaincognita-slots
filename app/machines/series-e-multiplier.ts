@@ -53,7 +53,7 @@ export const SERIES_E_MULTIPLIER: BallyEmMachineDef = {
     kind: 'single',
     meter: { reset: 6000, max: 25000, rate1: { coinsPer: 4, amount: 1 }, rate1Limit: 8000, rate2: { coinsPer: 8, amount: 1 } }
   },
-  history: 'Replica of the Bally Model E-1203 dollar multiplier (Parts Catalog 7050, April 1981). '
+  history: 'Replica of the 1979 Bally Series E Model E-1203 dollar multiplier (per Bally Parts Catalog 7050). '
     + 'Four reels of 25 uniform stops, "Play One to Three Dollars" — pays multiply with coins, '
     + 'but the progressive sevens only pay the meter on the third coin. At one coin the same '
     + 'machine returns about four points less: the cheapest lesson on this floor.'

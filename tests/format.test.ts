@@ -6,7 +6,9 @@ describe('format helpers', () => {
     expect(formatCents(0)).toBe('$0')
     expect(formatCents(500)).toBe('$5')
     expect(formatCents(550)).toBe('$5.50')
-    expect(formatCents(123456)).toBe('$1,235')
+    expect(formatCents(123456)).toBe('$1,234.56')
+    expect(formatCents(100050)).toBe('$1,000.50') // never rounds up to $1,001
+    expect(formatCents(250000)).toBe('$2,500')
     expect(formatCents(-550)).toBe('-$5.50')
     expect(formatCents(Number.NaN)).toBe('$—')
   })

@@ -5,7 +5,8 @@ import { formatCents } from '~/utils/format'
 
 const store = useSlotsStore()
 const hasSave = ref(false)
-hasSave.value = store.peekSavedSession()
+store.peekSavedSession() // boot-time gate: raises the storage-version notice
+hasSave.value = store.hasResumableSession()
 
 // The dialed-but-uncommitted bankroll lives in the store, not here: walking
 // straight into a betting machine from the grid below opens the session at this

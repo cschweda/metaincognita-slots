@@ -44,4 +44,11 @@ describe('default layout', () => {
     expect(mountAt('/').text()).not.toMatch(/Floor/)
     expect(mountAt('/game').text()).toMatch(/Floor/)
   })
+
+  it('carries the version string and the play-money disclaimer in the bottom bar', async () => {
+    const { version } = await import('../../package.json')
+    const w = mountAt('/')
+    expect(w.find('[data-test="app-version"]').text()).toBe(`v${version}`)
+    expect(w.find('[data-test="play-money"]').text()).toMatch(/fictitious/i)
+  })
 })

@@ -21,11 +21,20 @@ const REQUIRE = process.env.CSP_SMOKE_REQUIRE === '1'
 // Each check: a page and the text whose appearance proves the layer works.
 // '/' proves Nuxt booted at all (the white-screen signature is this timing out);
 // '/learn/myths' proves the rtp.worker loaded and answered under worker-src;
-// '/sim-lab' proves the live exact-math panel (worker or fallback) rendered.
+// '/sim-lab' proves the live exact-math panel (worker or fallback) rendered,
+// then RUNS a small simulation so the sim.worker itself is proven to load and
+// answer under worker-src (data-test hooks are stripped in production, so the
+// run is driven by element id and button text);
+// '/game?m=temple-of-gold' proves a cabinet page boots cold from a deep link
+// (free play: no session needed).
 const CHECKS = [
   { path: '/', mustShow: 'SLOTS SIMULATOR', timeoutMs: 20_000 },
   { path: '/learn/myths', mustShow: '1 in 13,824', timeoutMs: 30_000 },
-  { path: '/sim-lab', mustShow: 'The math, before you spin', timeoutMs: 20_000, alsoShow: '$' }
+  {
+    path: '/sim-lab', mustShow: 'The math, before you spin', timeoutMs: 20_000, alsoShow: '$',
+    then: { setInput: { selector: '#lab-sessions', value: '200' }, clickButton: 'Run simulation', mustShow: 'Risk of ruin', timeoutMs: 60_000 }
+  },
+  { path: '/game?m=temple-of-gold', mustShow: 'TEMPLE OF GOLD', timeoutMs: 20_000 }
 ]
 
 const VIOLATION = /Refused to|Content Security Policy/i
@@ -104,12 +113,34 @@ try {
         check.mustShow,
         check.alsoShow ?? null
       )
+      if (check.then) {
+        const t = check.then
+        // set the field and fire the input event v-model listens for (a
+        // triple-click does not select a number input's contents)
+        await page.$eval(t.setInput.selector, (el, value) => {
+          el.value = value
+          el.dispatchEvent(new Event('input', { bubbles: true }))
+        }, t.setInput.value)
+        const clicked = await page.evaluate((label) => {
+          const b = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === label)
+          if (!b) return false
+          b.click()
+          return true
+        }, t.clickButton)
+        if (!clicked) throw new Error(`button "${t.clickButton}" not found`)
+        // case-insensitive: innerText reflects CSS text-transform (stat labels are uppercased)
+        await page.waitForFunction(
+          needle => document.body.innerText.toLowerCase().includes(needle.toLowerCase()),
+          { timeout: t.timeoutMs },
+          t.mustShow
+        )
+      }
       textOk = true
     } catch { /* fall through to the report below */ }
 
     if (!textOk) {
       failed = true
-      console.error(`csp-smoke: FAIL ${check.path} — "${check.mustShow}" never appeared (the white-screen signature)`)
+      console.error(`csp-smoke: FAIL ${check.path} — "${check.mustShow}"${check.then ? ` or "${check.then.mustShow}" after "${check.then.clickButton}"` : ''} never appeared (the white-screen signature)`)
     }
     if (problems.length > 0) {
       failed = true
