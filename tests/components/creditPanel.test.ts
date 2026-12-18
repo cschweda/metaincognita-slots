@@ -33,3 +33,25 @@ describe('CreditPanel last-win gating', () => {
     expect(wrapper.find('[data-test="last-win"]').text()).toContain('1,030')
   })
 })
+
+describe('CreditPanel balance — the meter never spoils the spin', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('drops by the bet at the press and adds the win only when the reels land', async () => {
+    const { store, wrapper } = setup()
+    const before = store.creditBalance
+    const def = store.currentDef!
+    store.spinning = true // what spinOnce does before booking
+    store.bookOutcome(def, {
+      machineId: def.id, gameKind: 'base', coins: 25, coinsIn: 25, totalPayout: 1030, wins: []
+    } as never)
+    await wrapper.vm.$nextTick()
+    expect(store.creditBalance).toBe(before - 25 + 1030) // the truth is already booked
+    expect(wrapper.find('[data-test="credits"]').text()).toBe((before - 25).toLocaleString('en-US'))
+
+    store.revealDone()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-test="credits"]').text()).toBe((before - 25 + 1030).toLocaleString('en-US'))
+    expect(store.unrevealedPayoutCents).toBe(0)
+  })
+})

@@ -25,7 +25,7 @@ const store = useSlotsStore()
  * sits directly beneath it, and a card that vanished mid-spin dragged Spin out
  * from under the pointer on every single pull.
  */
-const held = ref<{ out: SpinOutcome, series: SeriesPoint[] } | null>(null)
+const held = ref<{ out: SpinOutcome, series: SeriesPoint[], credits: number, cents: number } | null>(null)
 
 watch(
   [() => store.spinning, () => store.lastOutcome],
@@ -33,7 +33,13 @@ watch(
     if (store.spinning) return // reels still turning: keep holding the old result
     const out = store.lastOutcome
     held.value = out !== null && out.machineId === store.currentMachineId
-      ? { out, series: bankrollSeries(store.history, store.bankrollCents, 30) }
+      ? {
+          out,
+          series: bankrollSeries(store.history, store.bankrollCents, 30),
+          // the balance belongs to the held result too: frozen with it
+          credits: store.creditBalance,
+          cents: store.bankrollCents
+        }
       : null
   },
   { immediate: true }
@@ -139,8 +145,11 @@ const sparkLabel = computed(() => {
           :class="netClass"
         >net {{ formatSignedCredits(net) }}</span>
         <div class="mt-0.5 text-xs font-semibold text-neutral-300">
-          Bankroll now <span class="font-bold text-emerald-400">{{ formatCredits(store.creditBalance) }}</span>
-          credits · {{ formatCents(store.bankrollCents) }}
+          Bankroll now <span
+            data-test="held-balance"
+            class="font-bold text-emerald-400"
+          >{{ formatCredits(held?.credits ?? store.creditBalance) }}</span>
+          credits · {{ formatCents(held?.cents ?? store.bankrollCents) }}
         </div>
       </div>
 

@@ -6,6 +6,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- **The credit meter no longer spoils the spin.** The balance was updated the
+  instant Spin was pressed, win included, so the meter gave away the result
+  while the reels were still turning. It now drops by the bet at the press and
+  adds the win when the reels land, and the held result card keeps the balance
+  that belongs to the result it is showing.
 - **Wonder Wheel: the wheel no longer vanishes mid-spin.** The reel animation was
   ending the free topper spin after about 1.5 s, tearing the overlay down before
   the 4.2 s wheel landed, so "The wheel pays N credits" never appeared. The wheel

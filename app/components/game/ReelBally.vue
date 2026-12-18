@@ -147,7 +147,7 @@ function meterCents(credits: number): string {
         v-if="payoutFlavor"
         class="text-amber-400/80"
       >{{ payoutFlavor }}</span>
-      <span v-else>{{ formatCredits(store.creditBalance) }} credits</span>
+      <span v-else>{{ formatCredits(store.shownCreditBalance) }} credits</span>
     </div>
   </div>
 </template>
