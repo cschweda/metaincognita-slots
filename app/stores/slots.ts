@@ -86,6 +86,11 @@ export const useSlotsStore = defineStore('slots', {
     perMachine: {} as Record<string, MachineTotals>,
     settings: defaultSettings(),
     spinning: false,
+    // Payout already booked into bankrollCents for a spin whose reels are still
+    // turning. Transient (never persisted): revealDone clears it. Balance
+    // DISPLAYS subtract it, so the meter drops by the bet at the press and only
+    // climbs when the win lands — as on a real cabinet, and without spoiling.
+    unrevealedPayoutCents: 0,
     lastOutcome: null as SpinOutcome | null,
     liveAnnouncement: '',
     // A saved session existed but its storage version didn't match — it was
@@ -110,6 +115,16 @@ export const useSlotsStore = defineStore('slots', {
       const def = state.currentMachineId === null ? null : MACHINES.get(state.currentMachineId)
       if (!def) return 0
       return Math.floor(state.bankrollCents / def.denominationCents)
+    },
+    /** Bankroll as the glass may show it: the in-flight spin's win held back. */
+    shownBankrollCents(state): number {
+      return state.bankrollCents - state.unrevealedPayoutCents
+    },
+    /** creditBalance with the in-flight spin's win held back until it lands. */
+    shownCreditBalance(state): number {
+      const def = state.currentMachineId === null ? null : MACHINES.get(state.currentMachineId)
+      if (!def) return 0
+      return Math.floor((state.bankrollCents - state.unrevealedPayoutCents) / def.denominationCents)
     }
   },
 
@@ -362,6 +377,7 @@ export const useSlotsStore = defineStore('slots', {
 
     revealDone() {
       this.spinning = false
+      this.unrevealedPayoutCents = 0
     },
 
     /**
@@ -374,6 +390,7 @@ export const useSlotsStore = defineStore('slots', {
       const inCents = Math.round(out.coinsIn * def.denominationCents)
       const outCents = Math.round(out.totalPayout * def.denominationCents)
       this.bankrollCents += outCents - inCents
+      if (this.spinning) this.unrevealedPayoutCents += outCents
 
       this.history.push({
         id: this.nextRecordId++,
