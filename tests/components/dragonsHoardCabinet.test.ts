@@ -25,9 +25,9 @@ describe('Dragon\'s Hoard cabinet', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('is registered; unconverted machines are not', () => {
+  it('is registered; a machine nobody made is not', () => {
     expect(cabinetFor('dragons-hoard')).not.toBeNull()
-    expect(cabinetFor('sevens-ablaze')).toBeNull()
+    expect(cabinetFor('no-such-machine')).toBeNull()
     expect(cabinetFor(null)).toBeNull()
   })
 

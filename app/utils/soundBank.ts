@@ -12,7 +12,7 @@
 // bell, video HIGH and melodic, pachislo all square-wave arcade.
 import type { MachineDef, SpinOutcome } from '~/engine'
 import type { SampleName } from '~/utils/audio'
-import { celebrate, startReels, startSpinTune, stopReel, stopTune } from '~/utils/machineMusic'
+import { celebrate, insertCoins, startReels, startSpinTune, stopReel, stopTune } from '~/utils/machineMusic'
 import { bell, noiseBurst, playSampleNow, reducedMotion, tone } from '~/utils/audio'
 
 // ── The two sampled moments ─────────────────────────────────────────────────
@@ -55,8 +55,9 @@ function nextBonusSting(): SampleName {
 
 export interface CabinetVoice {
   /** the reels spin up (once per game); the machine's own tune starts too, and
-   *  each of `reelCount` reels makes its own noise until its reelStop */
-  spinStart(machineId?: string, reelCount?: number): void
+   *  each of `reelCount` reels makes its own noise until its reelStop. The
+   *  `coins` just bet drop in; a free game drops none */
+  spinStart(machineId?: string, reelCount?: number, coins?: number): void
   /** reel `reel` (0-based of `reelCount`) just locked in */
   reelStop(reel: number, reelCount: number): void
   /** the outcome is on the glass — one big moment, payout-scaled */
@@ -91,7 +92,7 @@ interface Fanfares {
 function playReveal(f: Fanfares, out: SpinOutcome): void {
   const grandFill = out.featureEvents.some(e => e.type === 'hold-and-spin-ended' && e.filled)
   if (out.progressiveEvents.length > 0 || grandFill) {
-    celebrate(out.machineId, 'huge')
+    celebrate(out.machineId, 'huge', out.totalPayout)
     if (!playSampleNow('jackpot', JACKPOT_VOL)) f.jackpot()
     return
   }
@@ -101,11 +102,11 @@ function playReveal(f: Fanfares, out: SpinOutcome): void {
   }
   const tier = winTier(out)
   if (tier !== 'none') f.win(tier)
-  celebrate(out.machineId, tier)
-  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled')) {
+  celebrate(out.machineId, tier, out.totalPayout)
+  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled' || e.type === 'build-started')) {
     if (!playSampleNow(nextBonusSting(), BONUS_VOL)) f.stinger('feature')
   }
-  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
+  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || e.type === 'hammers-landed' || (e.type === 'giant-landed' && out.totalPayout > 0) || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
   if (out.featureEvents.some(e => e.type === 'bonus-ended')) f.stinger('bonusEnd')
   if (out.featureEvents.some(e => e.type === 'replay-granted')) f.stinger('replay')
   // 'flag-stocked' is deliberately soundless: stock-era machines HIDE the
@@ -424,10 +425,10 @@ const wheelVoice: CabinetVoice = {
       // MEGA (2,500 credits) is the wheel's jackpot — the recorded one
       if (landed.credits >= 2500) {
         if (!playSampleNow('jackpot', JACKPOT_VOL)) wheelFanfares.jackpot()
-        celebrate(out.machineId, 'huge')
+        celebrate(out.machineId, 'huge', out.totalPayout)
       } else {
         wheelFanfares.win(wheelWedgeTier(landed.credits))
-        celebrate(out.machineId, wheelWedgeTier(landed.credits))
+        celebrate(out.machineId, wheelWedgeTier(landed.credits), out.totalPayout)
       }
       return
     }
@@ -478,8 +479,9 @@ const VOICES: Record<MachineDef['family'], CabinetVoice> = {
 /** The family's voice, with the machine's own music around it. */
 function withMusic(family: MachineDef['family'], v: CabinetVoice): CabinetVoice {
   return {
-    spinStart(machineId, reelCount = 3) {
+    spinStart(machineId, reelCount = 3, coins = 0) {
       v.spinStart()
+      insertCoins(machineId, coins)
       startSpinTune(machineId)
       startReels(family, reelCount)
     },

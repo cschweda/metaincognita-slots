@@ -5,12 +5,16 @@
 // gradient ids never clash between cards.
 import { CANAL_DEFS, CANAL_SYMBOLS, MASK_FACE } from '~/components/cabinet/canal-royale/art'
 import { paintVenice } from '~/components/cabinet/canal-royale/scene'
+import { CLASSIC_DEFS, DIAMOND, DIAMOND_SYMBOLS, FLAMING_SEVEN, SEVENS_SYMBOLS, STOCK_SYMBOLS } from '~/components/cabinet/classic/art'
+import { drawBlaze, drawParlor, paintBlaze, paintDiamonds, paintParlor } from '~/components/cabinet/classic/scenes'
 import { DRAGON_DEFS, DRAGON_FACE, DRAGON_SYMBOLS } from '~/components/cabinet/dragons-hoard/art'
 import { paintScene } from '~/components/cabinet/dragons-hoard/scene'
 import { CAT_FACE, POTION_DEFS, POTION_SYMBOLS } from '~/components/cabinet/potion-party/art'
 import { paintShop } from '~/components/cabinet/potion-party/scene'
 import { RUBY_DEFS, RUBY_SYMBOLS } from '~/components/cabinet/ruby-of-gargoyle/art'
 import { paintCathedral } from '~/components/cabinet/ruby-of-gargoyle/scene'
+import { GINGERBREAD, SUGAR_DEFS, SUGAR_SYMBOLS } from '~/components/cabinet/sugar-town/art'
+import { paintCandyland } from '~/components/cabinet/sugar-town/scene'
 import { artUri, lg, range, rg, shadow } from '~/components/cabinet/svg'
 import { IDOL, TEMPLE_DEFS, TEMPLE_SYMBOLS } from '~/components/cabinet/temple-of-gold/art'
 import { paintJungle } from '~/components/cabinet/temple-of-gold/scene'
@@ -18,6 +22,8 @@ import { STORM_KING, VAULT_DEFS, VAULT_SYMBOLS } from '~/components/cabinet/thun
 import { paintBank } from '~/components/cabinet/thunder-vault/scene'
 import { WEDGE_COLORS, WHEEL_DEFS, WHEEL_SYMBOLS } from '~/components/cabinet/wonder-wheel/art'
 import { paintFair } from '~/components/cabinet/wonder-wheel/scene'
+import { YETI_DEFS, YETI_FACE, YETI_SYMBOLS } from '~/components/cabinet/yeti-peak/art'
+import { paintPeaks } from '~/components/cabinet/yeti-peak/scene'
 
 export type Era = 'modern' | 'classic' | 'vintage'
 export interface FloorArt {
@@ -37,17 +43,10 @@ export interface FloorArt {
   glow: string
 }
 
-const uri = (svg: string): string => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 const pic = artUri
-const view = (defs: string, body: string): string =>
-  uri(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs>${defs}</defs>${body}</svg>`)
 
-// ── drawings for machines still waiting for their own cabinet ──
+// ── the faded symbols of the vintage machines ──
 const DEFS = [
-  lg('gold', [[0, '#fffbd0'], [0.3, '#ffd84a'], [0.55, '#e8930c'], [0.75, '#ffd65a'], [1, '#8a4200']]),
-  lg('red', [[0, '#ff9a8a'], [0.45, '#f01a3a'], [1, '#7a0018']]),
-  lg('fire', [[0, '#fff27a'], [0.45, '#ff8a1a'], [1, '#e0102a']]),
-  lg('ice', [[0, '#ffffff'], [0.4, '#a8e8ff'], [0.7, '#3aa8f0'], [1, '#1448a8']]),
   rg('plum', [[0, '#e0b8ff'], [0.5, '#8a3ac8'], [1, '#3a0a66']]),
   lg('oldred', [[0, '#d88a72'], [0.5, '#a83c30'], [1, '#6a201c']]),
   lg('oldgold', [[0, '#f0dca0'], [0.5, '#c89a48'], [1, '#7a5220']]),
@@ -61,29 +60,18 @@ const cherries = (red: string, leaf: string): string =>
   `<path d="M34 60Q38 26 64 14M68 62Q70 34 64 14" stroke="${leaf}" stroke-width="4" fill="none"/><path d="M64 14q20-10 30 6-18 10-30-6z" fill="${leaf}"/><circle cx="32" cy="72" r="19" fill="${red}" stroke="#3a0010" stroke-width="1.500"/><circle cx="70" cy="74" r="19" fill="${red}" stroke="#3a0010" stroke-width="1.500"/><ellipse cx="26" cy="65" rx="5" ry="3.500" fill="#fff" opacity=".7"/><ellipse cx="64" cy="67" rx="5" ry="3.500" fill="#fff" opacity=".7"/>`
 const bell = (gold: string): string =>
   `<circle cx="50" cy="88" r="8" fill="${gold}" stroke="#4a2400" stroke-width="1.500"/><path d="M50 8c22 0 26 20 27 40 1 16 5 22 13 30H10c8-8 12-14 13-30 1-20 5-40 27-40z" fill="${gold}" stroke="#4a2400" stroke-width="2"/><path d="M12 76h76" stroke="#4a2400" stroke-width="3"/><path d="M34 26q-6 18-6 34" stroke="#fff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>`
-const bars = (fill: string): string => [18, 42, 66].map(y =>
-  `<rect x="10" y="${y}" width="80" height="20" rx="5" fill="${fill}" stroke="#1a0a2a" stroke-width="2.500"/><path d="M26 ${y + 10}h48" stroke="#fff" stroke-width="5" stroke-dasharray="12 6"/>`).join('')
-const gem = (fill: string, edge: string): string =>
-  `<path d="M28 16h44l22 24-44 50L6 40z" fill="${fill}" stroke="${edge}" stroke-width="3" stroke-linejoin="round"/><path d="M6 40h88M28 16l8 24 14 50 14-50 8-24M36 40l14-24 14 24" fill="none" stroke="#fff" stroke-width="1.600" opacity=".75"/><path d="M28 16h22L36 40H6z" fill="#fff" opacity=".35"/>`
-const FLAMES = `<path d="M8 96C-4 60 18 54 12 22c14 8 18 20 18 30C34 30 44 16 42-4c18 14 22 32 20 46 8-6 10-16 10-26 16 20 26 46 18 80z" fill="url(#fire)" stroke="#a80a1a" stroke-width="1.500"/>`
 const WHEEL = `<circle cx="50" cy="50" r="50" fill="url(#ww-gold)" stroke="#7a3b00" stroke-width="1.500"/>
 ${range(24).map((i) => {
   const at = (deg: number): string => `${(50 + 43 * Math.sin(deg * Math.PI / 180)).toFixed(2)} ${(50 - 43 * Math.cos(deg * Math.PI / 180)).toFixed(2)}`
   return `<path d="M50 50L${at(i * 15)}A43 43 0 0 1 ${at(i * 15 + 15)}z" fill="${i === 0 ? '#ffd23f' : WEDGE_COLORS[i % WEDGE_COLORS.length]}" stroke="#fff3c0" stroke-width=".6"/><circle cx="50" cy="3.500" r="1.500" fill="#fffbe0" transform="rotate(${i * 15} 50 50)"/>`
 }).join('')}<circle cx="50" cy="50" r="13" fill="url(#ww-gold)" stroke="#7a3b00"/><circle cx="50" cy="50" r="10" fill="#e8174e"/><path d="M50 42.500l2.200 5 5.400.5-4 3.600 1.200 5.300-4.800-2.800-4.800 2.800 1.200-5.300-4-3.600 5.400-.5z" fill="#fff"/>`
 
-// ── drawn backdrops ──
-const sky = (id: string, ...stops: [number, string][]): string => lg(id, stops)
-const fill = (id: string): string => `<rect width="320" height="200" fill="url(#${id})"/>`
-const rays = (n: number, color: string, y = 100): string =>
-  range(n).map(i => `<path d="M160 ${y}L${150} -240h20z" fill="${color}" transform="rotate(${i * 360 / n} 160 ${y})"/>`).join('')
-const SPOTLIGHTS = view(sky('s', [0, '#08205a'], [0.6, '#2a5ad8'], [1, '#8ad8ff']), `${fill('s')}${rays(20, '#ffffff22')}${[30, 90, 230, 290].map((x, i) => `<path d="M${x} 210L${x - 70 + i * 30} -10h50z" fill="#fff" opacity=".18"/>`).join('')}
-${range(26).map(i => `<path d="M${(i * 73) % 320} ${(i * 47) % 190}l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z" fill="#fff"/>`).join('')}`)
-const INFERNO = view(sky('s', [0, '#2a0418'], [0.6, '#a80a1a'], [1, '#ff8a1a']) + sky('f', [0, '#ffe45c'], [1, '#ff4a1a']), `${fill('s')}${rays(16, '#ffb01a26', 130)}
-${range(9).map(i => `<path d="M${i * 40 - 26} 206q-6-${50 + (i * 31) % 40} 18-${84 + (i * 23) % 50} 0 30 14 44 6-14 4-28 26 40 16 ${112 + (i * 17) % 20}z" fill="url(#f)" opacity=".85"/>`).join('')}`)
-const NEON_STREET = view(sky('s', [0, '#04122e'], [0.6, '#0a5a7a'], [1, '#e02a8a']), `${fill('s')}
-${range(8).map(i => `<path d="M${i < 4 ? i * 34 : 190 + (i - 4) * 34} 200V${20 + (i * 37) % 60}h30V200z" fill="${i % 2 ? '#081a3a' : '#10285a'}"/>${range(5).map(j => `<rect x="${(i < 4 ? i * 34 : 190 + (i - 4) * 34) + 7}" y="${34 + (i * 37) % 60 + j * 24}" width="16" height="13" rx="2" fill="${['#ff3a9a', '#29e0ff', '#ffe45c', '#5aff9a'][(i + j) % 4]}"/>`).join('')}`).join('')}
-<path d="M0 200l130-46h60l130 46z" fill="#0a0a2a"/><path d="M160 200v-40" stroke="#ffe45c" stroke-width="3" stroke-dasharray="8 6"/>`)
+/** A still of a room whose moving parts belong in the picture. */
+const both = (paint: (c: CanvasRenderingContext2D) => void, draw: (c: CanvasRenderingContext2D, t: number) => void) =>
+  (c: CanvasRenderingContext2D): void => {
+    paint(c)
+    draw(c, 2)
+  }
 
 const GOLD_LOGO = 'linear-gradient(#fffde0, #ffd23f 45%, #ff9a3a 75%, #fff0a0)'
 export const FLOOR_ART: Record<string, FloorArt> = {
@@ -98,6 +86,14 @@ export const FLOOR_ART: Record<string, FloorArt> = {
   'potion-party': {
     era: 'modern', hero: pic(POTION_DEFS, CAT_FACE), sides: [pic(POTION_DEFS, POTION_SYMBOLS.PO!), pic(POTION_DEFS, POTION_SYMBOLS.MU!)],
     scene: { paint: paintShop, x: 60, y: -20, w: 1160 }, logo: 'linear-gradient(#ffffff, #d8ff9a 50%, #8af08a)', trim: '#b06aff', glow: '#9a4aff'
+  },
+  'sugar-town': {
+    era: 'modern', hero: pic(SUGAR_DEFS, GINGERBREAD), sides: [pic(SUGAR_DEFS, SUGAR_SYMBOLS.LO!), pic(SUGAR_DEFS, SUGAR_SYMBOLS.CA!)],
+    scene: { paint: paintCandyland, x: 60, y: 20, w: 1160 }, logo: 'linear-gradient(#ffffff, #ffd0ec 50%, #ff9ad0)', trim: '#ff8ac8', glow: '#ff5ab4'
+  },
+  'yeti-peak': {
+    era: 'modern', hero: pic(YETI_DEFS, YETI_FACE), sides: [pic(YETI_DEFS, YETI_SYMBOLS.PE!), pic(YETI_DEFS, YETI_SYMBOLS.SG!)],
+    scene: { paint: paintPeaks, x: 60, y: 0, w: 1160 }, logo: 'linear-gradient(#ffffff, #d8f6ff 45%, #7ad4ff)', trim: '#9ae0ff', glow: '#4ac0ff'
   },
   'canal-royale': {
     era: 'modern', hero: pic(CANAL_DEFS, MASK_FACE), sides: [pic(CANAL_DEFS, CANAL_SYMBOLS.LI!), pic(CANAL_DEFS, CANAL_SYMBOLS.FA!)],
@@ -116,16 +112,16 @@ export const FLOOR_ART: Record<string, FloorArt> = {
     scene: { paint: paintJungle, x: 60, y: 0, w: 1160 }, logo: GOLD_LOGO, trim: '#e8a02a', glow: '#ffb01a'
   },
   'diamond-doubler': {
-    era: 'classic', hero: own(gem('url(#ice)', '#0a2a6a')), sides: [own(seven('url(#red)', '#14143a', '#fff')), own(bars('#2a5ad8'))],
-    backdrop: SPOTLIGHTS, logo: 'linear-gradient(#ffffff, #c8f0ff 55%, #8ad0ff)', trim: '#a8dcff', glow: '#4ab0ff'
+    era: 'classic', hero: pic(CLASSIC_DEFS, DIAMOND), sides: [pic(CLASSIC_DEFS, DIAMOND_SYMBOLS.S7!), pic(CLASSIC_DEFS, DIAMOND_SYMBOLS.CH!)],
+    scene: { paint: paintDiamonds, x: 60, y: 0, w: 1160 }, logo: 'linear-gradient(#ffffff, #c8f0ff 55%, #8ad0ff)', trim: '#a8dcff', glow: '#4ab0ff'
   },
   'sevens-ablaze': {
-    era: 'classic', hero: own(FLAMES + `<g transform="translate(9 14) scale(.82)">${seven('url(#red)', '#3a0010', '#fff27a')}</g>`), sides: [own(bars('#c8102a')), own(cherries('url(#red)', '#1f8a3a'))],
-    backdrop: INFERNO, logo: 'linear-gradient(#fffbd0, #ffd04a 45%, #ff9a5a)', trim: '#ff7a2a', glow: '#ff4a1a'
+    era: 'classic', hero: pic(CLASSIC_DEFS, FLAMING_SEVEN), sides: [pic(CLASSIC_DEFS, SEVENS_SYMBOLS.CH!), pic(CLASSIC_DEFS, SEVENS_SYMBOLS.S7!)],
+    scene: { paint: both(paintBlaze, drawBlaze), x: 60, y: 120, w: 1160 }, logo: 'linear-gradient(#fffbd0, #ffd04a 45%, #ff9a5a)', trim: '#ff7a2a', glow: '#ff4a1a'
   },
   'stock-rush': {
-    era: 'classic', hero: own(seven('url(#red)', '#0a1a3a', '#8af4ff')), sides: [own(`<path d="M6 34a46 46 0 0 0 88 0z" fill="#ff4a5a" stroke="#0a7a3a" stroke-width="8" stroke-linejoin="round"/>${range(5).map(i => `<ellipse cx="${28 + i * 11}" cy="${50 + i % 2 * 8}" rx="2.500" ry="4" fill="#1a0a10"/>`).join('')}`), own(bell('url(#gold)'))],
-    backdrop: NEON_STREET, logo: 'linear-gradient(#ffffff, #b0fff4 50%, #6ae4ff)', trim: '#29d8f0', glow: '#1fc8e0'
+    era: 'classic', hero: pic(CLASSIC_DEFS, STOCK_SYMBOLS.R7!), sides: [pic(CLASSIC_DEFS, STOCK_SYMBOLS.WM!), pic(CLASSIC_DEFS, STOCK_SYMBOLS.BE!)],
+    scene: { paint: both(paintParlor, drawParlor), x: 40, y: 60, w: 1200 }, logo: 'linear-gradient(#ffffff, #8af4ff 45%, #ff9ae0)', trim: '#ff5ac8', glow: '#ff3ab0'
   },
   'series-e-3line': {
     era: 'vintage', hero: own(bell('url(#oldgold)')), sides: [own(cherries('url(#oldred)', '#5a7a4a')), own(seven('url(#oldred)', '#4a3020', '#e8d8b0'))],

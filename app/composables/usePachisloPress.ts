@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useReducedMotion } from '~/composables/useReducedMotion'
 import { nextSpinCost } from '~/engine'
@@ -46,7 +46,7 @@ export function usePachisloPress() {
       resolveWith(randomPresses())
       return
     }
-    voiceFor('pachislo').spinStart(def.id)
+    voiceFor('pachislo').spinStart(def.id, 3, nextSpinCost(def, state, store.currentBet))
     lastT = 0
     rafId = requestAnimationFrame(tick)
   }
@@ -79,6 +79,7 @@ export function usePachisloPress() {
     // bankroll can't cover the game, and a stale reveal would replay old news.
     if (def !== null && store.lastOutcome !== null && store.lastOutcome !== prev) {
       voiceFor('pachislo').reveal(def, store.lastOutcome)
+      positions.value = [...store.lastOutcome.stops] as [number, number, number] // the next game starts from here
     }
     store.revealDone() // the pachislo "reveal" is the slip annotation; no async animation gate
   }
@@ -102,4 +103,27 @@ export function usePachisloPress() {
   })
 
   return { armed, positions, pressed, arm, press, pressForMe, cancelPress, canArm }
+}
+
+/** Keyboard play: space starts the reels, then stops them left to right; 1, 2
+ *  and 3 stop their own reel. Never while a dialog (PAR sheet, operator key) is open. */
+export function usePachisloKeys() {
+  const { armed, pressed, arm, press } = usePachisloPress()
+  function onKey(e: KeyboardEvent): void {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+    const target = e.target as HTMLElement | null
+    if (target !== null && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+    if (document.querySelector('[role="dialog"][data-state="open"]') !== null) return
+    if (e.key === '1') press(0)
+    if (e.key === '2') press(1)
+    if (e.key === '3') press(2)
+    // a focused button or link already answers the space bar itself
+    if (e.code !== 'Space' || (target !== null && ['BUTTON', 'A', 'SUMMARY'].includes(target.tagName))) return
+    e.preventDefault()
+    const next = pressed.value.indexOf(null)
+    if (!armed.value) arm()
+    else if (next !== -1) press(next as 0 | 1 | 2)
+  }
+  onMounted(() => window.addEventListener('keydown', onKey))
+  onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }

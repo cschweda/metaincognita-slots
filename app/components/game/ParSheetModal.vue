@@ -203,6 +203,24 @@ function videoFeatureRows(d: VideoMachineDef): { id: string, text: string, pay: 
     })
     b.coinValues.forEach((v, i) => rows.push({ id: `coin-${i}`, text: `${name(b.coinSymbol)} value · weight ${v.weight} of ${total}`, pay: `${formatCredits(v.credits)} cr` }))
   }
+  const u = d.buildBonus
+  if (u !== undefined) {
+    rows.push({
+      id: 'build-bonus',
+      text: `${u.triggerCount}+ ${name(u.symbol)}: building bonus, ${u.tries} tries, reset by each new hammer (${u.landNumer} in ${u.landDenom} per lot, always)`,
+      pay: 'sum of buildings'
+    })
+    for (const x of u.buildings) {
+      const total = x.prizes.reduce((s, v) => s + v.weight, 0)
+      x.prizes.forEach((v, i) => rows.push({ id: `${x.symbol}-${i}`, text: `${name(x.symbol)} prize · weight ${v.weight} of ${total}`, pay: `${formatCredits(v.credits)} cr` }))
+    }
+  }
+  const g = d.giant
+  if (g !== undefined) {
+    const total = g.symbols.reduce((s, v) => s + v.weight, 0)
+    rows.push({ id: 'giant', text: `Giant symbol on reels 2 to 4: ${g.numer} in ${g.denom} paid spins, and every free game`, pay: 'line pays' })
+    for (const v of g.symbols) rows.push({ id: `giant-${v.symbol}`, text: `Giant ${name(v.symbol)} · weight ${v.weight} of ${total}`, pay: v.symbol === d.wildSymbol ? 'wild on all nine' : 'line pays' })
+  }
   return rows
 }
 

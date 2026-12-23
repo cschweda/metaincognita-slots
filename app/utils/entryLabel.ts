@@ -30,6 +30,7 @@ const UNIVERSAL: Record<string, string> = {
   'grand': 'Grand',
   'hold-and-spin': 'Hold & Spin',
   'pot-bonus': 'Coin bonus',
+  'build-bonus': 'Building bonus',
   'tumble': 'Tumble chain'
 }
 

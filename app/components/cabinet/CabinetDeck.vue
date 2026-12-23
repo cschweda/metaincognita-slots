@@ -19,8 +19,12 @@ const props = withDefaults(defineProps<{
   /** show − / + around the bet */
   steps?: boolean
   betLabel?: string
-}>(), { names: '', steps: false, betLabel: 'Bet' })
-defineEmits<{ how: [] }>()
+  /** what the next game costs, when that isn't the bet on the meter */
+  bet?: number
+  /** machines that start their reels themselves: whether Spin works now; it emits `spin` */
+  ready?: boolean | null
+}>(), { names: '', steps: false, betLabel: 'Bet', bet: undefined, ready: null })
+const emit = defineEmits<{ how: [], spin: [] }>()
 
 const store = useSlotsStore()
 const { canSpin, spin } = useSpinControls()
@@ -28,6 +32,11 @@ const coin = computed(() => {
   const cents = store.currentDef?.denominationCents ?? 1
   return cents < 100 ? `${cents}¢` : formatCents(cents)
 })
+const canStart = computed(() => props.ready ?? canSpin.value)
+function start(): void {
+  if (props.ready === null) spin()
+  else emit('spin')
+}
 const locked = computed(() => store.spinning || props.free)
 </script>
 
@@ -54,7 +63,7 @@ const locked = computed(() => store.spinning || props.free)
       </button>
       <div>
         <small>{{ betLabel }}</small>
-        <b data-test="bet">{{ free ? 'FREE' : store.currentBet }}</b>
+        <b data-test="bet">{{ free ? 'FREE' : bet ?? store.currentBet }}</b>
       </div>
       <button
         v-if="steps"
@@ -95,9 +104,9 @@ const locked = computed(() => store.spinning || props.free)
     <button
       type="button"
       class="spin"
-      :disabled="!canSpin"
+      :disabled="!canStart"
       data-test="spin"
-      @click="spin"
+      @click="start"
     >
       {{ spinLabel }}
     </button>

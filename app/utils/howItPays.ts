@@ -33,6 +33,20 @@ export function howItPays(def: MachineDef): HowItPays | null {
         paths: [0, 3, 4, 6, 9].map(i => lines[i]!)
       }
     }
+    const paths = [0, 3, 4, 6, 9].map(i => lines[i]!)
+    const b = def.buildBonus
+    if (b !== undefined) {
+      return {
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${b.triggerCount} hammers anywhere to start building. Every lot has the same ${b.landNumer} in ${b.landDenom} chance on every try, whatever stands around it.`,
+        paths
+      }
+    }
+    if (def.giant !== undefined) {
+      return {
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. A giant symbol fills nine boxes, but it is one draw, and it pays only if the first reel matches it.`,
+        paths
+      }
+    }
     return {
       sentence: `${lines.length} invisible lines zigzag across the reels. Three or more matching symbols on one line, starting from the left, pay. Here are a few of them.`,
       paths: [0, 3, 4, 6, 9].map(i => lines[i]!)
@@ -61,6 +75,20 @@ export function howItPays(def: MachineDef): HowItPays | null {
     return {
       sentence: `Only the middle line counts. Three or more matching symbols, starting from the left, pay. Bars need all ${all}; cherries pay from just one. More coins multiply what you win, but ${def.strips.length} Sevens pay the jackpot only with ${def.maxCoins} coins in.`,
       paths: [[1, 1, 1], [1]]
+    }
+  }
+  if (def.family === 'stepper') {
+    const three = def.wildSymbol === null ? '' : ` A ${def.symbols[def.wildSymbol]!.label} stands in for any seven or bar: one doubles the prize, two pay four times.`
+    const meter = def.progressive === null ? '' : ` The jackpot needs ${def.maxCoins} coins.`
+    return {
+      sentence: `Only the middle line counts. Three matching symbols pay, any three bars pay a little, and cherries pay from just one.${three} Each coin multiplies the prize.${meter}`,
+      paths: [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]]
+    }
+  }
+  if (def.family === 'pachislo') {
+    return {
+      sentence: 'Three of a kind pay on any of five lines: three straight, two diagonal. Cherries pay from the first reel alone. Three 7s start the big bonus; 7, 7, BAR starts the regular one.',
+      paths: [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]]
     }
   }
   return null

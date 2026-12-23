@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.24.0] - 2026-12-23
+
+### Added
+- **Sugar Town**, a new machine like today's "build it up" slots. Six hammers put
+  up six gingerbread huts. Each new hammer makes a hut a house, or a house a
+  castle, and gives you your three tries back; then every building opens and
+  pays. Every lot has the same 1 in 24 chance on every try, however the street
+  looks, and the machine says so. Pays back 91.09%.
+- **Yeti Peak**, a new machine like today's "colossal" slots. On 1 spin in 25 the
+  three middle reels join and drop one symbol the size of nine. Three snow globes
+  start eight free games where every spin is a giant. A giant is one draw, not
+  nine lucky hits, and it pays only if the first reel matches; when it doesn't,
+  the machine tells you. Pays back 91.11%.
+
+### Changed
+- Every video machine opens on a picture where nothing lines up, found by one
+  rule instead of a setting for each machine.
+
+## [0.23.0] - 2026-12-23
+
+### Added
+- **Diamond Doubler, Sevens Ablaze and Stock Rush have cabinets of their own**: a
+  vault of floating diamonds, a wall of fire, and a Tokyo parlor at night. Every
+  machine on the floor now has its own room. Each has **How this pays**, and says
+  the quiet part out loud: the two reel machines show 22 stops a reel but pick
+  from 72, and Stock Rush's lottery decides before the reels move.
+- **Coins**: your bet drops into the machine, and a win pours into the tray, one
+  coin for each credit up to a good handful. Dollar tokens ring low, the parlor's
+  small medals ring high.
+- **Stock Rush plays from the space bar**: once to start, then once for each reel.
+
+### Changed
+- The X-ray on the casino floor starts switched off on every visit.
+
 ## [0.22.0] - 2026-12-23
 
 ### Added
