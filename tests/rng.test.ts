@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mulberry32, cryptoSeed } from '../app/engine/rng'
+import { mulberry32, sfc32, cryptoSeed } from '../app/engine/rng'
 
 describe('mulberry32', () => {
   it('is reproducible for a given seed', () => {
@@ -34,6 +34,21 @@ describe('mulberry32', () => {
     const expected = n / 100
     const chi2 = bins.reduce((s, o) => s + (o - expected) ** 2 / expected, 0)
     expect(chi2).toBeLessThan(148.23)
+  })
+})
+
+describe('sfc32', () => {
+  it('matches a separate C implementation (seed 1,2,3,4; 15 warm-up draws)', () => {
+    const r = sfc32(1, 2, 3, 4)
+    expect(Array.from({ length: 5 }, () => r() * 2 ** 32)).toEqual([800524041, 903873393, 3641854082, 3208635939, 1455060588])
+  })
+
+  it('is uniform across 100 bins (chi-squared, df=99, p=0.001 crit 148.23)', () => {
+    const r = sfc32(20261223, 1, 2, 3)
+    const bins = new Array(100).fill(0)
+    const n = 1_000_000
+    for (let i = 0; i < n; i++) bins[Math.floor(r() * 100)]++
+    expect(bins.reduce((s, o) => s + (o - n / 100) ** 2 / (n / 100), 0)).toBeLessThan(148.23)
   })
 })
 

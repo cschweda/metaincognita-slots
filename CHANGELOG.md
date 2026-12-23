@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.21.0] - 2026-12-23
 
 ### Added
 - **Temple of Gold has a full cabinet**: a jungle temple at sunset, with torches,
@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   long-run payback, with the jackpot growing between hits (up to 1.7 points higher).
 
 ### Changed
+- Live play uses a stronger random number generator. Odds are the same.
 - The picture shown when someone shares a link is now the real casino floor.
   `scripts/og-image.mjs` builds it from the site's own art.
 
@@ -22,6 +23,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   after the last piece lands, not when you press Spin.
 - Its near-miss message no longer says they are engineered. Here they are chance.
 - The Gold Bar is gold.
+- A Play link on a Learn page opens the machine it names, even if you were at another.
 
 A review of all the math found the paybacks right and these wrong:
 - **Sim Lab** blamed the gap between model and result on busted sessions, even

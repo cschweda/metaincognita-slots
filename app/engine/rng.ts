@@ -15,6 +15,24 @@ export function mulberry32(seed: number): RandomFn {
   }
 }
 
+/**
+ * sfc32 (Chris Doty-Humphrey, PractRand): 128 bits of state against mulberry32's
+ * 32, so live play is not confined to one 4.3-billion-number loop. Seeded
+ * experiments stay on mulberry32, whose published figures are frozen.
+ */
+export function sfc32(a: number, b: number, c: number, d: number): RandomFn {
+  const next = (): number => {
+    const t = (((a + b) | 0) + d) | 0
+    d = (d + 1) | 0
+    a = b ^ (b >>> 9)
+    b = (c + (c << 3)) | 0
+    c = ((c << 21) | (c >>> 11)) + t | 0
+    return (t >>> 0) / 4294967296
+  }
+  for (let i = 0; i < 15; i++) next() // mix the seed in before anything is used
+  return next
+}
+
 /** Crypto-quality seed for live play; sims pass fixed seeds instead. */
 export function cryptoSeed(): number {
   const buf = new Uint32Array(1)

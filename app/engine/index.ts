@@ -10,7 +10,7 @@ import { spinCascade } from './cascade'
 import { spinWheel } from './wheelGame'
 
 export * from './types'
-export { mulberry32, cryptoSeed } from './rng'
+export { mulberry32, sfc32, cryptoSeed } from './rng'
 export type { RandomFn } from './rng'
 export { exactRtp } from './exactRtp'
 export type { ExactRtpReport } from './exactRtp'
