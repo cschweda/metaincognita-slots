@@ -4,7 +4,7 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.17.1-d4a847)
+![version](https://img.shields.io/badge/version-0.18.0-d4a847)
 ![tests](https://img.shields.io/badge/tests-728%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the engineered near-misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.17.1.** The floor is open: eleven machines, full game surfaces,
+**Status: v0.18.0.** The floor is open: eleven machines, full game surfaces,
 per-machine cabinet chrome, X-ray mode, PAR sheets (each machine's internal
 math card — pays, odds, reel maps), session history, a Monte-Carlo Sim Lab,
 and eleven /learn explainers on the math the floor never shows. 0.15.1 opens
