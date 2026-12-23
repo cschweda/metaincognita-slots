@@ -27,7 +27,7 @@ describe('Dragon\'s Hoard cabinet', () => {
 
   it('is registered; unconverted machines are not', () => {
     expect(cabinetFor('dragons-hoard')).not.toBeNull()
-    expect(cabinetFor('canal-royale')).toBeNull()
+    expect(cabinetFor('sevens-ablaze')).toBeNull()
     expect(cabinetFor(null)).toBeNull()
   })
 
@@ -95,7 +95,7 @@ describe('Dragon\'s Hoard cabinet', () => {
     const again = mount(DragonsHoardCabinet)
     await flushPromises()
     expect(again.find('[data-test="paid"]').text()).toBe('5,000')
-    expect(again.find('.dh-big').exists()).toBe(false)
+    expect(again.find('.vc-big').exists()).toBe(false)
   })
 
   it('stops its timers when left mid-spin', async () => {

@@ -20,12 +20,13 @@ function resume() {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-neutral-900/80 border border-neutral-800 shadow-2xl shadow-black/40 p-6 sm:p-8 space-y-6 max-w-[520px] mx-auto">
-    <h2 class="text-lg font-semibold text-amber-400 tracking-wide uppercase">
+  <div class="cashier">
+    <h2 class="cashier-title">
       Walk onto the floor
     </h2>
     <UFormField
       label="Bankroll"
+      class="flex-1 min-w-[240px]"
       help="Play money. It stays play money."
     >
       <div class="flex items-center gap-4">
@@ -40,7 +41,7 @@ function resume() {
         <span class="text-emerald-400 font-mono text-lg min-w-[6rem] text-right">{{ formatCents(store.pendingBankrollCents) }}</span>
       </div>
     </UFormField>
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       <UButton
         color="primary"
         size="lg"
@@ -62,3 +63,8 @@ function resume() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.cashier { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 18px 26px; border: 4px solid #ffd24a; border-radius: 24px; background: linear-gradient(#0c4a3a, #04241e); box-shadow: 0 0 34px #1fe0a066; }
+.cashier-title { font: 22px/1.1 Bungee, sans-serif; color: #ffe27a; max-width: 9em; }
+</style>

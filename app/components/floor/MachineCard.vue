@@ -3,39 +3,20 @@ import { computed } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useExactRtp } from '~/composables/useExactRtp'
 import { intelFromReport } from '~/utils/floorIntel'
+import { isFreePlay } from '~/utils/freePlay'
 import { payTag } from '~/utils/payTag'
 import { formatCents, formatOdds, formatPercent } from '~/utils/format'
 import type { MachineDef } from '~/engine'
+import { FLOOR_ART } from './floorArt'
+import MachineScreen from './MachineScreen.vue'
 
 const props = defineProps<{ def: MachineDef }>()
 const store = useSlotsStore()
+const art = computed(() => FLOOR_ART[props.def.id] ?? FLOOR_ART['diamond-doubler']!)
+const free = computed(() => isFreePlay(props.def))
 
 const FAMILY_LABEL: Record<MachineDef['family'], string> = {
   'video': 'Video', 'stepper': 'Stepper', 'bally-em': 'Vintage Bally', 'pachislo': 'Pachislo', 'blackjack-reel': 'Crash reel', 'lock-reel': 'Stop & Lock', 'cascade': 'Cascade', 'wheel': 'Wheel bonus'
-}
-
-// Per-family neon accent colors — drives the bulb trim, glyph glow, and border
-const FAMILY_COLOR: Record<MachineDef['family'], string> = {
-  'video': '#6366f1',
-  'stepper': '#f59e0b',
-  'bally-em': '#ec4899',
-  'pachislo': '#22d3ee',
-  'blackjack-reel': '#ff7d4a',
-  'lock-reel': '#fbbf24',
-  'cascade': '#ffd24a',
-  'wheel': '#a855f7'
-}
-
-// Per-family decorative glyph (pure text, no external assets, CSP-clean)
-const FAMILY_GLYPH: Record<MachineDef['family'], string> = {
-  'video': '🎰',
-  'stepper': '⚙',
-  'bally-em': '★',
-  'pachislo': '◎',
-  'blackjack-reel': '🚀',
-  'lock-reel': '7',
-  'wheel': '🎡',
-  'cascade': '🗿'
 }
 
 // Floor-card payline / ways signpost
@@ -79,167 +60,100 @@ function play() {
        jackpot the card visibly shows, which trips WCAG 2.5.3 (label-in-name).
        The accessible name IS the visible content — same stance as FeaturedMachine. -->
   <button
-    class="mc-card rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 p-4 text-left space-y-2"
-    :style="{ '--mc-accent': FAMILY_COLOR[def.family] }"
+    class="mc"
+    :class="`is-${art.era}`"
+    :style="{ '--trim': art.trim, '--glow': art.glow, '--logo': art.logo }"
     @click="play"
   >
-    <!-- Per-family top accent rail -->
-    <div
-      class="mc-rail"
-      aria-hidden="true"
-    />
-    <!-- Chase-light bulb strip -->
-    <div
-      class="mc-bulbs"
-      aria-hidden="true"
-    >
+    <span class="mc-marquee">
       <span
-        v-for="b in 9"
-        :key="b"
-        class="mc-bulb"
+        class="mc-bulbs"
+        aria-hidden="true"
       />
-    </div>
-    <!-- Big decorative family glyph -->
-    <div
-      class="mc-glyph"
-      aria-hidden="true"
-    >
-      {{ FAMILY_GLYPH[def.family] }}
-    </div>
-    <div class="flex items-start justify-between gap-2">
-      <div>
-        <div class="font-bold text-neutral-100">
-          {{ def.name }}
-        </div>
-        <div class="text-[10px] uppercase tracking-wider text-neutral-400">
-          {{ FAMILY_LABEL[def.family] }} · {{ formatCents(def.denominationCents) }}/credit
-        </div>
-      </div>
+      <span class="mc-name">{{ def.name }}</span>
+    </span>
+    <MachineScreen
+      :art="art"
+      class="mc-screen"
+    />
+    <span class="mc-deck">
+      <span class="mc-facts">
+        <span>{{ FAMILY_LABEL[def.family] }} · {{ formatCents(def.denominationCents) }}/credit</span>
+        <span :data-test="`paytag-${def.id}`">{{ tag }}</span>
+      </span>
+      <span class="mc-row">
+        <span
+          v-if="jackpotCents !== null"
+          class="mc-jackpot"
+        >
+          <small>Jackpot</small> <b>{{ formatCents(jackpotCents) }}</b>
+        </span>
+        <span
+          v-else
+          class="mc-jackpot"
+        />
+        <span class="mc-play">{{ free ? 'Free play' : 'Play' }}</span>
+      </span>
       <span
-        class="mc-paytag"
-        :data-test="`paytag-${def.id}`"
-      >{{ tag }}</span>
-    </div>
-    <div
-      v-if="jackpotCents !== null"
-      class="text-sm"
-    >
-      <span class="text-neutral-400">Jackpot </span>
-      <span class="text-amber-400 font-mono">{{ formatCents(jackpotCents) }}</span>
-    </div>
-    <div
-      v-if="intel"
-      class="pt-2 border-t border-neutral-800/70 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-mono"
-    >
-      <span
-        class="text-neutral-400"
-        title="Return to player — the share of all wagers this machine pays back over the long run"
-      >RTP</span><span class="text-emerald-400 text-right">{{ formatPercent(intel.rtp, 4) }}</span>
-      <span
-        class="text-neutral-400"
-        title="How often a spin pays anything at all — including 'wins' smaller than the bet"
-      >Hit freq</span><span class="text-neutral-300 text-right">{{ formatPercent(intel.hitFrequency) }}</span>
-      <span
-        class="text-neutral-400"
-        title="How wild the ride is at the same RTP — standard deviation per coin bet"
-      >Volatility</span><span class="text-neutral-300 text-right">{{ intel.sdPerCoin.toFixed(2) }} sd/coin</span>
-      <template v-if="intel.topAwardProbability !== null">
+        v-if="intel"
+        class="pt-2 border-t border-white/15 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-mono"
+      >
         <span
           class="text-neutral-400"
-          title="Odds of this machine's biggest prize at the current bet"
-        >Top award</span><span class="text-neutral-300 text-right">{{ formatOdds(intel.topAwardProbability) }}</span>
-      </template>
-    </div>
-    <div
-      v-else-if="store.settings.xray"
-      class="pt-2 border-t border-neutral-800/70 text-[11px] font-mono text-neutral-500"
-    >
-      computing exact odds…
-    </div>
+          title="Return to player — the share of all wagers this machine pays back over the long run"
+        >RTP</span><span class="text-emerald-400 text-right">{{ formatPercent(intel.rtp, 4) }}</span>
+        <span
+          class="text-neutral-400"
+          title="How often a spin pays anything at all — including 'wins' smaller than the bet"
+        >Hit freq</span><span class="text-neutral-300 text-right">{{ formatPercent(intel.hitFrequency) }}</span>
+        <span
+          class="text-neutral-400"
+          title="How wild the ride is at the same RTP — standard deviation per coin bet"
+        >Volatility</span><span class="text-neutral-300 text-right">{{ intel.sdPerCoin.toFixed(2) }} sd/coin</span>
+        <template v-if="intel.topAwardProbability !== null">
+          <span
+            class="text-neutral-400"
+            title="Odds of this machine's biggest prize at the current bet"
+          >Top award</span><span class="text-neutral-300 text-right">{{ formatOdds(intel.topAwardProbability) }}</span>
+        </template>
+      </span>
+      <span
+        v-else-if="store.settings.xray"
+        class="pt-2 border-t border-white/15 text-[11px] font-mono text-neutral-300"
+      >
+        computing exact odds…
+      </span>
+    </span>
   </button>
 </template>
 
 <style scoped>
-/* ── Machine card chrome (Vegas kitsch) ── */
-.mc-card {
-  --mc-accent: #6366f1; /* fallback; overridden per-family via inline style */
-  position: relative;
-  overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--mc-accent) 55%, #1e293b);
-  background: linear-gradient(160deg, #0b1220, #060912);
-  box-shadow: 0 1px 4px rgba(0,0,0,.45);
-  transition: transform .14s, box-shadow .18s, border-color .18s;
-}
-.mc-card:hover, .mc-card:focus-within {
-  transform: translateY(-4px);
-  border-color: var(--mc-accent);
-  box-shadow: 0 0 0 1px var(--mc-accent), 0 0 26px color-mix(in srgb, var(--mc-accent) 60%, transparent);
-}
+.mc { position: relative; display: flex; flex-direction: column; width: 100%; padding: 9px; text-align: left; color: #fff; border-radius: 30px 30px 16px 16px; background: linear-gradient(115deg, #fff, var(--trim) 14%, #241038 38%, var(--trim) 62%, #fff 74%, var(--trim)); box-shadow: 0 0 34px color-mix(in srgb, var(--glow) 65%, transparent), 0 26px 34px -14px var(--glow), inset 0 -8px 14px #0007; transition: transform .16s, box-shadow .2s; }
+.mc:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+.mc-marquee { position: relative; display: grid; place-items: center; min-height: 74px; padding: 15px 18px; border-radius: 22px 22px 6px 6px; background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--glow) 55%, #14062a), #14062a 75%); }
+.mc-bulbs { position: absolute; inset: 5px; border: 5px dotted #ffe9a0; border-radius: 18px 18px 5px 5px; filter: drop-shadow(0 0 4px #ffd23f); }
+.mc-name { font: 23px/1.05 Bungee, sans-serif; text-align: center; text-transform: uppercase; text-wrap: balance; background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #0009); }
+.mc-screen { aspect-ratio: 16 / 10; margin: 7px 0; border-radius: 8px; box-shadow: 0 0 0 3px #0a0418; }
+.mc-deck { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 10px 12px 12px; border-radius: 6px 6px 10px 10px; background: linear-gradient(#2c1450, #12061f); }
+.mc-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font: 700 11px/1.4 system-ui, sans-serif; letter-spacing: .6px; text-transform: uppercase; color: #e6daf8; }
+.mc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+.mc-jackpot small { display: block; font-size: 11px; color: #e6daf8; }
+.mc-jackpot b { font: 21px/1.1 Bungee, sans-serif; color: #ffe27a; }
+.mc-play { padding: 9px 20px 8px; border: 3px solid #fff3a8; border-radius: 99px; font: 17px/1 Bungee, sans-serif; text-transform: uppercase; background: radial-gradient(circle at 40% 0, #f0385a, #c00a30 60%, #86001e); box-shadow: 0 4px 0 #4a0010, 0 0 16px #ff2a5a88; }
 
-/* Thin top accent rail tinted per machine family */
-.mc-rail {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--mc-accent, #6366f1), transparent 80%);
-  opacity: .7;
-  border-radius: 12px 12px 0 0;
-  pointer-events: none;
-}
+/* vintage: faded paint, tired chrome, half the bulbs out */
+.mc.is-vintage { background: linear-gradient(115deg, #cfc4a8, #8a7a5c 20%, #4a3a28 45%, #a8987a 70%, #6a5a44); box-shadow: 0 0 20px #0009, 0 22px 26px -16px var(--glow), inset 0 -8px 14px #0007; }
+.is-vintage .mc-marquee { background: linear-gradient(#5a3a28, #30201a); }
+.is-vintage .mc-bulbs { border-color: #a8926a; filter: none; opacity: .7; }
+.is-vintage .mc-deck { background: linear-gradient(#4a3426, #241812); }
+.is-vintage .mc-play { border-color: #c8b48a; background: #8a2c24; box-shadow: 0 4px 0 #3a1410; }
 
-/* Chase-light bulb strip */
-.mc-bulbs {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  padding: 6px 0 2px;
+@media (prefers-reduced-motion: no-preference) {
+  .mc:hover, .mc:focus-visible { transform: translateY(-7px) scale(1.015); }
+  .mc:hover :deep(.ms-hero) { scale: 1.14; }
+  .mc:active { transform: translateY(1px); }
+  .mc:not(.is-vintage) .mc-bulbs { animation: mc-chase 1.1s steps(2, jump-none) infinite alternate; }
 }
-.mc-bulb {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--mc-accent) 55%, transparent);
-  box-shadow: 0 0 6px var(--mc-accent);
-  animation: mc-tw 1.3s infinite alternate;
-}
-.mc-bulb:nth-child(2n) { animation-delay: .35s; }
-.mc-bulb:nth-child(3n) { animation-delay: .7s; }
-@keyframes mc-tw {
-  from { opacity: .35; }
-  to   { opacity: 1; }
-}
-
-/* Big decorative family glyph */
-.mc-glyph {
-  text-align: center;
-  font-size: 34px;
-  line-height: 1;
-  margin: 2px 0 4px;
-  user-select: none;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--mc-accent) 70%, transparent));
-}
-
-/* Paylines / ways badge */
-.mc-paytag {
-  display: inline-block;
-  flex-shrink: 0;
-  font-family: 'Orbitron', monospace;
-  font-weight: 800;
-  font-size: 10px;
-  letter-spacing: 1px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  color: #fff;
-  white-space: nowrap;
-  background: color-mix(in srgb, var(--mc-accent) 22%, #0b1220);
-  border: 1px solid color-mix(in srgb, var(--mc-accent) 60%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mc-bulb { animation: none !important; }
-  .mc-card { transition: box-shadow .18s, border-color .18s; }
-  .mc-card:hover, .mc-card:focus-within { transform: none; }
-}
+.mc:hover { box-shadow: 0 0 60px var(--glow), 0 30px 40px -12px var(--glow), inset 0 -8px 14px #0007; }
+@keyframes mc-chase { from { border-color: #ffe9a0; } to { border-color: #ff9ac8; } }
 </style>

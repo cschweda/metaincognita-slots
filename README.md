@@ -4,7 +4,7 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.18.0-d4a847)
+![version](https://img.shields.io/badge/version-0.19.0-d4a847)
 ![tests](https://img.shields.io/badge/tests-728%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the engineered near-misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.18.0.** The floor is open: eleven machines, full game surfaces,
+**Status: v0.19.0.** The floor is open: eleven machines, full game surfaces,
 per-machine cabinet chrome, X-ray mode, PAR sheets (each machine's internal
 math card — pays, odds, reel maps), session history, a Monte-Carlo Sim Lab,
 and eleven /learn explainers on the math the floor never shows. 0.15.1 opens
@@ -67,7 +67,7 @@ pnpm install
 pnpm dev        # open http://localhost:3000
 ```
 
-1. **Floor** — the whole floor is on show the moment you arrive: the Featured
+1. **Floor** — a neon casino, each machine a lit cabinet in its own art; the whole floor is on show the moment you arrive: the Featured
    headliner above a family-grouped card grid of every other machine, each card
    carrying the exact RTP and a one-line description. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
@@ -247,8 +247,8 @@ zero-file, CSP-clean Web Audio synth.
 ## Per-machine cabinet chrome
 
 Machines are moving, one at a time, from decorative frames to full cabinets that
-look like their era. **Dragon's Hoard** and **Wonder Wheel** are done: each has
-its own scene, symbols, signs and buttons, all original art drawn in code
+look like their era. **Dragon's Hoard**, **Wonder Wheel**, **Canal Royale** and
+**Thunder Vault** are done: each has its own scene, symbols, signs and buttons, all original art drawn in code
 (`app/components/cabinet/`), and a **How this pays** button that demonstrates its
 rules on the reels. Every other machine still uses the frames described here.
 

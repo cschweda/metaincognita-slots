@@ -5,6 +5,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-23
+
+### Changed
+- **The floor is a casino now**: neon signs, moving lights and patterned carpet,
+  with every machine a lit cabinet showing its own world and star. Machines are
+  grouped by look: the bright lights, classics with a shine, the vintage corner.
+- Blank stops on Wonder Wheel read NO PRIZE instead of showing a small diamond,
+  and How this pays explains them.
+
+### Fixed
+- Hold & spin on Thunder Vault: locked orbs now sit in the boxes they landed in
+  (the old board filled across the rows instead of down the reels), and neither
+  a new orb nor a Grand hit shows before the reels stop.
+
+### Added
+- **Thunder Vault has a full cabinet**: a great bank in a thunderstorm, with a
+  storm king and a turning vault wheel. During the bonus, the reels keep spinning
+  around the locked orbs, and the machine counts the tries left.
+- **Canal Royale has a full cabinet**: Venice on carnival night, with gondolas,
+  swinging lanterns and two masked hosts who throw confetti on a win. Winning
+  lines light up together, then one at a time with their number and pay.
+- Free games are announced ("10 FREE GAMES") and light up the whole scene, here
+  and on Dragon's Hoard.
+
 ## [0.18.0] - 2026-12-23
 
 The first two machines get cabinets that look the part, and the Series E

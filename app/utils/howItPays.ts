@@ -2,6 +2,7 @@
 // The "How this pays" demonstration: one plain sentence, plus example paths to
 // draw on the reels (row per reel, from the left). Null = no demo written yet.
 import type { MachineDef } from '~/engine'
+import { pluralize } from '~/utils/winLines'
 
 export interface HowItPays {
   sentence: string
@@ -15,9 +16,24 @@ export function howItPays(def: MachineDef): HowItPays | null {
       paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]
     }
   }
+  if (def.family === 'video' && def.betMode.kind === 'lines') {
+    const { lines } = def.betMode
+    const hold = def.holdAndSpin
+    if (hold !== null) {
+      const orb = def.symbols[hold.orbSymbol]?.label ?? 'orb'
+      return {
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${hold.triggerCount} ${pluralize(orb)} anywhere: they lock in place and start the bonus.`,
+        paths: [0, 3, 4, 6, 9].map(i => lines[i]!)
+      }
+    }
+    return {
+      sentence: `${lines.length} invisible lines zigzag across the reels. Three or more matching symbols on one line, starting from the left, pay. Here are a few of them.`,
+      paths: [0, 3, 4, 6, 9].map(i => lines[i]!)
+    }
+  }
   if (def.family === 'wheel') {
     return {
-      sentence: `Only the center line counts. At ${def.maxCoins} coins, a WHEEL there on the last reel wins one free turn of the big wheel, for the prize it stops on.`,
+      sentence: `Only the center line counts. At ${def.maxCoins} coins, a WHEEL there on the last reel wins one free turn of the big wheel, for the prize it stops on. NO PRIZE spaces are real stops, and come up more often than they look.`,
       paths: [[1, 1, 1], [1, 1, 1]]
     }
   }
