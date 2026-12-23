@@ -2,16 +2,8 @@
 // Original artwork, drawn in code: SVG children for a 100x100 viewBox. Symmetric
 // art is one half, mirrored. Constant strings only, never user input (v-html).
 // Every gradient id carries a dh- prefix: SVG ids are global to the page.
-type Stop = [number, string, number?]
-const mir = (h: string): string => `${h}<g transform="matrix(-1 0 0 1 100 0)">${h}</g>`
-const lg = (id: string, stops: Stop[], v = '0 0 0 1'): string => {
-  const [x1, y1, x2, y2] = v.split(' ')
-  return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`
-}
-const rg = (id: string, stops: Stop[], p = '.4 .3 .75'): string => {
-  const [x, y, r] = p.split(' ')
-  return `<radialGradient id="${id}" cx="${x}" cy="${y}" r="${r}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`
-}
+import { lg, mir, range, rg, shadow } from '~/components/cabinet/svg'
+
 export const DRAGON_DEFS = [
   lg('dh-gold', [[0, '#fffbd0'], [0.3, '#ffd84a'], [0.55, '#f39a10'], [0.75, '#ffcf3f'], [1, '#a34a00']]),
   lg('dh-gold2', [[0, '#fff6b0'], [0.5, '#ffb91f'], [1, '#b65300']]),
@@ -25,10 +17,9 @@ export const DRAGON_DEFS = [
   lg('dh-lotus', [[0, '#fff0fa'], [0.45, '#ff8fd0'], [1, '#d41f8f']]), lg('dh-lotus2', [[0, '#e6c4ff'], [0.5, '#a44dff'], [1, '#5a12b8']]),
   lg('dh-gloss', [[0, '#fff', 0.9], [1, '#fff', 0]]), lg('dh-ruby', [[0, '#ff9aa8'], [0.5, '#ff1744'], [1, '#7a0020']]),
   ...([['A', '#ffd0d0', '#ff2540', '#7d0018'], ['K', '#f0d2ff', '#b044ff', '#3d0a8a'], ['Q', '#ffd3f2', '#ff3fae', '#850052'], ['J', '#cfeeff', '#1fa0ff', '#07348f'], ['T', '#d8ffd6', '#2ed65a', '#04591f']] as [string, string, string, string][]).map(([k, a, b, c]) => lg('dh-r' + k, [[0, a], [0.42, b], [0.5, c], [0.56, b], [1, a]])),
-  '<filter id="dh-sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#12001f" flood-opacity=".7"/></filter>'
+  shadow('dh-sh')
 ].join('')
 const petal = (len: number, w: number, rot: number, fill: string, x = 50, y = 50): string => `<path d="M${x} ${y}c${-w} ${-len * 0.35} ${-w} ${-len * 0.75} 0 ${-len}c${w} ${len * 0.25} ${w} ${len * 0.65} 0 ${len}z" fill="${fill}" stroke="#a3102b" stroke-width=".6" transform="rotate(${rot} ${x} ${y})"/>`
-const range = (n: number): number[] => [...Array(n).keys()]
 const gem = (x: number, y: number, r = 3): string => `<path d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z" fill="url(#dh-ruby)" stroke="#fff3b0" stroke-width=".6"/>`
 const banner = (t: string): string => `<g><path d="M4 74l8 4-8 0zM96 74l-8 4 8 0z" fill="#7a0020"/><path d="M6 73q44 9 88 0v17q-44 9-88 0z" fill="url(#dh-ruby)" stroke="url(#dh-gold)" stroke-width="2.4"/><text x="50" y="91" text-anchor="middle" font-family="Bungee" font-size="15" fill="#fff7c4" stroke="#5a0010" stroke-width="2.6" paint-order="stroke">${t}</text></g>`
 const royal = (k: string, t: string): string => `<g filter="url(#dh-sh)"><text x="50" y="${t === '10' ? 75 : 80}" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="${t === '10' ? 68 : 86}" ${t === '10' ? 'letter-spacing="-6"' : ''} fill="url(#dh-r${k})" stroke="#4a1a00" stroke-width="11" stroke-linejoin="round" paint-order="stroke">${t}</text><text x="50" y="${t === '10' ? 75 : 80}" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="${t === '10' ? 68 : 86}" ${t === '10' ? 'letter-spacing="-6"' : ''} fill="url(#dh-r${k})" stroke="url(#dh-gold)" stroke-width="6.5" stroke-linejoin="round" paint-order="stroke">${t}</text></g>${gem(16, 18, 4)}${gem(84, 82, 4)}`

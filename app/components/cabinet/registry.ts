@@ -10,6 +10,10 @@ export interface CabinetEntry {
 }
 
 const CABINETS: Record<string, CabinetEntry> = {
+  'canal-royale': {
+    component: defineAsyncComponent(() => import('./canal-royale/CanalRoyaleCabinet.vue')),
+    backdrop: 'linear-gradient(#0a1450, #061a3a 900px)'
+  },
   'dragons-hoard': {
     component: defineAsyncComponent(() => import('./dragons-hoard/DragonsHoardCabinet.vue')),
     backdrop: 'linear-gradient(#1a0a5e, #14053a 900px)'

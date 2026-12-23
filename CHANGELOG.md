@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Canal Royale has a full cabinet**: Venice on carnival night, with gondolas,
+  swinging lanterns and two masked hosts who throw confetti on a win. Winning
+  lines light up together, then one at a time with their number and pay.
+- Free games are announced ("10 FREE GAMES") and light up the whole scene, here
+  and on Dragon's Hoard.
+
 ## [0.18.0] - 2026-12-23
 
 The first two machines get cabinets that look the part, and the Series E

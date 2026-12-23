@@ -247,8 +247,8 @@ zero-file, CSP-clean Web Audio synth.
 ## Per-machine cabinet chrome
 
 Machines are moving, one at a time, from decorative frames to full cabinets that
-look like their era. **Dragon's Hoard** and **Wonder Wheel** are done: each has
-its own scene, symbols, signs and buttons, all original art drawn in code
+look like their era. **Dragon's Hoard**, **Wonder Wheel** and **Canal Royale**
+are done: each has its own scene, symbols, signs and buttons, all original art drawn in code
 (`app/components/cabinet/`), and a **How this pays** button that demonstrates its
 rules on the reels. Every other machine still uses the frames described here.
 

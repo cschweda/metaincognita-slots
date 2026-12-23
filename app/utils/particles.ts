@@ -4,7 +4,7 @@
 export const MAX_PARTICLES = 320
 
 interface Particle {
-  kind: 'coin' | 'ember' | 'fire' | 'spark'
+  kind: 'coin' | 'ember' | 'fire' | 'spark' | 'confetti'
   x: number
   y: number
   vx: number
@@ -44,6 +44,12 @@ export class Particles {
     }
   }
 
+  confetti(x: number, y: number, dir: 1 | -1, n: number, colors: readonly string[]): void {
+    for (let i = 0; i < n; i++) {
+      this.add({ kind: 'confetti', x, y, vx: dir * (1 + Math.random() * 9), vy: -5 - Math.random() * 11, gravity: 0.16, life: 1, decay: 0.006, size: 5 + Math.random() * 6, color: colors[i % colors.length] })
+    }
+  }
+
   /** One firework: a ring of sparks that hang, fall and fade. */
   firework(x: number, y: number, color: string, n = 34): void {
     for (let i = 0; i < n; i++) {
@@ -77,6 +83,10 @@ export class Particles {
         disc(p.x + 2, p.y + 2, w, p.size, '#a34a00')
         disc(p.x, p.y, w, p.size, '#ffd23f')
         disc(p.x - w * 0.2, p.y - p.size * 0.2, w * 0.45, p.size * 0.5, '#fff6b0')
+      } else if (p.kind === 'confetti') {
+        const flip = Math.cos(seconds * 7 + p.size * 9) // a paper flake tumbling
+        c.fillStyle = p.color ?? '#fff'
+        c.fillRect(p.x, p.y, p.size, p.size * 1.5 * flip)
       } else {
         c.globalCompositeOperation = 'lighter'
         const r = p.kind === 'fire' ? p.size * (1.4 - p.life * 0.6) : p.size
