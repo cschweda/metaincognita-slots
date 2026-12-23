@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.24.0] - Unreleased
+## [0.24.0] - 2026-12-23
 
 ### Added
 - **Sugar Town**, a new machine like today's "build it up" slots. Six hammers put
@@ -21,7 +21,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Every video machine opens on a picture where nothing lines up, found by one
   rule instead of a setting for each machine.
 
-## [0.23.0] - Unreleased
+## [0.23.0] - 2026-12-23
 
 ### Added
 - **Diamond Doubler, Sevens Ablaze and Stock Rush have cabinets of their own**: a
