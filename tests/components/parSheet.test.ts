@@ -121,4 +121,29 @@ describe('ParSheetModal', () => {
     expect(text).toMatch(/Base collect/i)
     expect(text).toMatch(/GRAND \(grid fill\)/i)
   })
+
+  it('wheel: the strips tab describes virtual reels, not a 24-cell video strip', async () => {
+    const { wrapper } = setup('wonder-wheel')
+    expect(wrapper.text()).toMatch(/VIRTUAL entries/)
+    expect(wrapper.text()).not.toMatch(/24-cell/)
+  })
+
+  it('bally: progressive rows show their meters, not the placeholder pay', async () => {
+    for (const [id, pay] of [['series-e-3line', '5,000+ or 1,000+ cr'], ['series-e-multiplier', '6,000+ cr @ 3 coins']] as const) {
+      const { wrapper } = setup(id)
+      await wrapper.find('[data-test="tab-paytable"]').trigger('click')
+      expect(wrapper.text()).toContain(pay)
+    }
+  })
+
+  it('video: the paytable includes the scatter, free-spin, orb and Grand awards', async () => {
+    const canal = setup('canal-royale').wrapper
+    await canal.find('[data-test="tab-paytable"]').trigger('click')
+    expect(canal.text()).toContain('×20 total bet')
+    expect(canal.text()).toContain('10 free spins')
+    const ruby = setup('ruby-of-gargoyle').wrapper
+    await ruby.find('[data-test="tab-paytable"]').trigger('click')
+    expect(ruby.text()).toContain('×3 the total')
+    expect(ruby.text()).toContain('GRAND')
+  })
 })

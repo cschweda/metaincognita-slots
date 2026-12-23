@@ -32,6 +32,16 @@ describe('takeawaySums', () => {
     expect(s.wageredCents).toBe(200) // covered rows only — apples to apples
   })
 
+  it('counts a zero-coin wheel topper as payout with no expected loss', () => {
+    const edges = new Map([[edgeKey('wonder-wheel', 3), 0.075]])
+    const s = takeawaySums([
+      row({ id: 1, machineId: 'wonder-wheel', coins: 3, coinsInCents: 75 }),
+      row({ id: 2, machineId: 'wonder-wheel', coins: 0, coinsInCents: 0, payoutCents: 750 })
+    ], edges)
+    expect(s).toMatchObject({ coveredRows: 2, excludedRows: 0, wageredCents: 75, actualNetCents: 675 })
+    expect(s.expectedNetCents).toBeCloseTo(-75 * 0.075, 6)
+  })
+
   it('is empty-safe', () => {
     const s = takeawaySums([], new Map())
     expect(s).toEqual({ wageredCents: 0, expectedNetCents: 0, actualNetCents: 0, coveredRows: 0, excludedRows: 0 })

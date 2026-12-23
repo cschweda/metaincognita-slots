@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { nearMisses } from '~/engine'
 import { useExactRtp } from '~/composables/useExactRtp'
+import { edgeOpts } from '~/utils/floorIntel'
 import { formatOdds, formatPercent } from '~/utils/format'
 import type { WheelMachineDef } from '~/engine/types'
 
@@ -23,7 +24,11 @@ const oddsLevel = computed(() =>
   def.value?.family === 'pachislo' ? store.currentState?.pachislo?.oddsLevel : undefined)
 // Off-thread via the rtp.worker; the sparkline v-if absorbs the brief pending
 // state on a cold video machine.
-const rtpReport = useExactRtp(() => def.value, () => ({ oddsLevel: oddsLevel.value }))
+// Keyed by the bet: Wonder Wheel returns 70.5% below max coins, 92.5% at it.
+const rtpReport = useExactRtp(() => def.value, () => ({
+  oddsLevel: oddsLevel.value,
+  ...(def.value === null ? {} : edgeOpts(def.value, store.currentBet))
+}))
 const exactRtpValue = computed(() => rtpReport.value === null ? null : rtpReport.value.rtpPerCoin)
 const samples = computed(() => def.value === null ? [] : store.perMachine[def.value.id]?.samples ?? [])
 const sessionRtp = computed(() => {
