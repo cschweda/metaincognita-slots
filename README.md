@@ -68,7 +68,7 @@ Older releases are in the [changelog](CHANGELOG.md).
 
 ## What it looks like
 
-<img src="docs/screenshots/casino-floor.webp" alt="The casino floor: lit cabinets for Temple of Gold, Canal Royale, Dragon's Hoard, Thunder Vault and Ruby of Gargoyle">
+<img src="docs/screenshots/casino-floor.webp" alt="The casino floor: lit cabinets for Temple of Gold, Potion Party, Canal Royale, Dragon's Hoard, Thunder Vault and Ruby of Gargoyle">
 
 <table>
 <tr>
