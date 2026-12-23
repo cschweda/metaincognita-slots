@@ -168,6 +168,37 @@ export function validateMachineDef(def: MachineDef): void {
       } else if (def.progressive !== null) {
         errors.push('video percent progressives are only paid by hold-and-spin (the Grand) in v0.2')
       }
+      if (def.potBonus !== undefined) {
+        const b = def.potBonus
+        const whole = (n: number, min: number): boolean => Number.isInteger(n) && n >= min
+        for (const s of [b.coinSymbol, b.emptySymbol]) {
+          checkSymbol(s, 'potBonus')
+          special.add(s)
+          if (def.strips.some(strip => strip.includes(s))) errors.push(`potBonus: ${s} must not appear on strips`)
+        }
+        if (b.pots.length === 0) errors.push('potBonus.pots must not be empty')
+        if (new Set(b.pots.map(p => p.effect)).size !== b.pots.length || new Set(b.pots.map(p => p.symbol)).size !== b.pots.length) {
+          errors.push('potBonus.pots must have distinct symbols and effects')
+        }
+        for (const p of b.pots) {
+          checkSymbol(p.symbol, 'potBonus.pots')
+          special.add(p.symbol)
+          def.strips.forEach((strip, r) => {
+            if (strip.filter(s => s === p.symbol).length > 1) errors.push(`strips[${r}]: at most one ${p.symbol} pot coin per strip`)
+          })
+        }
+        if (!whole(b.boilDenom, 2)) errors.push('potBonus.boilDenom must be a whole number >= 2')
+        if (!whole(b.rows, 1) || !whole(b.tries, 1)) errors.push('potBonus rows and tries must be >= 1')
+        if (!whole(b.startCoins, 1) || b.startCoins >= b.rows * 5) errors.push('potBonus.startCoins must leave empty cells')
+        if (!whole(b.landNumer, 1) || !whole(b.landDenom, 2) || b.landNumer >= b.landDenom) {
+          errors.push('potBonus landing chance must be a proper fraction')
+        }
+        if (b.coinValues.length === 0 || b.coinValues.some(v => !whole(v.credits, 1) || !whole(v.weight, 1))) {
+          errors.push('potBonus.coinValues need positive whole credits and weights')
+        }
+        if (def.freeSpins !== null || def.holdAndSpin !== null) errors.push('potBonus cannot be combined with another bonus')
+        if (!def.fixedBet) errors.push('potBonus machines must be fixed bet')
+      }
       if (def.freeSpins !== null) {
         if (def.scatter === null || def.scatter.triggerCount === null) {
           errors.push('freeSpins requires a scatter with a triggerCount')

@@ -7,6 +7,8 @@ import { CANAL_DEFS, CANAL_SYMBOLS, MASK_FACE } from '~/components/cabinet/canal
 import { paintVenice } from '~/components/cabinet/canal-royale/scene'
 import { DRAGON_DEFS, DRAGON_FACE, DRAGON_SYMBOLS } from '~/components/cabinet/dragons-hoard/art'
 import { paintScene } from '~/components/cabinet/dragons-hoard/scene'
+import { CAT_FACE, POTION_DEFS, POTION_SYMBOLS } from '~/components/cabinet/potion-party/art'
+import { paintShop } from '~/components/cabinet/potion-party/scene'
 import { RUBY_DEFS, RUBY_SYMBOLS } from '~/components/cabinet/ruby-of-gargoyle/art'
 import { paintCathedral } from '~/components/cabinet/ruby-of-gargoyle/scene'
 import { artUri, lg, range, rg, shadow } from '~/components/cabinet/svg'
@@ -95,6 +97,10 @@ export const FLOOR_ART: Record<string, FloorArt> = {
   'dragons-hoard': {
     era: 'modern', hero: pic(DRAGON_DEFS, DRAGON_FACE), sides: [pic(DRAGON_DEFS, DRAGON_SYMBOLS.PH!), pic(DRAGON_DEFS, DRAGON_SYMBOLS.KO!)],
     scene: { paint: paintScene, x: 60, y: 0, w: 1160 }, logo: 'linear-gradient(#fffde0, #ffd23f 45%, #ff9a4a 75%, #fff0a0)', trim: '#ffb02a', glow: '#ff7a2a'
+  },
+  'potion-party': {
+    era: 'modern', hero: pic(POTION_DEFS, CAT_FACE), sides: [pic(POTION_DEFS, POTION_SYMBOLS.PO!), pic(POTION_DEFS, POTION_SYMBOLS.MU!)],
+    scene: { paint: paintShop, x: 60, y: -20, w: 1160 }, logo: 'linear-gradient(#ffffff, #d8ff9a 50%, #8af08a)', trim: '#b06aff', glow: '#9a4aff'
   },
   'canal-royale': {
     era: 'modern', hero: pic(CANAL_DEFS, MASK_FACE), sides: [pic(CANAL_DEFS, CANAL_SYMBOLS.LI!), pic(CANAL_DEFS, CANAL_SYMBOLS.FA!)],

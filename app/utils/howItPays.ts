@@ -11,6 +11,13 @@ export interface HowItPays {
 
 export function howItPays(def: MachineDef): HowItPays | null {
   if (def.family === 'video' && def.betMode.kind === 'ways') {
+    const pots = def.potBonus
+    if (pots !== undefined) {
+      return {
+        sentence: `Three or more matching symbols on neighboring reels, starting from the left, pay at any height. Each pot coin that lands has the same 1 in ${pots.boilDenom} chance to boil its pot and start the bonus, however full the pot looks.`,
+        paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]
+      }
+    }
     return {
       sentence: 'There are no lines. Three or more matching symbols on neighboring reels, starting from the left, pay at any height: 3 × 3 × 3 × 3 × 3 = 243 ways.',
       paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]

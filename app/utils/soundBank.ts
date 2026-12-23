@@ -96,10 +96,10 @@ function playReveal(f: Fanfares, out: SpinOutcome): void {
   }
   const tier = winTier(out)
   if (tier !== 'none') f.win(tier)
-  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered')) {
+  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled')) {
     if (!playSampleNow(nextBonusSting(), BONUS_VOL)) f.stinger('feature')
   }
-  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked')) f.stinger('lock')
+  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
   if (out.featureEvents.some(e => e.type === 'bonus-ended')) f.stinger('bonusEnd')
   if (out.featureEvents.some(e => e.type === 'replay-granted')) f.stinger('replay')
   // 'flag-stocked' is deliberately soundless: stock-era machines HIDE the

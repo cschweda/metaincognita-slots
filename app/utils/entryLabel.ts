@@ -29,6 +29,7 @@ export function gameKindLabel(kind: string): string {
 const UNIVERSAL: Record<string, string> = {
   'grand': 'Grand',
   'hold-and-spin': 'Hold & Spin',
+  'pot-bonus': 'Coin bonus',
   'tumble': 'Tumble chain'
 }
 

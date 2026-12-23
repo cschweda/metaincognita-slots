@@ -84,6 +84,11 @@ const internals = computed(() => {
   const f = s.videoFeature
   if (f?.kind === 'freeSpins') rows.push({ k: 'free spins', v: `${f.remaining} left ×${f.multiplier}` })
   if (f?.kind === 'holdAndSpin') rows.push({ k: 'hold & spin', v: `${f.locked.filter(c => c !== null).length}/15 locked, ${f.respins} respins` })
+  if (f?.kind === 'potBonus') rows.push({ k: 'coin bonus', v: `${f.locked.filter(c => c !== null).length}/${f.locked.length} locked, ${f.tries} tries, pots: ${f.boiled.join(', ')}` })
+  if (d.family === 'video' && d.potBonus !== undefined) {
+    rows.push({ k: 'pot odds', v: `1 in ${d.potBonus.boilDenom} per coin, always` })
+    rows.push({ k: 'pot fill', v: 'picture only' })
+  }
   const p = s.pachislo
   if (p !== null) {
     rows.push({ k: 'small queue', v: p.smallQueue.join(', ') || '—' })
