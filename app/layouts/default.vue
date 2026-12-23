@@ -7,6 +7,13 @@ const store = useSlotsStore()
 const route = useRoute()
 const onFloor = computed(() => route.path === '/')
 
+// The main area is the scroller and outlives page changes, so without this a
+// machine opened from low on the floor starts scrolled past its own title.
+const mainEl = ref<HTMLElement | null>(null)
+watch(() => route.path, () => {
+  if (route.hash === '') mainEl.value?.scrollTo(0, 0)
+}, { flush: 'post' })
+
 // Mirror the store's announcement into a local ref, clearing it first so the
 // rendered text always changes — otherwise screen readers suppress a duplicate
 // (e.g. a pachislo replay or a zero-pay free spin at an unchanged balance).
@@ -79,7 +86,10 @@ const navItems = [
       {{ announced }}
     </div>
 
-    <main class="flex-1 min-h-0 overflow-y-auto">
+    <main
+      ref="mainEl"
+      class="flex-1 min-h-0 overflow-y-auto"
+    >
       <slot />
     </main>
 

@@ -63,15 +63,14 @@ describe('single progressive', () => {
     const cfg = SERIES_E_MULTIPLIER.progressive!
     if (cfg.kind !== 'single') throw new Error('expected single')
     const st = initProgressiveState(cfg) as SingleProgressiveState
-    // rate1: +1 per 4 coins
-    for (let i = 0; i < 4; i++) addCoinToProgressive(st, cfg)
+    const { rate1, rate1Limit, rate2 } = cfg.meter
+    for (let i = 0; i < rate1.coinsPer; i++) addCoinToProgressive(st, cfg)
     expect(st.value).toBe(6001)
-    // jump to limit: rate2 = +1 per 8 coins
-    st.value = 8000
-    for (let i = 0; i < 7; i++) addCoinToProgressive(st, cfg)
-    expect(st.value).toBe(8000)
+    st.value = rate1Limit // from here rate2 applies
+    for (let i = 0; i < rate2.coinsPer - 1; i++) addCoinToProgressive(st, cfg)
+    expect(st.value).toBe(rate1Limit)
     addCoinToProgressive(st, cfg)
-    expect(st.value).toBe(8001)
+    expect(st.value).toBe(rate1Limit + 1)
   })
 })
 
@@ -99,8 +98,8 @@ describe('single progressive — clip at max', () => {
     if (cfg.kind !== 'single') throw new Error('expected single')
     const st = initProgressiveState(cfg) as SingleProgressiveState
     st.value = cfg.meter.max
-    // at max >= rate1Limit, rate2 applies (8 coins per increment); 40 coins = 5 full cycles
-    for (let i = 0; i < 40; i++) addCoinToProgressive(st, cfg)
+    // at max >= rate1Limit, so rate2 applies: five full cycles
+    for (let i = 0; i < 5 * cfg.meter.rate2.coinsPer; i++) addCoinToProgressive(st, cfg)
     expect(st.value).toBe(cfg.meter.max)
     expect(st.coins).toBe(0)
   })

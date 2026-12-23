@@ -5,7 +5,7 @@ import { formatCents, formatSignedCents } from '~/utils/format'
 import { ALL_MACHINES } from '~/machines'
 import { exactRtpAsync } from '~/utils/rtpClient'
 import { edgeOpts } from '~/utils/floorIntel'
-import { edgeKey, takeawaySums } from '~/utils/historyTakeaway'
+import { edgeKey, isFreeBonus, takeawaySums } from '~/utils/historyTakeaway'
 
 const store = useSlotsStore()
 onMounted(() => {
@@ -21,6 +21,7 @@ const edges = ref<Map<string, number>>(new Map())
 const wantedKeys = computed(() => {
   const keys = new Map<string, { def: (typeof ALL_MACHINES)[number], coins: number }>()
   for (const r of store.history) {
+    if (isFreeBonus(r)) continue
     const def = ALL_MACHINES.find(m => m.id === r.machineId)
     if (def === undefined) continue
     const k = edgeKey(r.machineId, r.coins)
