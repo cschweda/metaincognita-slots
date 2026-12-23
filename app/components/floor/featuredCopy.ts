@@ -7,8 +7,6 @@ export interface FeaturedCopy {
   /** marquee title (the card renders it in the big bulb type) */
   title: string
   tagline: string
-  /** decorative reel-window glyphs (aria-hidden) */
-  motif: readonly string[]
   facts: readonly string[]
   playLabel: string
   meta: string
@@ -17,28 +15,26 @@ export interface FeaturedCopy {
 export const FEATURED_COPY: Record<string, FeaturedCopy> = {
   'wonder-wheel': {
     title: 'WONDER WHEEL',
-    tagline: 'The 1996 floor legend reborn: a giant weighted topper wheel — with every wedge weight printed on the glass.',
-    motif: ['🎡', '7️⃣', '⭐', '🍒', '💰'],
+    tagline: 'The 1996 floor legend reborn: a giant prize wheel, with every wedge weight there for you to see.',
     facts: [
-      '24-wedge topper — armed at MAX COINS only',
-      'Wedges drawn equal, weighted unequal — the X-ray shows the true odds',
-      'MEGA wedge: 2,500 credits at a published 1-in-55,872',
-      '92.49% RTP at max bet · 70.53% under it — the cliff is on the PAR sheet'
+      'The big wheel is only in play when you bet all 3 coins',
+      'Its wedges look equal, but they aren\'t: the X-ray shows the real odds',
+      'Top prize, 2,500 credits: 1 spin in 55,872',
+      'Pays back 92.49% over time at 3 coins, only 70.53% below that'
     ],
-    playLabel: '▼ Play Wonder Wheel',
-    meta: '$0.25/credit · wheel arms at max bet · the wedge weights are public'
+    playLabel: 'Play Wonder Wheel',
+    meta: '$0.25/credit'
   },
   'temple-of-gold': {
     title: 'TEMPLE OF GOLD',
     tagline: 'A gaudy Aztec cascade — and the floor\'s honest, free-play trainer. Watch how the machine really works, loss-free.',
-    motif: ['🎭', '🐆', '👑', '🪙', '🗿'],
     facts: [
       'Tumbling reels — wins cascade, the multiplier climbs',
       'FREE PLAY — spin forever, lose nothing',
       'A trick-exposer X-rays every single spin',
       'Honest ledger · ~91% RTP shown, taken from no one'
     ],
-    playLabel: '▼ Play Temple of Gold',
+    playLabel: 'Play Temple of Gold',
     meta: '$0.01/credit · free play · the honest machine'
   }
 }

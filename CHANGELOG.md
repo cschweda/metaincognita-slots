@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **The floor is a casino now**: neon signs, moving lights and patterned carpet,
+  with every machine a lit cabinet showing its own world and star. Machines are
+  grouped by look: the bright lights, classics with a shine, the vintage corner.
+- Blank stops on Wonder Wheel read NO PRIZE instead of showing a small diamond,
+  and How this pays explains them.
+
 ### Fixed
 - Hold & spin on Thunder Vault: locked orbs now sit in the boxes they landed in
   (the old board filled across the rows instead of down the reels), and neither

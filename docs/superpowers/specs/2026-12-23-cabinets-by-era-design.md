@@ -113,7 +113,8 @@ brightly lit, flashy slots"), and vintage stays vintage.
    Built.
 3. Canal Royale (built), Thunder Vault (built), Ruby of Gargoyle (with the new hold & spin board).
 4. Temple of Gold.
-5. The floor: a walk into the casino, each machine lit up in its own art.
+5. The floor: a walk into the casino, each machine lit up in its own art. Built
+   early, at the owner's request.
 6. Three new machines, each with its own design and exact math first: collection
    pots, a building game, a giant character.
 7. Diamond Doubler, Sevens Ablaze, Stock Rush.

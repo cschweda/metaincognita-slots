@@ -67,7 +67,7 @@ pnpm install
 pnpm dev        # open http://localhost:3000
 ```
 
-1. **Floor** — the whole floor is on show the moment you arrive: the Featured
+1. **Floor** — a neon casino, each machine a lit cabinet in its own art; the whole floor is on show the moment you arrive: the Featured
    headliner above a family-grouped card grid of every other machine, each card
    carrying the exact RTP and a one-line description. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
