@@ -29,6 +29,10 @@ export const TUNES: Record<string, Tune> = {
   'dragons-hoard': { step: 0.095, root: 74, lead: 'square', drums: true, win: [0, 2, 4, 7, 9, 12, 14, 16], spin: [0, 2, 4, 7, 9, 7, 4, 2, 4, 7, 9, 12, 9, 7, 4, 7], bass: [0, _, 0, _, 7, _, 7, _, 0, _, 0, _, 9, _, 7, _] },
   // a creeping tiptoe that keeps bursting into a party
   'potion-party': { step: 0.1, root: 69, lead: 'square', drums: true, win: [0, 4, 7, 11, 12, 11, 12, 16], spin: [0, _, 3, _, 6, 7, _, 3, 0, _, 3, _, 8, 7, 6, 3], bass: [0, _, _, 0, _, _, 7, _, 0, _, _, 0, _, 6, 7, _] },
+  // a music box in a sweet shop
+  'sugar-town': { step: 0.095, root: 76, lead: 'triangle', drums: true, win: [0, 4, 7, 9, 12, 9, 12, 16], spin: [0, 4, 7, 4, 9, 7, 4, 7, 5, 9, 12, 9, 7, 4, 2, 4], bass: [0, _, 7, _, 4, _, 7, _, 5, _, 12, _, 7, _, 2, _] },
+  // sleigh bells down a long hill
+  'yeti-peak': { step: 0.09, root: 74, lead: 'square', drums: true, win: [0, 2, 4, 7, 11, 12, 14, 19], spin: [12, _, 11, 12, 7, _, 4, 7, 9, _, 7, 9, 4, 2, 0, 2], bass: [0, _, 0, 7, _, 7, 0, _, 5, _, 5, 0, _, 7, 7, _] },
   // a tarantella
   'canal-royale': { step: 0.095, root: 71, lead: 'triangle', drums: true, win: [0, 3, 7, 12, 11, 12, 15, 19], spin: [0, 2, 3, 7, 3, 2, 0, -1, 0, 2, 3, 5, 7, 8, 7, 5], bass: [0, _, 7, _, 0, _, 7, _, -5, _, 2, _, -5, _, 2, _] },
   // a chase

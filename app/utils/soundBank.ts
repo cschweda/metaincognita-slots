@@ -103,10 +103,10 @@ function playReveal(f: Fanfares, out: SpinOutcome): void {
   const tier = winTier(out)
   if (tier !== 'none') f.win(tier)
   celebrate(out.machineId, tier, out.totalPayout)
-  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled')) {
+  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled' || e.type === 'build-started')) {
     if (!playSampleNow(nextBonusSting(), BONUS_VOL)) f.stinger('feature')
   }
-  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
+  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || e.type === 'hammers-landed' || (e.type === 'giant-landed' && out.totalPayout > 0) || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
   if (out.featureEvents.some(e => e.type === 'bonus-ended')) f.stinger('bonusEnd')
   if (out.featureEvents.some(e => e.type === 'replay-granted')) f.stinger('replay')
   // 'flag-stocked' is deliberately soundless: stock-era machines HIDE the

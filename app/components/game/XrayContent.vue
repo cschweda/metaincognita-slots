@@ -92,6 +92,9 @@ const internals = computed(() => {
     rows.push({ k: 'pot odds', v: `1 in ${d.potBonus.boilDenom} per coin, always` })
     rows.push({ k: 'pot fill', v: 'picture only' })
   }
+  if (f?.kind === 'build') rows.push({ k: 'building', v: `${[1, 2, 3].map(l => f.lots.filter(x => x === l).length).join('/')} huts/houses/castles, ${f.tries} tries` })
+  if (d.family === 'video' && d.buildBonus !== undefined) rows.push({ k: 'hammer odds', v: `${d.buildBonus.landNumer} in ${d.buildBonus.landDenom} per lot, every try` })
+  if (d.family === 'video' && d.giant !== undefined) rows.push({ k: 'giant odds', v: `${d.giant.numer} in ${d.giant.denom} spins; one draw, not nine` })
   const p = s.pachislo
   if (p !== null) {
     rows.push({ k: 'small queue', v: p.smallQueue.join(', ') || '—' })

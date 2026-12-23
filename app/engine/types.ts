@@ -112,6 +112,44 @@ export interface PotBonusConfig {
   emptySymbol: SymbolId
 }
 
+/** 0 an empty lot, then hut, house and castle. */
+export type BuildLevel = 0 | 1 | 2 | 3
+
+/**
+ * A street of 15 lots (one per cell). Enough hammers on a paid spin put up that
+ * many huts and start the bonus; on every free try each lot below a castle has
+ * the same chance of a hammer, which raises it one level and restores the tries.
+ * When the tries run out every building opens and pays a prize drawn from its own
+ * list.
+ */
+export interface BuildBonusConfig {
+  /** the hammer, on the strips */
+  symbol: SymbolId
+  triggerCount: number
+  tries: number
+  /** per lot, per try: P(hammer) = landNumer / landDenom */
+  landNumer: number
+  landDenom: number
+  /** hut, house, castle (symbols declared in `symbols`, never on strips) */
+  buildings: [Building, Building, Building]
+  emptySymbol: SymbolId
+}
+export interface Building {
+  symbol: SymbolId
+  prizes: { credits: number, weight: number }[]
+}
+
+/**
+ * Giant symbols: on some paid spins, and on every free game, the three middle
+ * reels turn as one and stop on a single 3x3 symbol drawn from this list.
+ */
+export interface GiantConfig {
+  /** P(giant) on a paid spin = numer / denom */
+  numer: number
+  denom: number
+  symbols: { symbol: SymbolId, weight: number }[]
+}
+
 // ---------- progressives (Bally FO-5140 semantics) ----------
 
 export interface RateStep {
@@ -272,6 +310,10 @@ export interface VideoMachineDef extends MachineDefBase {
   holdAndSpin: HoldAndSpinConfig | null
   /** collection pots; absent on machines without them */
   potBonus?: PotBonusConfig
+  /** the building bonus; absent on machines without it */
+  buildBonus?: BuildBonusConfig
+  /** joined middle reels; absent on machines without them */
+  giant?: GiantConfig
   paytable: VideoPayEntry[]
   /** Thunder Vault Grand; null for machines without one */
   progressive: PercentProgressiveConfig | null
@@ -468,6 +510,13 @@ export type VideoFeatureState
     tries: number
     coins: number
   }
+  | {
+    kind: 'build'
+    /** 15 lots (lot = reel*3 + row) */
+    lots: BuildLevel[]
+    tries: number
+    coins: number
+  }
 
 export interface PachisloBonusState {
   type: 'reg' | 'big'
@@ -575,6 +624,13 @@ export type FeatureEvent
     | { type: 'pot-tries-reset', tries: number }
     | { type: 'pot-try-missed', remaining: number }
     | { type: 'pot-bonus-ended', totalCredits: number, doubled: boolean, filled: boolean }
+    // the building bonus (Sugar Town)
+    | { type: 'build-started', cells: number[], tries: number }
+    | { type: 'hammers-landed', cells: number[], levels: BuildLevel[], tries: number }
+    | { type: 'build-missed', remaining: number }
+    | { type: 'build-opened', levels: BuildLevel[], prizes: number[], totalCredits: number }
+    // the middle reels turned as one (Yeti Peak)
+    | { type: 'giant-landed', symbol: SymbolId }
     | { type: 'flag-drawn', flag: PachisloFlag }
     | { type: 'flag-stocked', flag: PachisloFlag, queueDepth: number }
     | { type: 'flag-realized', flag: PachisloFlag }

@@ -55,7 +55,7 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
           SLOTS SIMULATOR
         </h1>
         <p>
-          Twelve machines — eleven you bet, one you can't lose. Every number computed, never asserted — flip the X-ray on and see the guts.
+          Fourteen machines — thirteen you bet, one you can't lose. Every number computed, never asserted — flip the X-ray on and see the guts.
         </p>
       </div>
 

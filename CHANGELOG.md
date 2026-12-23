@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.24.0] - Unreleased
+
+### Added
+- **Sugar Town**, a new machine like today's "build it up" slots. Six hammers put
+  up six gingerbread huts. Each new hammer makes a hut a house, or a house a
+  castle, and gives you your three tries back; then every building opens and
+  pays. Every lot has the same 1 in 24 chance on every try, however the street
+  looks, and the machine says so. Pays back 91.09%.
+- **Yeti Peak**, a new machine like today's "colossal" slots. On 1 spin in 25 the
+  three middle reels join and drop one symbol the size of nine. Three snow globes
+  start eight free games where every spin is a giant. A giant is one draw, not
+  nine lucky hits, and it pays only if the first reel matches; when it doesn't,
+  the machine tells you. Pays back 91.11%.
+
+### Changed
+- Every video machine opens on a picture where nothing lines up, found by one
+  rule instead of a setting for each machine.
+
 ## [0.23.0] - Unreleased
 
 ### Added

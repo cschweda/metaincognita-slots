@@ -4,6 +4,8 @@ interface MarqueeArt { accent: string, heroIcon: string, tagline: string }
 const MACHINE_ART: Record<string, MarqueeArt> = {
   'canal-royale': { accent: '#f59e0b', heroIcon: 'mask', tagline: '25-Line Venetian Video Slot' },
   'potion-party': { accent: '#a855f7', heroIcon: 'cat-wild', tagline: 'Three Pots · Coin Bonus' },
+  'sugar-town': { accent: '#ff5ab4', heroIcon: 'gingerbread-wild', tagline: '25 Lines · Building Bonus' },
+  'yeti-peak': { accent: '#6ad8ff', heroIcon: 'yeti-wild', tagline: '25 Lines · Giant Symbols' },
   'dragons-hoard': { accent: '#22c55e', heroIcon: 'dragon', tagline: '243-Ways Fortune Slot' },
   'thunder-vault': { accent: '#a78bfa', heroIcon: 'vault', tagline: 'Hold & Spin · Grand Jackpot' },
   'diamond-doubler': { accent: '#38bdf8', heroIcon: 'diamond', tagline: 'Three-Reel Stepper' },

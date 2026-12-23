@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import GamePage from '../../app/pages/game.vue'
@@ -12,6 +12,8 @@ describe('/game?m=<machine>', () => {
     vi.stubGlobal('navigateTo', vi.fn())
   })
   afterEach(() => vi.unstubAllGlobals())
+  // the page loads its cabinet on demand; let that finish before the test ends
+  afterAll(() => vi.dynamicImportSettled())
 
   function open(m: string) {
     vi.stubGlobal('useRoute', () => ({ query: { m } }))

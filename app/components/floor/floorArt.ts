@@ -13,6 +13,8 @@ import { CAT_FACE, POTION_DEFS, POTION_SYMBOLS } from '~/components/cabinet/poti
 import { paintShop } from '~/components/cabinet/potion-party/scene'
 import { RUBY_DEFS, RUBY_SYMBOLS } from '~/components/cabinet/ruby-of-gargoyle/art'
 import { paintCathedral } from '~/components/cabinet/ruby-of-gargoyle/scene'
+import { GINGERBREAD, SUGAR_DEFS, SUGAR_SYMBOLS } from '~/components/cabinet/sugar-town/art'
+import { paintCandyland } from '~/components/cabinet/sugar-town/scene'
 import { artUri, lg, range, rg, shadow } from '~/components/cabinet/svg'
 import { IDOL, TEMPLE_DEFS, TEMPLE_SYMBOLS } from '~/components/cabinet/temple-of-gold/art'
 import { paintJungle } from '~/components/cabinet/temple-of-gold/scene'
@@ -20,6 +22,8 @@ import { STORM_KING, VAULT_DEFS, VAULT_SYMBOLS } from '~/components/cabinet/thun
 import { paintBank } from '~/components/cabinet/thunder-vault/scene'
 import { WEDGE_COLORS, WHEEL_DEFS, WHEEL_SYMBOLS } from '~/components/cabinet/wonder-wheel/art'
 import { paintFair } from '~/components/cabinet/wonder-wheel/scene'
+import { YETI_DEFS, YETI_FACE, YETI_SYMBOLS } from '~/components/cabinet/yeti-peak/art'
+import { paintPeaks } from '~/components/cabinet/yeti-peak/scene'
 
 export type Era = 'modern' | 'classic' | 'vintage'
 export interface FloorArt {
@@ -82,6 +86,14 @@ export const FLOOR_ART: Record<string, FloorArt> = {
   'potion-party': {
     era: 'modern', hero: pic(POTION_DEFS, CAT_FACE), sides: [pic(POTION_DEFS, POTION_SYMBOLS.PO!), pic(POTION_DEFS, POTION_SYMBOLS.MU!)],
     scene: { paint: paintShop, x: 60, y: -20, w: 1160 }, logo: 'linear-gradient(#ffffff, #d8ff9a 50%, #8af08a)', trim: '#b06aff', glow: '#9a4aff'
+  },
+  'sugar-town': {
+    era: 'modern', hero: pic(SUGAR_DEFS, GINGERBREAD), sides: [pic(SUGAR_DEFS, SUGAR_SYMBOLS.LO!), pic(SUGAR_DEFS, SUGAR_SYMBOLS.CA!)],
+    scene: { paint: paintCandyland, x: 60, y: 20, w: 1160 }, logo: 'linear-gradient(#ffffff, #ffd0ec 50%, #ff9ad0)', trim: '#ff8ac8', glow: '#ff5ab4'
+  },
+  'yeti-peak': {
+    era: 'modern', hero: pic(YETI_DEFS, YETI_FACE), sides: [pic(YETI_DEFS, YETI_SYMBOLS.PE!), pic(YETI_DEFS, YETI_SYMBOLS.SG!)],
+    scene: { paint: paintPeaks, x: 60, y: 0, w: 1160 }, logo: 'linear-gradient(#ffffff, #d8f6ff 45%, #7ad4ff)', trim: '#9ae0ff', glow: '#4ac0ff'
   },
   'canal-royale': {
     era: 'modern', hero: pic(CANAL_DEFS, MASK_FACE), sides: [pic(CANAL_DEFS, CANAL_SYMBOLS.LI!), pic(CANAL_DEFS, CANAL_SYMBOLS.FA!)],

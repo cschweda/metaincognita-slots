@@ -199,6 +199,47 @@ export function validateMachineDef(def: MachineDef): void {
         if (def.freeSpins !== null || def.holdAndSpin !== null) errors.push('potBonus cannot be combined with another bonus')
         if (!def.fixedBet) errors.push('potBonus machines must be fixed bet')
       }
+      if (def.buildBonus !== undefined) {
+        const b = def.buildBonus
+        const whole = (n: number, min: number): boolean => Number.isInteger(n) && n >= min
+        checkSymbol(b.symbol, 'buildBonus.symbol')
+        special.add(b.symbol)
+        if (b.buildings.length !== 3) errors.push('buildBonus needs a hut, a house and a castle')
+        for (const s of [b.emptySymbol, ...b.buildings.map(x => x.symbol)]) {
+          checkSymbol(s, 'buildBonus')
+          special.add(s)
+          if (def.strips.some(strip => strip.includes(s))) errors.push(`buildBonus: ${s} must not appear on strips`)
+        }
+        if (!whole(b.triggerCount, 1) || b.triggerCount > 15 || !whole(b.tries, 1)) errors.push('buildBonus trigger and tries out of range')
+        if (!whole(b.landNumer, 1) || !whole(b.landDenom, 2) || b.landNumer >= b.landDenom) {
+          errors.push('buildBonus hammer chance must be a proper fraction')
+        }
+        if (b.buildings.some(x => x.prizes.length === 0 || x.prizes.some(v => !whole(v.credits, 1) || !whole(v.weight, 1)))) {
+          errors.push('buildBonus prizes need positive whole credits and weights')
+        }
+        if (def.freeSpins !== null || def.holdAndSpin !== null || def.potBonus !== undefined) {
+          errors.push('buildBonus cannot be combined with another bonus')
+        }
+        if (!def.fixedBet) errors.push('buildBonus machines must be fixed bet')
+      }
+      if (def.giant !== undefined) {
+        const g = def.giant
+        if (def.betMode.kind !== 'lines') errors.push('giant symbols need paylines')
+        if (!Number.isInteger(g.numer) || !Number.isInteger(g.denom) || g.numer < 1 || g.numer >= g.denom) {
+          errors.push('giant chance must be a proper fraction')
+        }
+        const paying = new Set(def.paytable.map(e => e.symbol))
+        for (const e of g.symbols) {
+          checkSymbol(e.symbol, 'giant.symbols')
+          if (e.symbol !== def.wildSymbol && !paying.has(e.symbol)) errors.push(`giant ${e.symbol} would never pay`)
+          if (!Number.isInteger(e.weight) || e.weight < 1) errors.push('giant weights must be positive whole numbers')
+        }
+        if (g.symbols.length === 0) errors.push('giant.symbols must not be empty')
+        if (def.freeSpins?.retrigger) errors.push('giant free games cannot retrigger: no scatter can land')
+        if (def.scatter?.triggerCount != null && def.scatter.triggerCount < 3) errors.push('giant machines need 3 scatters: a giant leaves 2 reels')
+        if (def.scatter !== null && Object.keys(def.scatter.pays).some(k => Number(k) < 3)) errors.push('giant machines pay scatters from 3 up')
+        if (def.holdAndSpin !== null || def.potBonus !== undefined || def.buildBonus !== undefined) errors.push('giant cannot be combined with a lock bonus')
+      }
       if (def.freeSpins !== null) {
         if (def.scatter === null || def.scatter.triggerCount === null) {
           errors.push('freeSpins requires a scatter with a triggerCount')
