@@ -21,4 +21,20 @@ describe('XrayContent', () => {
     expect(w.find('[data-test="xray-content"]').exists()).toBe(true)
     expect(w.text()).toMatch(/X-ray/i)
   })
+
+  it('compares the session with the exact RTP at the CURRENT bet', () => {
+    for (const [coins, rtp] of [[1, '70.53%'], [3, '92.49%']] as const) {
+      setActivePinia(createPinia())
+      const store = useSlotsStore()
+      store.startSession(10_000_000)
+      store.selectMachine('wonder-wheel')
+      store.setBet(coins)
+      for (let i = 0; i < 40; i++) {
+        store.spinOnce()
+        store.revealDone()
+      }
+      const w = mount(XrayContent, { global: { stubs } })
+      expect(w.text()).toContain(`vs ${rtp}`)
+    }
+  })
 })

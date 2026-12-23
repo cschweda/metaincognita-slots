@@ -5,9 +5,10 @@ import { exactRtpAsync } from '~/utils/rtpClient'
 import { crashOdds } from '~/engine/blackjackReelRtp'
 import { bonusEv, bonusOdds } from '~/engine/lockReelRtp'
 import { pachisloBonusValues } from '~/engine/pachisloRtp'
-import { breakEvenMeter } from '~/engine/breakEven'
+import { breakEvenMeter, liveMeterStats } from '~/engine/breakEven'
 import { formatCredits, formatOdds, formatPercent } from '~/utils/format'
 import type { ExactRtpReport, MachineDef } from '~/engine'
+import type { BallyEmMachineDef, VideoMachineDef } from '~/engine/types'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
@@ -45,6 +46,7 @@ watch([() => props.open, def, tab], async ([open, d, t]) => {
 
 // Break-even meter (single-meter progressives): where max-coin play turns +EV.
 const breakEven = computed(() => def.value === null ? null : breakEvenMeter(def.value))
+const liveStats = computed(() => def.value === null || breakEven.value === null ? null : liveMeterStats(def.value))
 const liveMeter = computed<number | null>(() => {
   const p = store.currentState?.progressive
   return p !== null && p !== undefined && (p.kind === 'percent' || p.kind === 'single') ? Math.floor(p.value) : null
@@ -136,14 +138,65 @@ function lockBreakdownLabel(entryId: string): string {
   return entryId
 }
 
+/** A progressive entry pays a meter; its def `pay` is only the below-max pay (or a placeholder). */
+function ballyPay(d: BallyEmMachineDef, e: BallyEmMachineDef['paytable'][number]): string {
+  const prog = d.progressive
+  if (e.kind === 'run' && e.progressive === 'live' && prog?.kind === 'dual') {
+    return `${formatCredits(prog.upper.reset)}+ or ${formatCredits(prog.lower.reset)}+ cr`
+  }
+  if (e.kind === 'run' && e.progressive === 'maxCoins' && prog?.kind === 'single') {
+    return `${e.pay}, or ${formatCredits(prog.meter.reset)}+ cr @ ${d.maxCoins} coins`
+  }
+  return `${e.pay}`
+}
+
+/** Scatters, free spins and hold-and-spin: awards that live outside the line paytable. */
+function videoFeatureRows(d: VideoMachineDef): { id: string, text: string, pay: string }[] {
+  const rows: { id: string, text: string, pay: string }[] = []
+  const name = (s: string): string => d.symbols[s]?.label ?? s
+  if (d.scatter !== null) {
+    for (const [n, pay] of Object.entries(d.scatter.pays)) {
+      rows.push({ id: `scatter-${n}`, text: `${name(d.scatter.symbol)} on ${n} reels (scatter)`, pay: `×${pay} total bet` })
+    }
+    if (d.freeSpins !== null && d.scatter.triggerCount !== null) {
+      rows.push({
+        id: 'free-spins',
+        text: `${d.scatter.triggerCount}+ ${name(d.scatter.symbol)}: ${d.freeSpins.count} free spins${d.freeSpins.retrigger ? ', can retrigger' : ''}`,
+        pay: `wins ×${d.freeSpins.multiplier}`
+      })
+    }
+  }
+  const h = d.holdAndSpin
+  if (h !== null) {
+    const total = h.orbValues.reduce((s, o) => s + o.weight, 0)
+    rows.push({
+      id: 'hold-and-spin',
+      text: `${h.triggerCount}+ ${name(h.orbSymbol)}: hold & spin, ${h.respins} respins, reset by each new one`,
+      pay: 'sum of values'
+    })
+    h.orbValues.forEach((o, i) => rows.push({
+      id: `orb-${i}`,
+      text: `${name(h.orbSymbol)} value${'label' in o && o.label ? ` (${o.label})` : ''} · weight ${o.weight} of ${total}`,
+      pay: 'mult' in o ? `×${o.mult} the total` : `${formatCredits(o.credits)} cr`
+    }))
+    if (d.progressive !== null) {
+      rows.push({ id: 'grand', text: 'All 15 cells filled: GRAND (PROGRESSIVE)', pay: `${formatCredits(d.progressive.reset)}+ cr` })
+    }
+  }
+  return rows
+}
+
 function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
   switch (d.family) {
     case 'video':
-      return d.paytable.map(e => ({
-        id: e.id,
-        text: `${d.symbols[e.symbol]?.label ?? e.symbol} × ${e.length}`,
-        pay: `${e.pay}`
-      }))
+      return [
+        ...d.paytable.map(e => ({
+          id: e.id,
+          text: `${d.symbols[e.symbol]?.label ?? e.symbol} × ${e.length}`,
+          pay: `${e.pay}`
+        })),
+        ...videoFeatureRows(d)
+      ]
     case 'wheel':
       return [
         ...d.paytable.map(e => ({
@@ -180,9 +233,9 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
       return d.paytable.map(e => ({
         id: e.id,
         text: e.kind === 'run'
-          ? `${e.length} × ${d.symbols[e.symbol]?.label ?? e.symbol}${e.progressive ? ` (PROGRESSIVE ${e.progressive})` : ''}`
+          ? `${e.length} × ${d.symbols[e.symbol]?.label ?? e.symbol}${e.progressive === 'live' ? ' (PROGRESSIVE, whichever meter is live)' : e.progressive === 'maxCoins' ? ' (PROGRESSIVE @ max coins)' : ''}`
           : `All ${d.symbols[e.symbol]?.label ?? e.symbol}`,
-        pay: `${e.pay}`
+        pay: ballyPay(d, e)
       }))
     case 'pachislo':
       return [
@@ -262,7 +315,7 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
           class="space-y-2"
         >
           <p class="text-[11px] text-neutral-400">
-            <template v-if="def.family === 'stepper'">
+            <template v-if="def.family === 'stepper' || def.family === 'wheel'">
               Physical stops are what you watch; the RNG draws over the VIRTUAL entries (Telnaes 1984).
             </template>
             <template v-else-if="def.family === 'bally-em'">
@@ -490,7 +543,9 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
               <p v-if="breakEven.reachable">
                 At max coins this machine returns exactly 100% when the jackpot meter reads
                 <span class="font-mono text-amber-300">{{ formatCredits(Math.ceil(breakEven.meterCredits)) }}</span>
-                credits. Above that the bet is briefly in the player's favor; the meter resets to
+                credits. Above that the bet is in the player's favor<template v-if="liveStats">
+                  (true on {{ formatPercent(liveStats.shareAboveBreakEven, 2) }} of max-coin spins)
+                </template>; the meter resets to
                 <span class="font-mono">{{ formatCredits(breakEven.resetCredits) }}</span> after a hit
                 and stops growing at <span class="font-mono">{{ formatCredits(breakEven.maxCredits) }}</span>
                 ({{ formatPercent(breakEven.rtpAtMax, 1) }} there).
@@ -501,6 +556,13 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
                 credits for a max-coin bet to return 100%, but it stops growing at
                 <span class="font-mono">{{ formatCredits(breakEven.maxCredits) }}</span>
                 ({{ formatPercent(breakEven.rtpAtMax, 1) }} there): this machine never turns in the player's favor.
+              </p>
+              <p
+                v-if="liveStats"
+                data-test="long-run"
+              >
+                Long-run RTP at max coins, with the meter growing between hits:
+                <span class="font-mono text-amber-300">{{ formatPercent(liveStats.longRunRtp, 2) }}</span>.
               </p>
               <p
                 v-if="liveMeter !== null"

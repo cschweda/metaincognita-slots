@@ -192,8 +192,9 @@ grows with every coin wagered.
 
 Uniform-stop mechanical reels with no virtual layer — the math is pure
 combinatorics. The E-1202 pays three independent lines; the E-1203 uses a
-1-3 coin multiplier. Both use the FO-5140 dual-toggling progressive
-controller documented in the Bally service manuals.
+1-3 coin multiplier. The E-1202 alternates two jackpot meters, as the FO-5140
+Double Progressive controller in the Bally service manuals does; the E-1203 has
+one meter, paid only at three coins (89.13% with it at reset, 90.87% long-run).
 
 ## Video (lines / ways / hold-and-spin)
 
