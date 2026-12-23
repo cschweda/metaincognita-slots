@@ -4,8 +4,8 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.19.0-d4a847)
-![tests](https://img.shields.io/badge/tests-781%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.20.0-d4a847)
+![tests](https://img.shields.io/badge/tests-786%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,14 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the engineered near-misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.19.0.** Eleven machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.20.0.** Eleven machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones will look faded and scratched.
 
+- **0.20.0** gave **Ruby of Gargoyle** its gothic cathedral.
 - **0.19.0** turned the start page into a **casino floor**, and gave **Canal
   Royale** (Venice on carnival night) and **Thunder Vault** (a bank in a
   thunderstorm) full cabinets.
@@ -73,7 +74,7 @@ pnpm dev        # open http://localhost:3000
    frequency, volatility and top-award odds. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
    the free-play trainer, needs no bankroll at all.
-2. **Machine** — spin, adjust your bet and watch the reels. Four machines have
+2. **Machine** — spin, adjust your bet and watch the reels. Five machines have
    full cabinets with their own moving scenes, and a **How this pays** button that
    shows the rules on the reels. Temple of Gold has its own gold cabinet; the
    others sit in decorative frames for now. Watch the reels,
@@ -247,8 +248,8 @@ zero-file, CSP-clean Web Audio synth.
 ## Per-machine cabinet chrome
 
 Machines are moving, one at a time, from decorative frames to full cabinets that
-look like their era. **Dragon's Hoard**, **Wonder Wheel**, **Canal Royale** and
-**Thunder Vault** are done. Each has its own scene, symbols, signs and buttons, all
+look like their era. **Dragon's Hoard**, **Wonder Wheel**, **Canal Royale**,
+**Thunder Vault** and **Ruby of Gargoyle** are done. Each has its own scene, symbols, signs and buttons, all
 original art drawn in code (`app/components/cabinet/`), and a **How this pays**
 button that demonstrates its rules on the reels. Five-reel video machines share
 one `VideoCabinet` and each supply a theme; hold-and-spin machines also share

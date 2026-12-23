@@ -22,7 +22,7 @@ export function howItPays(def: MachineDef): HowItPays | null {
     if (hold !== null) {
       const orb = def.symbols[hold.orbSymbol]?.label ?? 'orb'
       return {
-        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${hold.triggerCount} ${pluralize(orb)} anywhere: they lock in place and start the bonus.`,
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${hold.triggerCount} ${pluralize(orb)} anywhere: they lock in place and start the bonus.${hold.orbValues.some(v => 'mult' in v) ? ' Eye gems multiply what you lock.' : ''}`,
         paths: [0, 3, 4, 6, 9].map(i => lines[i]!)
       }
     }
