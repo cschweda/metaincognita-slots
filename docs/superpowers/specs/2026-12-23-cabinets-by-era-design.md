@@ -1,6 +1,6 @@
 # Cabinets by era: design
 
-Status: awaiting the owner's approval.
+Status: approved by the owner, 2026-12-23.
 
 ## Why
 
@@ -55,6 +55,23 @@ Worlds: Canal Royale, Venice at carnival. Thunder Vault, a bank vault in a
 lightning storm. Ruby of Gargoyle, a gothic cathedral at night. Temple of Gold,
 a torchlit jungle temple. Wonder Wheel, a neon fairground. The Bally handle
 starts a normal spin; the Spin button stays.
+
+## Showing how a machine pays
+
+| Machines | How they pay | Shown as |
+|---|---|---|
+| Series E 3-Line | 3 straight lines | Always printed on the glass |
+| Series E Multiplier, Diamond Doubler, Sevens Ablaze, Wonder Wheel | 1 center line | Always visible |
+| Stock Rush | 3 straight lines, 2 diagonals | Always visible |
+| Canal Royale, Thunder Vault, Ruby of Gargoyle | 25 zigzag lines | Winning lines light up, with their number |
+| Dragon's Hoard | 243 ways | Winning symbols pulse, the rest dim |
+| Temple of Gold | 8+ matching anywhere | Winning symbols pulse and shatter |
+
+Every cabinet has a **How this pays** button. It briefly draws the machine's
+lines on its own reels, or demonstrates "ways" or "anywhere", with one plain
+sentence. It is only a demonstration: it never spins, bets or changes a result,
+it is off while the reels turn, and any spin closes it. With reduced motion it
+shows still pictures. The sentence is announced to screen readers.
 
 ## How it fits the code
 
