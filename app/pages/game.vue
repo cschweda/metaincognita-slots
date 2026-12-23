@@ -90,21 +90,23 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- ── Temple of Gold (cascade): the Featured free-play tumble cabinet ── -->
+  <!-- ── Temple of Gold: free play, so no bankroll, bet or session panels ── -->
   <div
-    v-if="store.currentDef && store.currentDef.family === 'cascade'"
-    class="cab-page cab-page--tg"
+    v-if="store.currentDef && cabinet && store.currentDef.family === 'cascade'"
+    class="own-cab"
+    :style="{ background: cabinet.backdrop }"
   >
-    <div class="cab-page-grid">
-      <div class="cab-page-main">
-        <GameTheaterStage :narrow="false">
-          <GameReelCascade :key="store.currentMachineId ?? ''" />
-        </GameTheaterStage>
-      </div>
-      <aside class="cab-page-side">
-        <GameCabinetToolbar />
-        <GameCascadeXray />
-      </aside>
+    <div class="own-cab-bar">
+      <GameCabinetToolbar />
+    </div>
+    <GameTheaterStage :narrow="false">
+      <component
+        :is="cabinet.component"
+        :key="store.currentMachineId ?? ''"
+      />
+    </GameTheaterStage>
+    <div class="own-cab-free">
+      <GameCascadeXray />
     </div>
   </div>
 
@@ -219,7 +221,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* One full-bleed cabinet shell for the three bespoke pages — each modifier
+/* One full-bleed cabinet shell for the two parked bespoke pages — each modifier
    sets only its backdrop and sidebar width. */
 .cab-page {
   position: relative;
@@ -248,6 +250,7 @@ onUnmounted(() => {
 /* The cabinet's scene is wider than the cabinet: it bleeds under the bar and panels. */
 .own-cab { position: relative; min-height: 100%; padding-bottom: 32px; overflow: hidden; }
 .own-cab-bar, .own-cab-panels { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; }
+.own-cab-free { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; padding: 14px 14px 0; }
 .own-cab-bar { padding: 8px 14px; }
 .own-cab-solid { border-radius: .75rem; background: #0a0a0a; }
 .own-cab-panels { padding: 20px 14px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -256,8 +259,6 @@ onUnmounted(() => {
   .own-cab-panels > :nth-child(3) { grid-column: 1 / -1; }
 }
 
-/* Temple of Gold — Aztec-gold temple backdrop */
-.cab-page--tg { --cab-bg: radial-gradient(120% 90% at 50% 0%, #4a3410 0%, #2a1c06 40%, #0c0802 100%); --cab-side: 320px; }
 /* Stop & Lock 777 — steel-room backdrop */
 .cab-page--sl { --cab-bg: radial-gradient(120% 90% at 50% 0%, #3a4250 0%, #20252e 42%, #0c0f15 100%); }
 /* Flameout 21 — the demo's green-felt backdrop */

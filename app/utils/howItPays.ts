@@ -31,6 +31,12 @@ export function howItPays(def: MachineDef): HowItPays | null {
       paths: [0, 3, 4, 6, 9].map(i => lines[i]!)
     }
   }
+  if (def.family === 'cascade') {
+    return {
+      sentence: `No lines here: ${def.minMatch} or more of one treasure anywhere pays. Winners shatter, new pieces drop in, and each new win in the same spin multiplies more, up to ×${Math.max(...def.multiplierLadder)}. ${def.grandTrigger} Golden Idols on the first drop win the Grand.`,
+      paths: [] // the cabinet lights scattered pieces instead of a path
+    }
+  }
   if (def.family === 'wheel') {
     return {
       sentence: `Only the center line counts. At ${def.maxCoins} coins, a WHEEL there on the last reel wins one free turn of the big wheel, for the prize it stops on. NO PRIZE spaces are real stops, and come up more often than they look.`,

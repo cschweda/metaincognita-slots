@@ -22,6 +22,10 @@ const CABINETS: Record<string, CabinetEntry> = {
     component: defineAsyncComponent(() => import('./ruby-of-gargoyle/RubyOfGargoyleCabinet.vue')),
     backdrop: 'linear-gradient(#12052e, #0e0420 900px)'
   },
+  'temple-of-gold': {
+    component: defineAsyncComponent(() => import('./temple-of-gold/TempleOfGoldCabinet.vue')),
+    backdrop: 'linear-gradient(#0a2a6a, #04180f 900px)'
+  },
   'thunder-vault': {
     component: defineAsyncComponent(() => import('./thunder-vault/ThunderVaultCabinet.vue')),
     backdrop: 'linear-gradient(#0b0f3a, #0a0a22 900px)'

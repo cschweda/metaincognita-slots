@@ -5,6 +5,8 @@
      exact computed RTP live in the PAR sheet. -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { artUri } from '~/components/cabinet/svg'
+import { TEMPLE_DEFS, TEMPLE_SYMBOLS } from '~/components/cabinet/temple-of-gold/art'
 import { useSlotsStore } from '~/stores/slots'
 import { formatPercent } from '~/utils/format'
 import type { CascadeMachineDef } from '~/engine/types'
@@ -13,8 +15,6 @@ const store = useSlotsStore()
 const def = computed<CascadeMachineDef | null>(() =>
   store.currentDef?.family === 'cascade' ? store.currentDef : null)
 
-const EMOJI: Record<string, string> = { MASK: '🎭', JAGUAR: '🐆', CROWN: '👑', GOLD: '🪙', IDOL: '🗿' }
-
 const symbolRows = computed(() => {
   const d = def.value
   if (d === null) return []
@@ -22,7 +22,7 @@ const symbolRows = computed(() => {
   return Object.entries(d.weights).map(([id, w]) => ({
     id,
     label: d.symbols[id]?.label ?? id,
-    emoji: EMOJI[id] ?? '◆',
+    art: artUri(TEMPLE_DEFS, TEMPLE_SYMBOLS[id] ?? ''),
     p: w / total,
     isIdol: id === d.idolSymbol,
     tiers: d.paytable[id] ?? null
@@ -40,8 +40,8 @@ const symbolRows = computed(() => {
         How it works
       </h2>
       <p><b>Cascade (tumble).</b> Land {{ def.minMatch }}+ of one symbol <i>anywhere</i> on the grid and it pays, shatters, and the symbols above fall into the gaps while fresh ones drop in — which can pay again. Every link climbs the multiplier, all inside one bet. That's the "down, down, down."</p>
-      <p><b>Progressive.</b> The Grand is a single prize that climbs a little with every bet on the floor until someone lands {{ def.grandTrigger }} golden idols — then it pays and resets. A rare carrot funded by everyone's play.</p>
-      <p><b>Why free play?</b> This machine runs the exact maths a real one would — but it never debits a balance. The House Ledger shows, in real dollars, what it <i>would</i> have taken. You get the spectacle and the lesson; the loss stays hypothetical.</p>
+      <p><b>Progressive.</b> The Grand is a single prize that climbs a little with every bet on the floor until {{ def.grandTrigger }} golden idols land on the first drop of a spin — then it pays and resets. A rare carrot funded by everyone's play.</p>
+      <p><b>Why free play?</b> This machine runs the exact maths a real one would — but it never debits a balance. The stone tablet shows, in real dollars, what it <i>would</i> have taken. You get the spectacle and the lesson; the loss stays hypothetical.</p>
     </section>
 
     <section class="cx-card">
@@ -67,7 +67,11 @@ const symbolRows = computed(() => {
           :key="s.id"
           class="cx-sym"
         >
-          <span class="cx-sym-e">{{ s.emoji }}</span>
+          <img
+            :src="s.art"
+            alt=""
+            class="cx-sym-e"
+          >
           <span class="cx-sym-l">{{ s.label }}<span
             v-if="s.isIdol"
             class="cx-tag"
@@ -85,7 +89,7 @@ const symbolRows = computed(() => {
       <h2 class="cx-h">
         See the math
       </h2>
-      <p>Flip <b>🔬 X-ray</b> (top right) to break down the <i>last spin</i> link by link — every cascade, every multiplier, every cent.</p>
+      <p>Turn on <b>X-ray</b> (above the machine) to break down the <i>last spin</i> link by link — every cascade, every multiplier, every cent.</p>
       <p>Open the <b>PAR sheet</b> for the full paytable and the exact, computed return (a real absorbing-Markov enumeration, re-checked on every build against a seeded simulation of the whole floor).</p>
     </section>
 
@@ -117,7 +121,7 @@ const symbolRows = computed(() => {
 .cx-rung { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #2a1c06; border: 1px solid #6a4a10; color: #fde6b8; }
 .cx-syms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cx-sym { display: grid; grid-template-columns: 24px 1fr auto; gap: 6px; align-items: baseline; }
-.cx-sym-e { font-size: 18px; }
+.cx-sym-e { width: 24px; height: 24px; align-self: center; }
 .cx-sym-l { font-weight: 600; color: #fde6b8; }
 .cx-tag { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #ffd24a; margin-left: 6px; }
 .cx-sym-p { font-family: 'DM Mono', monospace; color: #fff; }

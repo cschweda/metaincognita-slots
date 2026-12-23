@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="public/og-image.png" alt="Slots Simulator — eleven machines, Monte-Carlo Sim Lab, /learn explainers, and the math the floor never shows" width="800">
+  <img src="public/og-image.png" alt="Slots Simulator: a neon casino floor with five of its eleven machines. All the math the casino hides." width="800">
 </p>
 
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.20.0-d4a847)
-![tests](https://img.shields.io/badge/tests-786%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-791%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -25,6 +25,7 @@ Lab, and eleven /learn explainers on the math the floor never shows.
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones will look faded and scratched.
 
+- **Next release:** **Temple of Gold** becomes a jungle temple at sunset.
 - **0.20.0** gave **Ruby of Gargoyle** its gothic cathedral.
 - **0.19.0** turned the start page into a **casino floor**, and gave **Canal
   Royale** (Venice on carnival night) and **Thunder Vault** (a bank in a
@@ -60,6 +61,28 @@ Older releases are in the [changelog](CHANGELOG.md).
 > & Lock spins-economy redesign on `lock-reel-kitsch`, a Flameout crash rework on
 > `flameout-21-parked`).
 
+## What it looks like
+
+<img src="docs/screenshots/casino-floor.webp" alt="The casino floor: lit cabinets for Temple of Gold, Canal Royale, Dragon's Hoard, Thunder Vault and Ruby of Gargoyle">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/dragons-hoard.webp" alt="Dragon's Hoard: a dragon circles the reels, 243 ways to win"><br><b>Dragon's Hoard</b>: a dragon circles the reels, 243 ways to win</td>
+<td width="50%"><img src="docs/screenshots/wonder-wheel.webp" alt="Wonder Wheel: the big wheel, with its real odds in print"><br><b>Wonder Wheel</b>: the big wheel, with its real odds in print</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/canal-royale.webp" alt="Canal Royale: Venice on carnival night"><br><b>Canal Royale</b>: Venice on carnival night</td>
+<td width="50%"><img src="docs/screenshots/thunder-vault.webp" alt="Thunder Vault: the bonus: orbs lock where they land"><br><b>Thunder Vault</b>: the bonus: orbs lock where they land</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/ruby-of-gargoyle.webp" alt="Ruby of Gargoyle: Eye gems multiply everything you lock"><br><b>Ruby of Gargoyle</b>: Eye gems multiply everything you lock</td>
+<td width="50%"><img src="docs/screenshots/temple-of-gold.webp" alt="Temple of Gold: How this pays, shown on the board"><br><b>Temple of Gold</b>: How this pays, shown on the board</td>
+</tr>
+</table>
+
+All the art is original and drawn in code. The older machines will get
+their own looks too, wear and scratches included.
+
 ## Playing it
 
 ```bash
@@ -74,10 +97,10 @@ pnpm dev        # open http://localhost:3000
    frequency, volatility and top-award odds. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
    the free-play trainer, needs no bankroll at all.
-2. **Machine** — spin, adjust your bet and watch the reels. Five machines have
+2. **Machine** — spin, adjust your bet and watch the reels. Six machines have
    full cabinets with their own moving scenes, and a **How this pays** button that
-   shows the rules on the reels. Temple of Gold has its own gold cabinet; the
-   others sit in decorative frames for now. Watch the reels,
+   shows the rules on the reels. The others sit in
+   decorative frames for now. Watch the reels,
    and hear it: every cabinet has a period-authentic synthesized voice
    (steppers thunk and rattle coins, the 1979 Ballys ring a struck bell, the
    video slots chime digital arpeggios, Stock Rush beeps like a parlor), with
@@ -240,7 +263,7 @@ It is also the floor's first **free-play** machine: the cabinet runs that real
 engine but never debits a balance. An honest **House Ledger** shows, in real
 dollars, what a $1/spin player *would* have fed, won, and lost (settling toward
 the true RTP), and a per-spin **trick-exposer** names the result —
-loss-disguised-as-a-win, engineered near-miss, clean loss, genuine win, and the
+loss-disguised-as-a-win, near miss, clean loss, genuine win, and the
 Grand as the carrot funded by everyone's losses. The house edge is shown as a
 fact, inflicted on no one; Temple is walk-up (no session needed). Sound is a
 zero-file, CSP-clean Web Audio synth.
@@ -249,7 +272,7 @@ zero-file, CSP-clean Web Audio synth.
 
 Machines are moving, one at a time, from decorative frames to full cabinets that
 look like their era. **Dragon's Hoard**, **Wonder Wheel**, **Canal Royale**,
-**Thunder Vault** and **Ruby of Gargoyle** are done. Each has its own scene, symbols, signs and buttons, all
+**Thunder Vault**, **Ruby of Gargoyle** and **Temple of Gold** are done. Each has its own scene, symbols, signs and buttons, all
 original art drawn in code (`app/components/cabinet/`), and a **How this pays**
 button that demonstrates its rules on the reels. Five-reel video machines share
 one `VideoCabinet` and each supply a theme; hold-and-spin machines also share

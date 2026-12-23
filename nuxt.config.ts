@@ -25,13 +25,13 @@ export default defineNuxtConfig({
         { property: 'og:image', content: 'https://slots.metaincognita.com/og-image.png' },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
-        { property: 'og:image:alt', content: 'Slots Simulator — eleven machines, Monte-Carlo Sim Lab, /learn explainers, and the math the floor never shows' },
+        { property: 'og:image:alt', content: 'Slots Simulator: a neon casino floor with five of its eleven machines. All the math the casino hides.' },
         { property: 'og:type', content: 'website' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: 'Slots Simulator' },
         { name: 'twitter:description', content: 'Eleven machines, a Monte-Carlo Sim Lab (risk of ruin, survival curve, drawdown histograms), and /learn explainers on house edge, virtual reels, and hold-and-spin math.' },
         { name: 'twitter:image', content: 'https://slots.metaincognita.com/og-image.png' },
-        { name: 'twitter:image:alt', content: 'Slots Simulator — eleven machines, Monte-Carlo Sim Lab, /learn explainers, and the math the floor never shows' }
+        { name: 'twitter:image:alt', content: 'Slots Simulator: a neon casino floor with five of its eleven machines. All the math the casino hides.' }
       ]
     }
   },
