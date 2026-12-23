@@ -1,15 +1,8 @@
 // app/components/cabinet/thunder-vault/theme.ts
 import { artImage } from '~/components/cabinet/svg'
-import type { VideoTheme } from '~/components/cabinet/videoTheme'
-import type { VideoMachineDef } from '~/engine'
-import { formatCredits } from '~/utils/format'
+import { jackpotSigns, type VideoTheme } from '~/components/cabinet/videoTheme'
 import { ORB_LOCKED, STORM_KING, VAULT_DEFS, VAULT_DOOR, VAULT_SYMBOLS, VAULT_WHEEL } from './art'
 import { BANK, drawBolt, drawStorm, paintBank } from './scene'
-
-const orbPrize = (def: VideoMachineDef, label: string): string => {
-  const value = def.holdAndSpin?.orbValues.find(v => 'label' in v && v.label === label)
-  return formatCredits(value !== undefined && 'credits' in value ? value.credits : 0)
-}
 
 export const THUNDER_VAULT_THEME: VideoTheme = {
   name: 'Thunder Vault',
@@ -17,12 +10,7 @@ export const THUNDER_VAULT_THEME: VideoTheme = {
   symbols: VAULT_SYMBOLS,
   orb: ORB_LOCKED,
   demo: { star: 'VA', plain: 'JJ', clear: [] },
-  signs: (def, _bet, grand) => [
-    { tone: 'red', label: 'Grand', value: formatCredits(grand) },
-    { tone: 'orange', label: 'Major', value: orbPrize(def, 'major') },
-    { tone: 'violet', label: 'Minor', value: orbPrize(def, 'minor') },
-    { tone: 'blue', label: 'Mini', value: orbPrize(def, 'mini') }
-  ],
+  signs: (def, _bet, grand) => jackpotSigns(def, grand),
   scene: { ...BANK, paint: paintBank },
   actors: (redraw) => {
     const king = artImage(VAULT_DEFS, STORM_KING, '-8 -8 116 116', 420, redraw)

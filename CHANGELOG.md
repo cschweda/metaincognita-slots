@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-23
+
+### Added
+- **Ruby of Gargoyle has a full cabinet**: a gothic cathedral under a blood moon,
+  with stained glass, bats and two gargoyles who beat their wings on a win.
+  During the bonus the machine shows the sum, multiplier included.
+
+### Fixed
+- Ruby of Gargoyle's locked gems now sit in the boxes they landed in.
+
 ## [0.19.0] - 2026-12-23
 
 ### Changed
