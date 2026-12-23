@@ -1,7 +1,9 @@
-import { cryptoSeed, mulberry32 } from '~/engine'
+import { cryptoSeed, sfc32 } from '~/engine'
 import type { RandomFn } from '~/engine'
 
-let current: RandomFn = mulberry32(cryptoSeed())
+const freshStream = (): RandomFn => sfc32(cryptoSeed(), cryptoSeed(), cryptoSeed(), cryptoSeed())
+
+let current: RandomFn = freshStream()
 
 /** Live-play RNG. A stable function identity that delegates to a swappable stream. */
 export const liveRand: RandomFn = () => current()
@@ -12,5 +14,5 @@ export function setLiveRand(fn: RandomFn): void {
 }
 
 export function reseedLiveRand(): void {
-  current = mulberry32(cryptoSeed())
+  current = freshStream()
 }

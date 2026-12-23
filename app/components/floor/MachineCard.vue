@@ -39,10 +39,14 @@ const jackpotCents = computed<number | null>(() => {
 // to maxCoins) so the per-spin hit frequency/volatility match the in-game
 // sidebar for 'lines' machines. Computed OFF-thread: a null def while X-ray
 // is off gates the work entirely; a video machine fills in when the worker
-// answers instead of freezing the floor for ~1s apiece.
+// answers instead of freezing the floor for ~1s apiece. Stock Rush is read at
+// the operator setting its cabinet is turned to.
 const rtpReport = useExactRtp(
   () => store.settings.xray ? props.def : null,
-  () => ({ coins: store.settings.betsByMachine[props.def.id] ?? props.def.maxCoins })
+  () => ({
+    oddsLevel: store.machineStates[props.def.id]?.pachislo?.oddsLevel,
+    coins: store.settings.betsByMachine[props.def.id] ?? props.def.maxCoins
+  })
 )
 const intel = computed(() =>
   rtpReport.value === null ? null : intelFromReport(props.def, rtpReport.value))

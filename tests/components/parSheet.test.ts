@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ParSheetModal from '../../app/components/game/ParSheetModal.vue'
@@ -57,6 +57,14 @@ describe('ParSheetModal', () => {
     expect(box.exists()).toBe(true)
     expect(box.text()).toMatch(/3,5\d\d/) // ~3,5xx credits
     expect(box.text()).toContain('short of break-even') // a fresh meter sits at reset (2,000)
+  })
+
+  it('every progressive states its long-run RTP, with or without a break-even box', async () => {
+    const { wrapper } = setup('series-e-3line')
+    await wrapper.find('[data-test="tab-math"]').trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('[data-test="long-run"]').exists()).toBe(true), 10_000)
+    expect(wrapper.find('[data-test="break-even"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="long-run"]').text()).toMatch(/89\.\d\d%/)
   })
 
   it('a machine with no single meter shows no break-even box', async () => {

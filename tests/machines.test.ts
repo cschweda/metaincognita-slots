@@ -49,10 +49,11 @@ describe('series-e-3line — frozen calibration', () => {
     expect(r3.hitFrequency).toBeCloseTo(0.33968879, 6)
   })
 
-  it('FROZEN: P(5xS7) on a line = 1/5,153,632 (breakdown stays per-payline)', () => {
-    const r = exactRtp(SERIES_E_3LINE)
-    const jp = r.breakdown.find(b => b.entryId === 's7x5')!
-    expect(jp.probability).toBeCloseTo(1 / 5153632, 12)
+  it('FROZEN: P(5xS7) = 1/5,153,632 per line, so three lines get three chances a spin', () => {
+    for (const coins of [1, 2, 3]) {
+      const jp = exactRtp(SERIES_E_3LINE, { coins }).breakdown.find(b => b.entryId === 's7x5')!
+      expect(jp.probability).toBeCloseTo(coins / 5153632, 12)
+    }
   })
 })
 

@@ -40,7 +40,8 @@ const sessionRtp = computed(() => {
 
 /** inline sparkline: samples vs the exact line. Each dot is one 10-cycle sample,
  *  green while the session is running ABOVE the machine's true RTP and rose while
- *  it is below — the drift back to the dashed line IS the house edge. */
+ *  it is below. It settles onto the line because averages do (it comes DOWN to it
+ *  and UP to it alike); the edge is the gap between the line and 100%. */
 const sparkline = computed(() => {
   const exact = exactRtpValue.value
   if (exact === null || samples.value.length < 2) return null
@@ -204,7 +205,8 @@ const wheelTruth = computed(() => {
       <p class="text-[9px] leading-snug text-neutral-400">
         <span class="font-bold text-emerald-400">Green</span> = you're running above this
         machine's true RTP; <span class="font-bold text-rose-400">rose</span> = below it. The
-        pull back to the dashed line is the house edge doing its work.
+        more you play, the closer your average settles to the dashed line, from above or
+        below. The house edge is how far that line sits under 100%.
       </p>
     </div>
 

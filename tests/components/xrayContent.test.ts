@@ -35,6 +35,8 @@ describe('XrayContent', () => {
       }
       const w = mount(XrayContent, { global: { stubs } })
       expect(w.text()).toContain(`vs ${rtp}`)
+      // settling onto the line is averaging, not the edge at work
+      expect(w.text()).not.toContain('house edge doing its work')
     }
   })
 })

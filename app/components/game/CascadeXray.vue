@@ -8,12 +8,18 @@ import { computed } from 'vue'
 import { artUri } from '~/components/cabinet/svg'
 import { TEMPLE_DEFS, TEMPLE_SYMBOLS } from '~/components/cabinet/temple-of-gold/art'
 import { useSlotsStore } from '~/stores/slots'
-import { formatPercent } from '~/utils/format'
+import { formatCents, formatPercent } from '~/utils/format'
 import type { CascadeMachineDef } from '~/engine/types'
 
 const store = useSlotsStore()
 const def = computed<CascadeMachineDef | null>(() =>
   store.currentDef?.family === 'cascade' ? store.currentDef : null)
+
+const grand = computed(() => {
+  const d = def.value
+  if (d === null || d.progressive === null) return null
+  return { feed: formatPercent(d.progressive.feedRate, 0), cap: formatCents(d.progressive.max * d.denominationCents) }
+})
 
 const symbolRows = computed(() => {
   const d = def.value
@@ -40,7 +46,7 @@ const symbolRows = computed(() => {
         How it works
       </h2>
       <p><b>Cascade (tumble).</b> Land {{ def.minMatch }}+ of one symbol <i>anywhere</i> on the grid and it pays, shatters, and the symbols above fall into the gaps while fresh ones drop in — which can pay again. Every link climbs the multiplier, all inside one bet. That's the "down, down, down."</p>
-      <p><b>Progressive.</b> The Grand is a single prize that climbs a little with every bet on the floor until {{ def.grandTrigger }} golden idols land on the first drop of a spin — then it pays and resets. A rare carrot funded by everyone's play.</p>
+      <p><b>Progressive.</b> The Grand is a single prize that grows by {{ grand?.feed }} of every bet (up to {{ grand?.cap }}) until {{ def.grandTrigger }} golden idols land on the first drop of a spin — then it pays and resets. A rare carrot, paid for by the spins before it.</p>
       <p><b>Why free play?</b> This machine runs the exact maths a real one would — but it never debits a balance. The stone tablet shows, in real dollars, what it <i>would</i> have taken. You get the spectacle and the lesson; the loss stays hypothetical.</p>
     </section>
 

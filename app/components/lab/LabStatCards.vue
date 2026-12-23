@@ -14,7 +14,7 @@ const cards = computed(() => [
   { label: 'Ended ahead', value: formatPercent(props.result.pctAhead), tone: 'emerald', gloss: 'The share of sessions that walked away with more than they started' },
   { label: 'Median end', value: formatCents(toCents(props.result.medianEnd)), tone: 'neutral', gloss: 'Half the sessions ended with less than this, half with more' },
   { label: 'Mean end', value: formatCents(toCents(props.result.meanEnd)), tone: 'neutral', gloss: 'The average ending bankroll across all simulated sessions' },
-  { label: 'Avg session length', value: `${Math.round(props.result.avgSpins)} spins`, tone: 'neutral', gloss: 'Average paid spins before a session ended (bust, goal, or spin cap)' },
+  { label: 'Avg session length', value: `${Math.round(props.result.avgSpins)} spins`, tone: 'neutral', gloss: 'Average paid spins before a session ended (bust or spin cap)' },
   { label: 'Avg max drawdown', value: formatCents(toCents(props.result.avgMaxDrawdown)), tone: 'amber', gloss: 'Average deepest dip below a session\'s best point — the stomach-drop number' },
   { label: 'Empirical RTP', value: formatPercent(props.result.empiricalRtp, 2), tone: 'neutral', gloss: 'What these simulated sessions actually paid back, as a share of all coin-in' },
   { label: 'House edge', value: formatPercent(props.result.houseEdge, 2), tone: 'amber', gloss: 'One minus RTP: the share of every wager the machine keeps, on average' }

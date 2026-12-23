@@ -63,12 +63,16 @@ function onKeyup(e: KeyboardEvent) {
 onMounted(() => {
   if (store.phase === 'floor' && store.peekSavedSession()) store.resume()
   const wanted = typeof route.query.m === 'string' ? route.query.m : null
-  if (store.currentMachineId === null && wanted !== null) {
+  // A link that names a machine wins over the one you were last at; each machine
+  // keeps its own state, so nothing in progress there is lost.
+  if (wanted !== null && wanted !== store.currentMachineId) {
     try {
       store.selectMachine(wanted)
     } catch {
-      navigateTo('/')
-      return
+      if (store.currentMachineId === null) {
+        navigateTo('/')
+        return
+      }
     }
   }
   // Free play is a walk-up machine: playable without a started session. Betting

@@ -3,15 +3,18 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.21.0] - 2026-12-23
 
 ### Added
 - **Temple of Gold has a full cabinet**: a jungle temple at sunset, with torches,
   macaws and golden idols. Winning treasures shatter, the rest really fall, and a
   stone tablet says what happened in plain words. It has its own **How this pays**.
 - Screenshots in the README.
+- The PAR sheet of every machine with a growing jackpot now also gives its
+  long-run payback, with the jackpot growing between hits (up to 1.7 points higher).
 
 ### Changed
+- Live play uses a stronger random number generator. Odds are the same.
 - The picture shown when someone shares a link is now the real casino floor.
   `scripts/og-image.mjs` builds it from the site's own art.
 
@@ -20,6 +23,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   after the last piece lands, not when you press Spin.
 - Its near-miss message no longer says they are engineered. Here they are chance.
 - The Gold Bar is gold.
+- A Play link on a Learn page opens the machine it names, even if you were at another.
+
+A review of all the math found the paybacks right and these wrong:
+- **Sim Lab** blamed the gap between model and result on busted sessions, even
+  when it was luck. It now compares the result with the money really bet, and
+  says how far luck alone moves it.
+- **Sim Lab** charts: sessions that survived with little left were coloured as
+  busts, and a session that busted early was drawn as long as a full one.
+- **Sim Lab** charged Stock Rush's 1-token bonus games as if they cost 3.
+- **Series E 3-Line** gave its award odds for one line whatever the bet. With
+  three lines the five sevens are 1 in 1,717,877 spins, not 1 in 5,153,632.
+- The floor's X-ray always showed Stock Rush at the default operator setting.
+- **Stock Rush**: your aim does matter on a short visit, because bonuses still
+  waiting when you leave stay behind. The text said it never did.
+- Near misses are no longer called engineered on machines where they are chance,
+  and the lesson shows which weighted reels make them more common.
+- A pay of exactly the bet no longer counts as a profit.
+- Smaller corrections on the cascade, Gargoyle's Eye and psychology pages.
 
 ## [0.20.0] - 2026-12-23
 

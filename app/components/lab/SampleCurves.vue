@@ -16,9 +16,11 @@ const yMax = computed(() =>
 
 const curves = computed(() =>
   props.result.sampleTrajectories.map((t) => {
+    // x is spins played, so a session that busted early stops early
     const n = Math.max(1, t.points.length - 1)
+    const width = (t.spins / Math.max(1, props.result.spinCap)) * (X1 - X0)
     const pts = t.points.map((v, i) => {
-      const x = X0 + (i / n) * (X1 - X0)
+      const x = X0 + (i / n) * width
       const y = Y1 - (v / yMax.value) * (Y1 - Y0)
       return `${x.toFixed(1)},${y.toFixed(1)}`
     }).join(' ')
@@ -26,8 +28,12 @@ const curves = computed(() =>
   })
 )
 const startY = computed(() => Y1 - (props.result.startCredits / yMax.value) * (Y1 - Y0))
+// The run keeps the first few of each fate, so the picture shows what each looks
+// like, not how common it is.
+const count = (busted: boolean): number => props.result.sampleTrajectories.filter(t => t.busted === busted).length
+const caption = computed(() => `${count(true)} that busted, ${count(false)} that lasted (examples, not the real mix)`)
 const summary = computed(() =>
-  `${props.result.sampleTrajectories.length} example bankroll paths; rose paths busted, green survived.`
+  `Example bankroll paths over ${props.result.spinCap} spins: ${caption.value}. Rose paths busted, green lasted.`
 )
 </script>
 
@@ -54,5 +60,22 @@ const summary = computed(() =>
       stroke-width="1.5"
       opacity="0.85"
     />
+    <text
+      :x="X0"
+      :y="Y1 + 12"
+      fill="#a3a3a3"
+      font-size="8"
+    >
+      {{ caption }}
+    </text>
+    <text
+      :x="X1"
+      :y="Y1 + 12"
+      fill="#a3a3a3"
+      font-size="8"
+      text-anchor="end"
+    >
+      {{ result.spinCap }} spins
+    </text>
   </ChartFrame>
 </template>

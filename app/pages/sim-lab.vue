@@ -27,14 +27,11 @@ const model = computed(() => {
   return labExpectedMath(def.value, report.value, params.value)
 })
 
-// The histogram overlay reflects the params the run STARTED with, not live edits.
-const runExpectedEndCredits = ref<number | null>(null)
-function onRun(p: SimRunParams): void {
-  runExpectedEndCredits.value = model.value === null || def.value === null
-    ? null
-    : model.value.capExpectedEndCents / def.value.denominationCents
-  run(p)
-}
+// The histogram's "expected" marker: the edge applied to the money the run really bet.
+const runExpectedEndCredits = computed(() => {
+  const r = result.value
+  return r === null ? null : r.startCredits - r.houseEdge * r.avgCoinIn
+})
 </script>
 
 <template>
@@ -51,7 +48,7 @@ function onRun(p: SimRunParams): void {
 
     <LabForm
       :running="running"
-      @run="onRun"
+      @run="run"
       @change="params = $event"
     />
     <LabExpectedMath

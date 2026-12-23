@@ -48,10 +48,17 @@ const defaultRtp = computed(() => levels.value.find(l => l.isDefault)!.rtp)
           The reels obey through the <strong>slip</strong>: when you press, the machine
           honors your stop only within a window of up to <strong>4 stops</strong>. Flag
           drawn? The reel slips to <em>make</em> the win land. No flag? It slips to
-          <em>avoid</em> one. Your timing changes <strong>when</strong> you win — never
-          <strong>how much</strong>. And bonus flags you draw but don't land are
-          <strong>stocked</strong>: they queue up and wait, never lost, which is what
-          made the parlor "stock era" so notorious.
+          <em>avoid</em> one. No press can win a prize that wasn't drawn. And bonus flags
+          you draw but don't land are <strong>stocked</strong>: they queue up and wait,
+          which is what made the parlor "stock era" so notorious.
+        </p>
+        <p>
+          So over a very long run your timing changes <strong>when</strong> you are paid,
+          not <strong>how much</strong>. A real visit is shorter than that. A bonus still
+          waiting when you walk away stays in the machine, and careless presses leave more
+          of them behind: over simulated visits of 100 games at the default setting, pressing
+          at random got back about 66% of the money bet, and perfect aim about 82%. Neither
+          beats the house.
         </p>
         <p>
           This isn't an accusation — it's the design, and this floor proves it: an

@@ -15,7 +15,10 @@ export const LDW_PAID_SPINS = 10_000
 
 export interface LdwExperimentResult {
   wins: number
+  /** paid MORE than the bet */
   trueWins: number
+  /** paid back exactly the bet: neither a win nor a loss */
+  evens: number
   ldw: number
   nearMissLosses: number
   hitPct: number
@@ -36,6 +39,7 @@ export function runLdwExperiment(): LdwExperimentResult {
   let paid = 0
   let wins = 0
   let trueWins = 0
+  let evens = 0
   let ldw = 0
   let nearMissLosses = 0
   let guard = 0
@@ -48,13 +52,15 @@ export function runLdwExperiment(): LdwExperimentResult {
       if (nearMisses(def, out).length > 0) nearMissLosses++
     } else {
       wins++
-      if (out.totalPayout >= out.coinsIn) trueWins++
+      if (out.totalPayout > out.coinsIn) trueWins++
+      else if (out.totalPayout === out.coinsIn) evens++
       else ldw++
     }
   }
   return {
     wins,
     trueWins,
+    evens,
     ldw,
     nearMissLosses,
     hitPct: wins / LDW_PAID_SPINS,

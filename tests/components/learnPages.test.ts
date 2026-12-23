@@ -13,6 +13,9 @@ import LdwNearMiss from '../../app/pages/learn/ldw-near-miss.vue'
 import Myths from '../../app/pages/learn/myths.vue'
 import Psychology from '../../app/pages/learn/psychology.vue'
 import Volatility from '../../app/pages/learn/volatility.vue'
+import { exactRtp } from '../../app/engine'
+import { TEMPLE_OF_GOLD } from '../../app/machines/temple-of-gold'
+import { formatPercent } from '../../app/utils/format'
 import Glossary from '../../app/pages/learn/glossary.vue'
 
 const stubs = { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' }, UIcon: true }
@@ -73,6 +76,12 @@ describe('cascade-tumble', () => {
     expect(t).toContain('scatter')
     expect(t).toContain('ladder')
     expect(w.text()).toMatch(/1 in [\d,]+/) // a live formatOdds() figure
+  })
+
+  it('the first drop alone gives the whole hit rate', () => {
+    const w = mount(CascadeTumble, { global: { stubs } })
+    expect(formatPercent(exactRtp(TEMPLE_OF_GOLD).hitFrequency, 1)).toBe('35.5%')
+    expect(w.text().replace(/\s+/g, ' ')).toContain('35.5% of first drops pay')
   })
 
   it('tells the truth about the hard math and the free-play trainer', () => {
