@@ -245,6 +245,12 @@ zero-file, CSP-clean Web Audio synth.
 
 ## Per-machine cabinet chrome
 
+Machines are moving, one at a time, from decorative frames to full cabinets that
+look like their era. **Dragon's Hoard** is the first: its own scene, symbols,
+signs and buttons, all original art drawn in code (`app/components/cabinet/`).
+Its **How this pays** button demonstrates 243 ways on the reels. Every other
+machine still uses the frames described here.
+
 Each machine's reel window sits inside a bespoke, gaudy, "weird-Vegas"
 decorative frame built entirely from hand-crafted CSS and inline SVG
 (no external images → CSP-clean, zero bundle weight). A `<GameMachineChrome>`

@@ -1,0 +1,21 @@
+// app/components/cabinet/registry.ts
+// Machines with a full cabinet of their own. A machine not listed here keeps the
+// standard shell, so cabinets can ship one at a time.
+import { defineAsyncComponent, type Component } from 'vue'
+
+export interface CabinetEntry {
+  component: Component
+  /** page color behind and below the cabinet's scene */
+  backdrop: string
+}
+
+const CABINETS: Record<string, CabinetEntry> = {
+  'dragons-hoard': {
+    component: defineAsyncComponent(() => import('./dragons-hoard/DragonsHoardCabinet.vue')),
+    backdrop: 'linear-gradient(#1a0a5e, #14053a 900px)'
+  }
+}
+
+export function cabinetFor(id: string | null): CabinetEntry | null {
+  return id === null ? null : CABINETS[id] ?? null
+}

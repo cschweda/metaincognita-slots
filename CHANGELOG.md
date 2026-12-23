@@ -5,6 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Dragon's Hoard has a full cabinet of its own**, styled like a current video
+  slot: a night valley with a moving dragon, glossy original symbols, coin
+  showers, and signs that quote its real pay table. It only celebrates when the
+  spin at least returns its cost, and always says what a spin did: "Paid 2 on a
+  25 bet. You're down 23." First of the cabinets redrawn to look like their era;
+  no odds or pays changed.
+- **How this pays**, a button that demonstrates 243 ways on the reels without
+  spinning or betting.
+
+### Changed
+- On Dragon's Hoard the reels now fall from the top, as on a real video slot.
+
 ## [0.17.1] - 2026-12-18
 
 A correctness release: an assessment of the whole app, and everything it found
