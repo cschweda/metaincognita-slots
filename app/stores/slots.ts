@@ -313,7 +313,7 @@ export const useSlotsStore = defineStore('slots', {
             bets[def.id] = candidate as number
           }
         }
-        this.settings = { xray: rawSettings.xray === true, betsByMachine: bets }
+        this.settings = { xray: false, betsByMachine: bets } // X-ray starts off on every visit
         return true
       } catch {
         return false

@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.23.0] - Unreleased
+
+### Added
+- **Diamond Doubler, Sevens Ablaze and Stock Rush have cabinets of their own**: a
+  vault of floating diamonds, a wall of fire, and a Tokyo parlor at night. Every
+  machine on the floor now has its own room. Each has **How this pays**, and says
+  the quiet part out loud: the two reel machines show 22 stops a reel but pick
+  from 72, and Stock Rush's lottery decides before the reels move.
+- **Coins**: your bet drops into the machine, and a win pours into the tray, one
+  coin for each credit up to a good handful. Dollar tokens ring low, the parlor's
+  small medals ring high.
+- **Stock Rush plays from the space bar**: once to start, then once for each reel.
+
+### Changed
+- The X-ray on the casino floor starts switched off on every visit.
+
 ## [0.22.0] - 2026-12-23
 
 ### Added

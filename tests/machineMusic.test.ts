@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FLOOR } from '../app/machines'
 import * as audio from '../app/utils/audio'
-import { callOut, celebrate, startReels, startSpinTune, stopReel, stopTune, TUNES } from '../app/utils/machineMusic'
+import { callOut, celebrate, insertCoins, startReels, startSpinTune, stopReel, stopTune, TUNES } from '../app/utils/machineMusic'
 
 vi.mock('../app/utils/audio', () => ({
   tone: vi.fn(),
   startReelNoise: vi.fn(() => null),
   noiseBurst: vi.fn(),
+  coinDrop: vi.fn(),
   bell: vi.fn(),
   reducedMotion: vi.fn(() => false),
   openChannel: vi.fn(() => ({})),
@@ -52,11 +53,11 @@ describe('machine music', () => {
   })
 
   it('celebrates longer for more, and not at all for nothing', () => {
-    celebrate('potion-party', 'none')
+    celebrate('potion-party', 'none', 0)
     expect(notes()).toBe(0)
     const lengths = (['small', 'medium', 'big', 'huge'] as const).map((tier) => {
       vi.clearAllMocks()
-      celebrate('potion-party', tier)
+      celebrate('potion-party', tier, 40)
       return lastAt()
     })
     expect(lengths).toEqual([...lengths].sort((a, b) => a - b))
@@ -68,8 +69,33 @@ describe('machine music', () => {
     startSpinTune('series-e-3line')
     callOut('series-e-3line')
     expect(notes()).toBe(0)
-    celebrate('series-e-3line', 'medium')
+    celebrate('series-e-3line', 'medium', 6)
     expect(vi.mocked(audio.bell)).toHaveBeenCalled()
+  })
+
+  it('drops a coin in the tray for every credit paid, on every machine', () => {
+    const coins = vi.mocked(audio.coinDrop)
+    for (const m of FLOOR) {
+      coins.mockClear()
+      celebrate(m.id, 'medium', 6)
+      expect(coins, m.id).toHaveBeenCalledTimes(6)
+    }
+    coins.mockClear()
+    celebrate('series-e-3line', 'huge', 5000) // a jackpot pours, but not five thousand voices
+    expect(coins.mock.calls.length).toBeGreaterThan(80)
+    expect(coins.mock.calls.length).toBeLessThanOrEqual(130)
+    for (const [vol, , delay] of coins.mock.calls) {
+      expect(vol).toBeLessThan(0.2)
+      expect(delay).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it('drops the bet in, three coins at most, and none for a free game', () => {
+    insertCoins('wonder-wheel', 25)
+    expect(vi.mocked(audio.coinDrop)).toHaveBeenCalledTimes(3)
+    vi.clearAllMocks()
+    insertCoins('wonder-wheel', 0)
+    expect(vi.mocked(audio.coinDrop)).not.toHaveBeenCalled()
   })
 
   it('gives every reel its own noise, which stops when that reel does', () => {

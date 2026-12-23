@@ -4,7 +4,7 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.22.0-d4a847)
+![version](https://img.shields.io/badge/version-0.23.0-d4a847)
 ![tests](https://img.shields.io/badge/tests-844%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.22.0.** Twelve machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.23.0.** Twelve machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.23.0** gave Diamond Doubler, Sevens Ablaze and Stock Rush cabinets of their
+  own, so every machine now has one, and made every win pour out in coins.
 - **0.22.0** added a new machine, **Potion Party**; turned the two 1979 Ballys
   into real old-school cabinets, handle and all, in front of photographs of 1972
   Las Vegas; made every machine **loud**, in the middle of a casino crowd; and
@@ -87,12 +89,15 @@ Older releases are in the [changelog](CHANGELOG.md).
 <td width="50%"><img src="docs/screenshots/potion-party.webp" alt="Potion Party: any coin can boil its cauldron over"><br><b>Potion Party</b>: any coin can boil its cauldron over</td>
 <td width="50%"><img src="docs/screenshots/series-e-3line.webp" alt="Series E 3-Line: a 1979 Bally, in front of 1972 Las Vegas"><br><b>Series E 3-Line</b>: a 1979 Bally, in front of 1972 Las Vegas</td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/sevens-ablaze.webp" alt="Sevens Ablaze: a wall of fire behind three reels"><br><b>Sevens Ablaze</b>: the jackpot needs both coins, and says so</td>
+<td width="50%"><img src="docs/screenshots/stock-rush.webp" alt="Stock Rush: a Tokyo parlor at night, with a stop button for each reel"><br><b>Stock Rush</b>: stop each reel yourself</td>
+</tr>
 </table>
 
 All the art is original and drawn in code, except the photographs behind the two
 1979 Ballys: public-domain pictures of Las Vegas in May 1972 by Charles O'Rear,
-from the U.S. National Archives ([credits](public/photos/CREDITS.md)). Diamond
-Doubler, Sevens Ablaze and Stock Rush get their own cabinets next.
+from the U.S. National Archives ([credits](public/photos/CREDITS.md)).
 
 ## Playing it
 
@@ -108,9 +113,9 @@ pnpm dev        # open http://localhost:3000
    frequency, volatility and top-award odds. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
    the free-play trainer, needs no bankroll at all.
-2. **Machine** — spin, adjust your bet and watch the reels. Nine machines have
-   full cabinets with their own moving scenes, and a **How this pays** button that
-   shows the rules on the reels. The other three sit in decorative frames for now.
+2. **Machine** — spin, adjust your bet and watch the reels. Every machine
+   has a full cabinet with its own scene, and a **How this pays** button that shows
+   the rules on the reels.
    Turn your speakers down first: every machine has its own music, reel noise and
    coins, and there is a casino crowd around you. Two big switches turn either one
    off. Hit **X-ray** to see, over the machine, how the last spin was decided: the
@@ -119,7 +124,8 @@ pnpm dev        # open http://localhost:3000
 3. **PAR sheet** — click the spreadsheet icon for the full pay-table with
    the exact-math derivation: enumerated cycle counts, hit frequency (how
    often *any* win lands), and variance.
-4. **Pachislo keys** — on Stock Rush press **1/2/3** to stop reels manually;
+4. **Pachislo keys** — on Stock Rush press **1/2/3** to stop reels manually, or the
+   space bar to start and then stop them one by one;
    the slip (≤ 4 stops) is visible in X-ray.
 5. **Sim Lab** — see the math *before* you spin: a live model panel (per-spin
    EV, expected loss at the spin cap, ±1σ of luck, and N₀ — the spins it takes
@@ -276,34 +282,24 @@ dollars, what a $1/spin player *would* have fed, won, and lost (settling toward
 the true RTP), and a per-spin **trick-exposer** names the result —
 loss-disguised-as-a-win, near miss, clean loss, genuine win, and the
 Grand as the carrot funded by everyone's losses. The house edge is shown as a
-fact, inflicted on no one; Temple is walk-up (no session needed). Sound is a
-zero-file, CSP-clean Web Audio synth.
+fact, inflicted on no one; Temple is walk-up (no session needed). Its sound
+is made by the same Web Audio synth as every other machine's.
 
-## Per-machine cabinet chrome
+## The cabinets
 
-Machines are moving, one at a time, from decorative frames to full cabinets that
-look like their era. **Dragon's Hoard**, **Wonder Wheel**, **Canal Royale**,
-**Thunder Vault**, **Ruby of Gargoyle** and **Temple of Gold** are done. Each has its own scene, symbols, signs and buttons, all
-original art drawn in code (`app/components/cabinet/`), and a **How this pays**
-button that demonstrates its rules on the reels. Five-reel video machines share
-one `VideoCabinet` and each supply a theme; hold-and-spin machines also share
-`OrbBoard`, which keeps every locked orb in the box it landed in. The floor's
-cards reuse the same art (`app/components/floor/floorArt.ts`).
+Every machine has a full cabinet that looks like its era: its own scene, symbols,
+signs and buttons, all original art drawn in code (`app/components/cabinet/`), and
+a **How this pays** button that demonstrates its rules on the reels. They share
+their parts:
 
-Every other machine still uses the frames described below.
+- five-reel video machines share `VideoCabinet` and each supply a theme;
+  hold-and-spin machines also share `OrbBoard`, which keeps every locked orb in the
+  box it landed in
+- the two 1979 Ballys share `BallyCabinet`, with its handle and photographs
+- Diamond Doubler, Sevens Ablaze and Stock Rush share `ClassicShell`
 
-Each of those machines' reel windows sits inside a bespoke, gaudy, "weird-Vegas"
-decorative frame built entirely from hand-crafted CSS and inline SVG
-(no external images → CSP-clean, zero bundle weight). A `<GameMachineChrome>`
-wrapper injects per-machine palette CSS variables and a radial stage backdrop,
-then resolves the active machine's frame module from a registry. Unknown or
-future machines fall back automatically to a clean accent-framed default, so
-new games get chrome by adding one `.vue` file and one registry line.
-
-The chrome layer is `aria-hidden` + `pointer-events:none` throughout — the
-reels, controls, and engine are unaffected, and the a11y audit remains
-100/100. All ambient animation (breathing glows, slow bobs, shimmer sweeps)
-is suppressed by a single global `prefers-reduced-motion` media query guard.
+The floor's cards reuse the same art (`app/components/floor/floorArt.ts`). Scenes are
+hidden from screen readers, and hold still when you ask for reduced motion.
 
 ## The floor has a voice
 

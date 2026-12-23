@@ -104,7 +104,7 @@ export function useReelSpin(opts: ReelSpinOptions) {
     })
     offsetY.value = Array(opts.reelCount()).fill(down ? -(BUFFER - opts.visibleRows + (opts.grid()[0]?.length ?? 0)) * stride : 0)
     blur.value = Array(opts.reelCount()).fill(0)
-    voice.value.spinStart(store.currentMachineId ?? undefined, opts.reelCount())
+    voice.value.spinStart(store.currentMachineId ?? undefined, opts.reelCount(), store.lastOutcome?.coinsIn ?? 0)
 
     timers.push(setTimeout(() => {
       durationMs.value = durations

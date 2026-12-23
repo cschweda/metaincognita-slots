@@ -6,6 +6,9 @@ import { defineAsyncComponent, type Component } from 'vue'
 // The two vintage Ballys share one cabinet; BALLY_THEMES sets them apart.
 const bally = defineAsyncComponent(() => import('./bally/BallyCabinet.vue'))
 
+// Diamond Doubler and Sevens Ablaze share one too; CLASSIC_THEMES sets them apart.
+const stepper = defineAsyncComponent(() => import('./classic/StepperCabinet.vue'))
+
 export interface CabinetEntry {
   component: Component
   /** page color behind and below the cabinet's scene */
@@ -17,6 +20,7 @@ const CABINETS: Record<string, CabinetEntry> = {
     component: defineAsyncComponent(() => import('./canal-royale/CanalRoyaleCabinet.vue')),
     backdrop: 'linear-gradient(#0a1450, #061a3a 900px)'
   },
+  'diamond-doubler': { component: stepper, backdrop: 'linear-gradient(#0c2a6a, #061a4a 900px)' },
   'dragons-hoard': {
     component: defineAsyncComponent(() => import('./dragons-hoard/DragonsHoardCabinet.vue')),
     backdrop: 'linear-gradient(#1a0a5e, #14053a 900px)'
@@ -31,6 +35,11 @@ const CABINETS: Record<string, CabinetEntry> = {
   },
   'series-e-3line': { component: bally, backdrop: 'linear-gradient(#3a1f10, #120602 900px)' },
   'series-e-multiplier': { component: bally, backdrop: 'linear-gradient(#2c3518, #0d1006 900px)' },
+  'sevens-ablaze': { component: stepper, backdrop: 'linear-gradient(#3a040c, #7a1408 900px)' },
+  'stock-rush': {
+    component: defineAsyncComponent(() => import('./classic/StockRushCabinet.vue')),
+    backdrop: 'linear-gradient(#0c0634, #0a0430 900px)'
+  },
   'temple-of-gold': {
     component: defineAsyncComponent(() => import('./temple-of-gold/TempleOfGoldCabinet.vue')),
     backdrop: 'linear-gradient(#0a2a6a, #04180f 900px)'

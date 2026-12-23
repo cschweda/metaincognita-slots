@@ -278,6 +278,46 @@ export function startReelNoise(s: ReelNoise, reel: number): (() => void) | null 
   }
 }
 
+// ── Coins ───────────────────────────────────────────────────────────────────
+// A coin is a small steel plate: a sharp tick, then a few notes that don't
+// belong to one scale and die at different speeds. It bounces before it lies
+// still, and the metal pan under it booms. A handful of takes are made once and
+// replayed at slightly different speeds, so a long pour costs almost nothing.
+const COIN_TAKES = 7
+let coinBuffers: AudioBuffer[] | null = null
+function coinTake(c: AudioContext, take: number): AudioBuffer {
+  const rate = c.sampleRate
+  const buffer = c.createBuffer(1, Math.floor(rate * 0.5), rate)
+  const data = buffer.getChannelData(0)
+  const base = 2350 + take * 173
+  const notes = [[1, 1, 13], [1.51, 0.75, 17], [2.27, 0.55, 24], [2.98, 0.35, 34], [0.43, 0.3, 40]] as const
+  const gap = 0.055 + take * 0.009
+  for (const [at, vol, bright] of [[0, 1, 1], [gap, 0.5, 1.03], [gap * 1.7, 0.28, 0.98], [gap * 2.1, 0.15, 1.05]] as const) {
+    for (let i = Math.floor(at * rate); i < data.length; i++) {
+      const t = i / rate - at
+      let v = (Math.random() * 2 - 1) * Math.exp(-t * 900) * 0.8
+      for (const [ratio, amp, die] of notes) v += Math.sin(2 * Math.PI * base * ratio * bright * t) * amp * Math.exp(-t * die) * 0.4
+      v += (Math.sin(2 * Math.PI * 310 * t) + 0.6 * Math.sin(2 * Math.PI * 527 * t)) * Math.exp(-t * 38) * 0.35 // the pan
+      data[i] = data[i]! + v * vol
+    }
+  }
+  return buffer
+}
+
+/** One coin or token landing in the metal tray. Lower `pitch` is a heavier coin. */
+export function coinDrop(vol: number, pitch = 1, delay = 0): void {
+  if (!live()) return
+  const c = ctx!
+  coinBuffers ??= Array.from({ length: COIN_TAKES }, (_, i) => coinTake(c, i))
+  const src = c.createBufferSource()
+  src.buffer = coinBuffers[Math.floor(Math.random() * COIN_TAKES)]!
+  src.playbackRate.value = pitch * (0.92 + Math.random() * 0.16)
+  const gain = c.createGain()
+  gain.gain.value = vol
+  src.connect(gain).connect(target ?? machineBus!)
+  src.start(c.currentTime + delay)
+}
+
 /** A struck bell — a few inharmonic partials over a single chime frequency. */
 export function bell(freq: number, dur: number, vol: number, delay = 0): void {
   const partials = [1, 2.01, 3.0, 4.72]

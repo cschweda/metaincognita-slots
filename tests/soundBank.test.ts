@@ -12,6 +12,7 @@ vi.mock('../app/utils/audio', () => ({
   tone: vi.fn(),
   startReelNoise: vi.fn(() => null),
   noiseBurst: vi.fn(),
+  coinDrop: vi.fn(),
   bell: vi.fn(),
   reducedMotion: vi.fn(() => false),
   playSampleNow: vi.fn(() => false),

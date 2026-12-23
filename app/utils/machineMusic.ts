@@ -3,7 +3,7 @@
 // loop while the reels turn, a count-up when it pays, a call when it sits idle.
 // The vintage Ballys have none, because the real ones had only bells and motors.
 import type { MachineDef } from '~/engine'
-import { bell, closeChannel, noiseBurst, openChannel, playInto, reducedMotion, startReelNoise, tone, type ReelNoise } from '~/utils/audio'
+import { bell, closeChannel, coinDrop, noiseBurst, openChannel, playInto, reducedMotion, startReelNoise, tone, type ReelNoise } from '~/utils/audio'
 
 type Step = number | null
 interface Tune {
@@ -119,9 +119,33 @@ export function startSpinTune(machineId: string | undefined): void {
 
 const SECONDS: Record<Tier, number> = { none: 0, small: 0.9, medium: 2, big: 4.5, huge: 9 }
 
-/** The count-up: coins pouring, the tune climbing, and a crash at the end. It
+// ── coins ──
+/** Big dollar tokens ring low, a parlor's small medals ring high. */
+const COIN_PITCH: Record<string, number> = {
+  'series-e-3line': 0.78, 'series-e-multiplier': 0.78, 'diamond-doubler': 0.86, 'sevens-ablaze': 0.86, 'stock-rush': 1.22
+}
+const coinPitch = (machineId: string | undefined): number => COIN_PITCH[machineId ?? ''] ?? 1
+const MAX_COINS = 130
+
+/** Your bet going in: up to three coins, tumbling down to the hopper. */
+export function insertCoins(machineId: string | undefined, coins: number): void {
+  for (let i = 0; i < Math.min(3, coins); i++) coinDrop(0.09, coinPitch(machineId), 0.02 + i * 0.11)
+}
+
+/** The payout landing in the tray: one coin per credit paid, up to what fits in
+ *  the time. It starts coin by coin, rushes, then trickles out. */
+function pourCoins(machineId: string | undefined, paid: number, len: number): void {
+  const n = Math.min(paid, MAX_COINS, Math.ceil(len * 16))
+  for (let i = 0; i < n; i++) {
+    const p = (i + 0.5) / n
+    const at = 0.08 + len * (p + 0.13 * Math.sin(2 * Math.PI * p)) + (Math.random() - 0.5) * 0.05
+    coinDrop(0.11 + Math.random() * 0.07, coinPitch(machineId), Math.max(0, at))
+  }
+}
+
+/** The count-up: `paid` coins pouring, the tune climbing, and a crash at the end. It
  *  runs for "wins" smaller than the bet as well, just as the real ones do. */
-export function celebrate(machineId: string | undefined, tier: Tier): void {
+export function celebrate(machineId: string | undefined, tier: Tier, paid: number): void {
   const len = SECONDS[tier] * (reducedMotion() ? 0.5 : 1)
   if (len === 0) return
   stopTune()
@@ -129,10 +153,7 @@ export function celebrate(machineId: string | undefined, tier: Tier): void {
   if (mine === null) return
   const t = TUNES[machineId ?? '']
   playInto(mine, () => {
-    for (let at = 0.1, i = 0; at < len; at += 0.075, i++) { // coins on metal
-      tone(1900 + (i * 7 % 5) * 210, 0.06, 0.045, 'square', at)
-      if (i % 2 === 0) noiseBurst(0.045, 0.1, 'bandpass', 4200 + (i % 3) * 700, 6, at)
-    }
+    pourCoins(machineId, paid, len)
     if (t === undefined) {
       for (let at = 0; at < len; at += 0.13) bell(1318, 0.35, 0.13, at) // the bell on top of the cabinet
       return
