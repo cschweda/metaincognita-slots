@@ -50,5 +50,18 @@ export function howItPays(def: MachineDef): HowItPays | null {
       paths: [[1, 1, 1], [1, 1, 1]]
     }
   }
+  if (def.family === 'bally-em') {
+    const all = def.strips.length === 5 ? 'five' : 'four'
+    if (def.payMode === 'lines') {
+      return {
+        sentence: `Three or more matching symbols on a lit line, starting from the left, pay. Bars need all ${all}; cherries pay from just one. Each coin lights one more line: middle, then top, then bottom.`,
+        paths: [[1, 1, 1], [0, 0, 0], [2, 2, 2]]
+      }
+    }
+    return {
+      sentence: `Only the middle line counts. Three or more matching symbols, starting from the left, pay. Bars need all ${all}; cherries pay from just one. More coins multiply what you win, but ${def.strips.length} Sevens pay the jackpot only with ${def.maxCoins} coins in.`,
+      paths: [[1, 1, 1], [1]]
+    }
+  }
   return null
 }

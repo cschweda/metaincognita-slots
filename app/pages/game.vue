@@ -130,7 +130,6 @@ onUnmounted(() => {
         <GameSoundSwitches />
         <GameCabinetToolbar />
         <GameSessionSidebar />
-        <GameXrayPanel />
       </aside>
     </div>
   </div>
@@ -150,7 +149,6 @@ onUnmounted(() => {
         <GameSoundSwitches />
         <GameCabinetToolbar />
         <GameSessionSidebar />
-        <GameXrayPanel />
       </aside>
     </div>
   </div>
@@ -176,7 +174,6 @@ onUnmounted(() => {
         <GameResultBar />
       </div>
       <GameSessionSidebar />
-      <GameXrayPanel />
     </div>
   </div>
 
@@ -227,7 +224,6 @@ onUnmounted(() => {
       </GameTheaterStage>
       <aside class="space-y-3">
         <GameSessionSidebar />
-        <GameXrayPanel />
       </aside>
     </div>
   </div>
@@ -273,7 +269,6 @@ onUnmounted(() => {
 .own-cab-panels { padding: 20px 14px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (min-width: 1024px) {
   .own-cab-panels { grid-template-columns: minmax(0, 1fr) 320px; }
-  .own-cab-panels > :nth-child(3) { grid-column: 1 / -1; }
 }
 
 /* Stop & Lock 777 — steel-room backdrop */

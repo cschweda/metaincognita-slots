@@ -12,7 +12,7 @@
 // bell, video HIGH and melodic, pachislo all square-wave arcade.
 import type { MachineDef, SpinOutcome } from '~/engine'
 import type { SampleName } from '~/utils/audio'
-import { celebrate, startSpinTune, stopTune } from '~/utils/machineMusic'
+import { celebrate, startReels, startSpinTune, stopReel, stopTune } from '~/utils/machineMusic'
 import { bell, noiseBurst, playSampleNow, reducedMotion, tone } from '~/utils/audio'
 
 // ── The two sampled moments ─────────────────────────────────────────────────
@@ -54,8 +54,9 @@ function nextBonusSting(): SampleName {
 }
 
 export interface CabinetVoice {
-  /** the reels spin up (once per game); the machine's own tune starts too */
-  spinStart(machineId?: string): void
+  /** the reels spin up (once per game); the machine's own tune starts too, and
+   *  each of `reelCount` reels makes its own noise until its reelStop */
+  spinStart(machineId?: string, reelCount?: number): void
   /** reel `reel` (0-based of `reelCount`) just locked in */
   reelStop(reel: number, reelCount: number): void
   /** the outcome is on the glass — one big moment, payout-scaled */
@@ -475,13 +476,17 @@ const VOICES: Record<MachineDef['family'], CabinetVoice> = {
 }
 
 /** The family's voice, with the machine's own music around it. */
-function withMusic(v: CabinetVoice): CabinetVoice {
+function withMusic(family: MachineDef['family'], v: CabinetVoice): CabinetVoice {
   return {
-    spinStart(machineId) {
+    spinStart(machineId, reelCount = 3) {
       v.spinStart()
       startSpinTune(machineId)
+      startReels(family, reelCount)
     },
-    reelStop: v.reelStop,
+    reelStop(reel, reelCount) {
+      stopReel(reel)
+      v.reelStop(reel, reelCount)
+    },
     reveal(def, out) {
       stopTune()
       v.reveal(def, out)
@@ -489,7 +494,7 @@ function withMusic(v: CabinetVoice): CabinetVoice {
   }
 }
 const MUSICAL = Object.fromEntries(Object.entries(VOICES).map(([family, v]) =>
-  [family, v === SILENT ? v : withMusic(v)])) as Record<MachineDef['family'], CabinetVoice>
+  [family, v === SILENT ? v : withMusic(family as MachineDef['family'], v)])) as Record<MachineDef['family'], CabinetVoice>
 
 export function voiceFor(family: MachineDef['family']): CabinetVoice {
   return MUSICAL[family]

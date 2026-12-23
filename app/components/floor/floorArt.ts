@@ -29,7 +29,7 @@ export interface FloorArt {
   turns?: boolean
   /** a painted cabinet scene and the part of it to show */
   scene?: { paint: (c: CanvasRenderingContext2D) => void, x: number, y: number, w: number }
-  /** a drawn backdrop, for machines without a painted scene */
+  /** a picture for machines without a painted scene */
   backdrop?: string
   /** marquee gradient, cabinet trim, light spilled on the carpet */
   logo: string
@@ -84,9 +84,6 @@ ${range(9).map(i => `<path d="M${i * 40 - 26} 206q-6-${50 + (i * 31) % 40} 18-${
 const NEON_STREET = view(sky('s', [0, '#04122e'], [0.6, '#0a5a7a'], [1, '#e02a8a']), `${fill('s')}
 ${range(8).map(i => `<path d="M${i < 4 ? i * 34 : 190 + (i - 4) * 34} 200V${20 + (i * 37) % 60}h30V200z" fill="${i % 2 ? '#081a3a' : '#10285a'}"/>${range(5).map(j => `<rect x="${(i < 4 ? i * 34 : 190 + (i - 4) * 34) + 7}" y="${34 + (i * 37) % 60 + j * 24}" width="16" height="13" rx="2" fill="${['#ff3a9a', '#29e0ff', '#ffe45c', '#5aff9a'][(i + j) % 4]}"/>`).join('')}`).join('')}
 <path d="M0 200l130-46h60l130 46z" fill="#0a0a2a"/><path d="M160 200v-40" stroke="#ffe45c" stroke-width="3" stroke-dasharray="8 6"/>`)
-const WORN = `<g stroke="#f4e8c8" fill="none" opacity=".5">${range(16).map(i => `<path d="M${(i * 61) % 320} ${(i * 43) % 200}l${14 + (i * 17) % 40} ${(i * 11) % 24 - 12}" stroke-width="${0.5 + i % 3 * 0.4}"/>`).join('')}</g>`
-const PARLOR = view(sky('s', [0, '#a8905a'], [1, '#6a4a2c']), `${fill('s')}${rays(24, '#d8c08a55')}<path d="M0 158h320v42H0z" fill="#5a2a22"/><path d="M0 158h320" stroke="#d8c08a" stroke-width="3"/>${WORN}`)
-const LOUNGE = view(sky('s', [0, '#6a8a86'], [1, '#34504e']), `${fill('s')}${range(7).map(i => `<circle cx="160" cy="100" r="${22 + i * 26}" fill="none" stroke="${i % 2 ? '#c8a868' : '#a86a52'}" stroke-width="9" opacity=".45"/>`).join('')}${WORN}`)
 
 const GOLD_LOGO = 'linear-gradient(#fffde0, #ffd23f 45%, #ff9a3a 75%, #fff0a0)'
 export const FLOOR_ART: Record<string, FloorArt> = {
@@ -132,10 +129,10 @@ export const FLOOR_ART: Record<string, FloorArt> = {
   },
   'series-e-3line': {
     era: 'vintage', hero: own(bell('url(#oldgold)')), sides: [own(cherries('url(#oldred)', '#5a7a4a')), own(seven('url(#oldred)', '#4a3020', '#e8d8b0'))],
-    backdrop: PARLOR, logo: 'linear-gradient(#f4e8c8, #dcc48c)', trim: '#a8895a', glow: '#8a6a3a'
+    backdrop: '/photos/vegas-nugget.webp', logo: 'linear-gradient(#f4e8c8, #dcc48c)', trim: '#a8895a', glow: '#8a6a3a'
   },
   'series-e-multiplier': {
     era: 'vintage', hero: own(seven('url(#oldred)', '#3a2a20', '#e8d8b0')), sides: [own(`<circle cx="50" cy="54" r="36" fill="url(#plum)" stroke="#3a2a30" stroke-width="2" opacity=".85"/><path d="M50 18q6-14 22-12-6 14-22 12z" fill="#5a7a4a"/>`), own(bell('url(#oldgold)'))],
-    backdrop: LOUNGE, logo: 'linear-gradient(#f0ead0, #c8d0b8)', trim: '#8a9a84', glow: '#5a7a74'
+    backdrop: '/photos/vegas-cowboy.webp', logo: 'linear-gradient(#f0ead0, #c8d0b8)', trim: '#8a9a84', glow: '#5a7a74'
   }
 }

@@ -9,7 +9,7 @@ describe('AppHubLink', () => {
   it('is a real anchor to the hub', () => {
     const a = mount(AppHubLink, { global: { stubs } }).find('a')
     expect(a.exists()).toBe(true)
-    expect(a.attributes('href')).toBe('https://metaincognita.com')
+    expect(a.attributes('href')).toBe('https://metaincognita.com/#casino-table-games')
   })
 
   it('exits in the same tab', () => {

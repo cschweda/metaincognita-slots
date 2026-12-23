@@ -3,6 +3,9 @@
 // standard shell, so cabinets can ship one at a time.
 import { defineAsyncComponent, type Component } from 'vue'
 
+// The two vintage Ballys share one cabinet; BALLY_THEMES sets them apart.
+const bally = defineAsyncComponent(() => import('./bally/BallyCabinet.vue'))
+
 export interface CabinetEntry {
   component: Component
   /** page color behind and below the cabinet's scene */
@@ -26,6 +29,8 @@ const CABINETS: Record<string, CabinetEntry> = {
     component: defineAsyncComponent(() => import('./ruby-of-gargoyle/RubyOfGargoyleCabinet.vue')),
     backdrop: 'linear-gradient(#12052e, #0e0420 900px)'
   },
+  'series-e-3line': { component: bally, backdrop: 'linear-gradient(#3a1f10, #120602 900px)' },
+  'series-e-multiplier': { component: bally, backdrop: 'linear-gradient(#2c3518, #0d1006 900px)' },
   'temple-of-gold': {
     component: defineAsyncComponent(() => import('./temple-of-gold/TempleOfGoldCabinet.vue')),
     backdrop: 'linear-gradient(#0a2a6a, #04180f 900px)'

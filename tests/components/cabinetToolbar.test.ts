@@ -8,9 +8,10 @@ import { useTheater } from '../../app/composables/useTheater'
 
 const stubs = {
   // NOTE: v-bind="$attrs" already forwards the parent's onClick to the native
-  // button — do NOT also $emit('click'), or non-idempotent handlers (the X-ray
-  // toggle) fire twice per click.
+  // button — do NOT also $emit('click'), or non-idempotent handlers (the
+  // theater toggle) fire twice per click.
   UButton: { template: '<button v-bind="$attrs"><slot /></button>' },
+  GameXrayModal: { props: ['open'], template: '<div data-test="xray-modal" :data-open="String(open)" />' },
   GameParSheetModal: { props: ['open'], template: '<div data-test="par-modal" :data-open="String(open)" />' }
 }
 
@@ -20,14 +21,11 @@ describe('CabinetToolbar', () => {
     localStorage.clear()
   })
 
-  it('toggles the store X-ray flag and mirrors it on aria-pressed', async () => {
-    const store = useSlotsStore()
+  it('opens the X-ray over the machine', async () => {
     const w = mount(CabinetToolbar, { global: { stubs } })
-    const xray = w.findAll('button').find(b => b.text().includes('X-ray'))!
-    expect(xray.attributes('aria-pressed')).toBe('false')
-    await xray.trigger('click')
-    expect(store.settings.xray).toBe(true)
-    expect(xray.attributes('aria-pressed')).toBe('true')
+    expect(w.find('[data-test="xray-modal"]').attributes('data-open')).toBe('false')
+    await w.find('[data-test="open-xray"]').trigger('click')
+    expect(w.find('[data-test="xray-modal"]').attributes('data-open')).toBe('true')
   })
 
   it('opens the PAR sheet modal', async () => {

@@ -223,6 +223,61 @@ export function noiseBurst(dur: number, vol: number, filter: BiquadFilterType, f
   src.stop(t + dur + 0.02)
 }
 
+/** What a turning reel sounds like: a ratchet, over the hum of whatever turns it. */
+export interface ReelNoise {
+  /** ratchet clicks a second, and how high they ring */
+  clicks: number
+  pitch: number
+  /** how fast each click dies; higher is drier */
+  dry: number
+  /** the motor under it, in whole Hz so the loop has no seam */
+  hum: number
+  humVol: number
+  vol: number
+}
+const reelBuffers = new WeakMap<ReelNoise, AudioBuffer>()
+function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
+  const made = reelBuffers.get(s)
+  if (made !== undefined) return made
+  const rate = c.sampleRate
+  const buffer = c.createBuffer(1, rate, rate) // one second, looped
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < rate; i++) {
+    const t = i / rate
+    const since = (t * s.clicks % 1) / s.clicks // seconds since the last click
+    const click = (0.6 * Math.sin(2 * Math.PI * s.pitch * since) + 0.6 * (Math.random() * 2 - 1)) * Math.exp(-since * s.dry)
+    const motor = Math.sin(2 * Math.PI * s.hum * t) + 0.5 * Math.sin(4 * Math.PI * s.hum * t) + 0.3 * Math.sin(6 * Math.PI * s.hum * t)
+    data[i] = click + motor * s.humVol
+  }
+  reelBuffers.set(s, buffer)
+  return buffer
+}
+
+/** One reel turning, until the returned function stops it. Null when silent. */
+export function startReelNoise(s: ReelNoise, reel: number): (() => void) | null {
+  if (!live()) return null
+  const c = ctx!
+  const src = c.createBufferSource()
+  src.buffer = reelBuffer(c, s)
+  src.loop = true
+  const full = 1 + reel * 0.045 // no two reels turn at quite the same speed
+  src.playbackRate.setValueAtTime(full * 0.35, c.currentTime)
+  src.playbackRate.linearRampToValueAtTime(full, c.currentTime + 0.25)
+  const gain = c.createGain()
+  gain.gain.setValueAtTime(0, c.currentTime)
+  gain.gain.linearRampToValueAtTime(s.vol, c.currentTime + 0.06)
+  src.connect(gain).connect(machineBus!)
+  src.start(0, reel * 0.137 % 1)
+  return () => {
+    const t = c.currentTime
+    src.playbackRate.cancelScheduledValues(t)
+    src.playbackRate.setTargetAtTime(full * 0.3, t, 0.05)
+    gain.gain.cancelScheduledValues(t)
+    gain.gain.setTargetAtTime(0, t, 0.035)
+    src.stop(t + 0.3)
+  }
+}
+
 /** A struck bell — a few inharmonic partials over a single chime frequency. */
 export function bell(freq: number, dur: number, vol: number, delay = 0): void {
   const partials = [1, 2.01, 3.0, 4.72]

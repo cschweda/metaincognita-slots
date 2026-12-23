@@ -87,7 +87,7 @@ const headline = computed(() => `${formatOdds(virtJackpot.value)} virtual vs ${f
           The Diamond Wild appears once on every physical strip
           (physical odds: {{ physOdds }} per reel), but the virtual map assigns it only
           {{ r1.virtCount }} out of {{ r1.virtStops }} virtual slots (virtual odds: {{ virtOdds }}).
-          The X-ray panel shows this mapping live during play.
+          The machine's X-ray shows this mapping for your last spin.
         </p>
         <p>
           Across all three reels the squeeze compounds: the three-Diamond-Wild jackpot pays at

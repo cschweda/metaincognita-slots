@@ -8,7 +8,7 @@ const stubs = {
   UIcon: true,
   AppSoundToggle: true,
   NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
-  AppHubLink: { template: '<a data-test="hub-link" href="https://metaincognita.com">METAINCOGNITA</a>' }
+  AppHubLink: { template: '<a data-test="hub-link" href="https://metaincognita.com/#casino-table-games">METAINCOGNITA</a>' }
 }
 
 // `useRoute` is a Nuxt auto-import, so it is a free identifier here; a global

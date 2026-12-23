@@ -39,7 +39,7 @@ onBeforeUnmount(() => {
     data-test="ghost-bar"
   >
     <AppHubLink />
-    <GameSoundSwitches />
+    <GameSoundSwitches class="theater-ghost-sound" />
     <button
       type="button"
       class="theater-ghost-exit"
@@ -64,6 +64,10 @@ onBeforeUnmount(() => {
   opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
 }
 .theater-ghost.is-awake { opacity: 1; pointer-events: auto; }
+/* beside the machine, not over its name */
+@media (min-width: 1100px) {
+  .theater-ghost-sound { position: absolute; left: 14px; top: 50px; flex-direction: column; align-items: flex-start; }
+}
 .theater-ghost-exit {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
   font: 700 12px ui-monospace, monospace; color: #e7e2d4;

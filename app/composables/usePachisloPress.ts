@@ -71,6 +71,7 @@ export function usePachisloPress() {
     armed.value = false
     if (rafId !== null) cancelAnimationFrame(rafId)
     rafId = null
+    stopTune() // even if the spin is refused below
     const prev = store.lastOutcome
     store.spinOnce(presses)
     const def = store.currentDef

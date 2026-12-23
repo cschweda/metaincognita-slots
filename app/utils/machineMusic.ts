@@ -2,7 +2,8 @@
 // Every machine's own music, written for this app and played by the synth: a
 // loop while the reels turn, a count-up when it pays, a call when it sits idle.
 // The vintage Ballys have none, because the real ones had only bells and motors.
-import { bell, closeChannel, noiseBurst, openChannel, playInto, reducedMotion, tone } from '~/utils/audio'
+import type { MachineDef } from '~/engine'
+import { bell, closeChannel, noiseBurst, openChannel, playInto, reducedMotion, startReelNoise, tone, type ReelNoise } from '~/utils/audio'
 
 type Step = number | null
 interface Tune {
@@ -58,11 +59,42 @@ function bar(t: Tune, at: number, lift = 0): void {
   }
 }
 
+// ── the reels themselves ──
+// Every reel has its own noise, so the racket thins out as they stop one by one.
+const REELS: Record<'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
+  // a big wooden ratchet and a tired motor
+  vintage: { clicks: 21, pitch: 950, dry: 130, hum: 58, humVol: 0.16, vol: 0.04 },
+  // stepper motors: a tight metallic purr
+  stepper: { clicks: 36, pitch: 1700, dry: 260, hum: 120, humVol: 0.1, vol: 0.035 },
+  // video reels: the flutter the real ones play through a speaker
+  video: { clicks: 28, pitch: 2600, dry: 330, hum: 196, humVol: 0.05, vol: 0.03 },
+  arcade: { clicks: 32, pitch: 2100, dry: 280, hum: 147, humVol: 0.09, vol: 0.04 }
+}
+const reelsFor = (family: MachineDef['family']): ReelNoise =>
+  family === 'bally-em' ? REELS.vintage : family === 'stepper' ? REELS.stepper : family === 'pachislo' ? REELS.arcade : REELS.video
+const turning = new Map<number, () => void>()
+
+export function startReels(family: MachineDef['family'], count: number): void {
+  stopReels()
+  for (let r = 0; r < count; r++) {
+    const stop = startReelNoise(reelsFor(family), r)
+    if (stop !== null) turning.set(r, stop)
+  }
+}
+export function stopReel(reel: number): void {
+  turning.get(reel)?.()
+  turning.delete(reel)
+}
+export function stopReels(): void {
+  for (const reel of [...turning.keys()]) stopReel(reel)
+}
+
 let channel: GainNode | null = null
 let next: ReturnType<typeof setTimeout> | undefined
 
-/** Cuts whatever this machine is playing. */
+/** Cuts whatever this machine is playing, reels included. */
 export function stopTune(): void {
+  stopReels()
   clearTimeout(next)
   if (channel !== null) closeChannel(channel)
   channel = null
