@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-23
+
 ### Changed
 - **The floor is a casino now**: neon signs, moving lights and patterned carpet,
   with every machine a lit cabinet showing its own world and star. Machines are
