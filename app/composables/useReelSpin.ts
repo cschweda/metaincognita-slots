@@ -20,10 +20,16 @@ export interface ReelSpinOptions {
    * booked; when true this composable stays settled and never calls revealDone.
    */
   skip?: () => boolean
+  /** px between cell tops; defaults to the standard 96px cell + gap */
+  stride?: number
+  /** 'up' (default) lands from below; 'down' falls from above like a video slot */
+  direction?: 'up' | 'down'
 }
 
 export function useReelSpin(opts: ReelSpinOptions) {
   const store = useSlotsStore()
+  const stride = opts.stride ?? STRIDE
+  const down = opts.direction === 'down'
   const reduced = useReducedMotion()
 
   // The cabinet's period voice (silent for cascade/parked): reel thunks and
@@ -41,6 +47,8 @@ export function useReelSpin(opts: ReelSpinOptions) {
   const durationMs = ref<number[]>(Array(opts.reelCount()).fill(0))
   const revealed = ref(opts.reelCount())
   let timers: ReturnType<typeof setTimeout>[] = []
+  // What the glass shows at rest, so a 'down' spin starts from it.
+  let shown = opts.grid().map(col => [...col])
 
   // Strips are REACTIVE to grid(): the landing cells always reflect the live
   // resolved outcome, so the board can never display a stale grid relative to
@@ -50,7 +58,9 @@ export function useReelSpin(opts: ReelSpinOptions) {
     const g = opts.grid()
     const b = buffer.value
     return Array.from({ length: opts.reelCount() }, (_, r) =>
-      b.length ? [...(b[r] ?? []), ...(g[r] ?? [])] : (g[r] ?? []))
+      b.length === 0
+        ? (g[r] ?? [])
+        : down ? [...(g[r] ?? []), ...(b[r] ?? [])] : [...(b[r] ?? []), ...(g[r] ?? [])])
   })
 
   function pick(): string {
@@ -67,6 +77,7 @@ export function useReelSpin(opts: ReelSpinOptions) {
     blur.value = Array(opts.reelCount()).fill(0)
     durationMs.value = Array(opts.reelCount()).fill(0)
     revealed.value = opts.reelCount()
+    shown = opts.grid().map(col => [...col])
   }
 
   watch(() => store.spinning, (spinning) => {
@@ -82,19 +93,25 @@ export function useReelSpin(opts: ReelSpinOptions) {
     }
 
     revealed.value = 0
-    durationMs.value = Array.from({ length: opts.reelCount() }, (_, r) => 1100 + r * 220)
-    buffer.value = Array.from({ length: opts.reelCount() }, () => Array.from({ length: BUFFER }, pick))
-    offsetY.value = Array(opts.reelCount()).fill(0)
+    const durations = Array.from({ length: opts.reelCount() }, (_, r) => 1100 + r * 220)
+    const landing = BUFFER * stride
+    // 'down' first jumps (no transition) to the old symbols at the strip's far end
+    durationMs.value = down ? durations.map(() => 0) : durations
+    buffer.value = Array.from({ length: opts.reelCount() }, (_, r) => {
+      const b = Array.from({ length: BUFFER }, pick)
+      return down ? [...b.slice(opts.visibleRows), ...(shown[r] ?? [])] : b
+    })
+    offsetY.value = Array(opts.reelCount()).fill(down ? -(BUFFER - opts.visibleRows + (opts.grid()[0]?.length ?? 0)) * stride : 0)
     blur.value = Array(opts.reelCount()).fill(0)
     voice.value.spinStart()
 
-    const landing = BUFFER * STRIDE
     timers.push(setTimeout(() => {
-      offsetY.value = offsetY.value.map(() => -landing)
+      durationMs.value = durations
+      offsetY.value = offsetY.value.map(() => down ? 0 : -landing)
       blur.value = blur.value.map(() => 2)
-    }, 16))
+    }, down ? 40 : 16))
     for (let r = 0; r < opts.reelCount(); r++) {
-      const dur = durationMs.value[r]!
+      const dur = durations[r]!
       timers.push(setTimeout(() => {
         blur.value = blur.value.map((v, i) => i === r ? 0 : v)
       }, dur * 0.55))
@@ -115,5 +132,5 @@ export function useReelSpin(opts: ReelSpinOptions) {
     store.revealDone()
   })
 
-  return { strips, offsetY, blur, durationMs, revealed, cellPx: REEL_CELL_PX, gapPx: REEL_GAP_PX, stride: STRIDE, visibleRows: opts.visibleRows, buffer: BUFFER }
+  return { strips, offsetY, blur, durationMs, revealed, cellPx: REEL_CELL_PX, gapPx: REEL_GAP_PX, stride, visibleRows: opts.visibleRows, buffer: BUFFER }
 }

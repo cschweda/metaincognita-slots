@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
-import { nextSpinCost } from '~/engine'
-import { unlockAudio } from '~/utils/audio'
+import { useSpinControls } from '~/composables/useSpinControls'
 
 const store = useSlotsStore()
 
@@ -25,23 +24,7 @@ const betLabel = computed(() => {
   }
   return `${store.currentBet} coins`
 })
-const costCents = computed(() => {
-  const d = def.value
-  const s = store.currentState
-  if (d === null || s === null) return 0
-  return nextSpinCost(d, s, store.currentBet) * d.denominationCents
-})
-const canSpin = computed(() =>
-  def.value !== null && !store.spinning && costCents.value <= store.bankrollCents)
-const inFeature = computed(() => {
-  const s = store.currentState
-  return s !== null && (s.videoFeature !== null || (s.pachislo !== null && s.pachislo.bonus !== null))
-})
-
-function spin() {
-  unlockAudio() // the click is the gesture that wakes the AudioContext
-  store.spinOnce()
-}
+const { canSpin, inFeature, spin } = useSpinControls()
 </script>
 
 <template>

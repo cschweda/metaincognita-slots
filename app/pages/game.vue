@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useBlackjackReel } from '~/composables/useBlackjackReel'
 import { useLockReel } from '~/composables/useLockReel'
 import { useTheater } from '~/composables/useTheater'
 import { unlockAudio } from '~/utils/audio'
 import { isFreePlay } from '~/utils/freePlay'
+import { cabinetFor } from '~/components/cabinet/registry'
 
 const store = useSlotsStore()
 const route = useRoute()
 const { phase, canStop, canCash, stop, cashOut, playAgain } = useBlackjackReel()
 const lock = useLockReel()
 const theater = useTheater()
+/** Machines with their own full cabinet; everything else uses the standard shell. */
+const cabinet = computed(() => cabinetFor(store.currentMachineId))
 
 function onKeydown(e: KeyboardEvent) {
   if (e.code === 'Escape' && theater.active.value) {
@@ -141,6 +144,30 @@ onUnmounted(() => {
     </div>
   </div>
 
+  <!-- ── Machines with a cabinet of their own (see components/cabinet) ── -->
+  <div
+    v-else-if="store.currentDef && cabinet"
+    class="own-cab"
+    :style="{ background: cabinet.backdrop }"
+  >
+    <div class="own-cab-bar">
+      <GameCabinetToolbar />
+    </div>
+    <GameTheaterStage :narrow="false">
+      <component
+        :is="cabinet.component"
+        :key="store.currentMachineId ?? ''"
+      />
+    </GameTheaterStage>
+    <div class="own-cab-panels">
+      <div class="own-cab-solid">
+        <GameResultBar />
+      </div>
+      <GameSessionSidebar />
+      <GameXrayPanel />
+    </div>
+  </div>
+
   <!-- ── All other machines: the standard simulator shell ── -->
   <div
     v-else-if="store.currentDef"
@@ -169,10 +196,6 @@ onUnmounted(() => {
             />
             <GameReelPachislo
               v-else-if="store.currentDef?.family === 'pachislo'"
-              :key="store.currentMachineId ?? ''"
-            />
-            <GameReelWheelGame
-              v-else-if="store.currentDef?.family === 'wheel'"
               :key="store.currentMachineId ?? ''"
             />
           </GameMachineChrome>
@@ -220,6 +243,17 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* The cabinet's scene is wider than the cabinet: it bleeds under the bar and panels. */
+.own-cab { position: relative; min-height: 100%; padding-bottom: 32px; overflow: hidden; }
+.own-cab-bar, .own-cab-panels { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; }
+.own-cab-bar { padding: 8px 14px; }
+.own-cab-solid { border-radius: .75rem; background: #0a0a0a; }
+.own-cab-panels { padding: 20px 14px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 1024px) {
+  .own-cab-panels { grid-template-columns: minmax(0, 1fr) 320px; }
+  .own-cab-panels > :nth-child(3) { grid-column: 1 / -1; }
 }
 
 /* Temple of Gold — Aztec-gold temple backdrop */

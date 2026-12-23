@@ -5,7 +5,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-23
+
+The first two machines get cabinets that look the part, and the Series E
+Multiplier gets its house edge back.
+
+### Added
+- **Dragon's Hoard has a full cabinet of its own**, styled like a current video
+  slot: a night valley with a moving dragon, glossy original symbols, coin
+  showers, and signs that quote its real pay table. It only celebrates when the
+  spin at least returns its cost, and always says what a spin did: "Paid 2 on a
+  25 bet. You're down 23." First of the cabinets redrawn to look like their era;
+  no odds or pays changed.
+- **Wonder Wheel has a full cabinet too**: a fairground at night with a turning
+  Ferris wheel, a running roller coaster and fireworks. The 24-wedge wheel is
+  always on show, and swings to center stage when a spin wins a turn. A line
+  beside it says what the equal-looking wedges hide: MEGA is 1 in 582 turns.
+- **How this pays**, a button that demonstrates how each of these machines pays on
+  its own reels, without spinning or betting.
+- A test that every progressive on the floor keeps a house edge with its meter
+  growing, not just at reset.
+- PAR-sheet paytables list video scatters, free spins, orb values and the Grand.
+- A favicon.
+
 ### Changed
+- On these two machines the reels now fall from the top.
 - **Series E Multiplier's jackpot meter grows more slowly**: 1 credit per 50
   coins up to 8,000, then 1 per 100 (was 1 per 4, then 1 per 8). At the old
   rate the machine returned about 101% over the long run. It now returns
@@ -13,13 +37,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The PAR sheet's break-even box states the long-run RTP with a growing meter
   and how often the meter is above break-even, instead of "briefly".
 
-### Added
-- A test that every progressive on the floor keeps a house edge with its meter
-  growing, not just at reset.
-- PAR-sheet paytables list video scatters, free spins, orb values and the Grand.
-- A favicon.
-
 ### Fixed
+- Pages open at the top. A machine picked from low on the floor used to open
+  scrolled past its own title.
+- Wonder Wheel's prize fanfare plays when the wheel stops; it had gone silent.
 - History keeps its expected-vs-actual line after a Wonder Wheel bonus.
 - The X-ray compares the session to the exact RTP at the current bet.
 - PAR sheet: Wonder Wheel's strips are described as virtual reels, and the

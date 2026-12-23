@@ -161,6 +161,7 @@ const sparkLabel = computed(() => {
           :viewBox="`0 0 ${spark.w} ${spark.h}`"
           :width="spark.w"
           :height="spark.h"
+          class="h-auto w-28 sm:w-60"
           role="img"
           :aria-label="sparkLabel"
         >
@@ -186,7 +187,7 @@ const sparkLabel = computed(() => {
             stroke-width="0.8"
           ><title>{{ DOT_LABEL[d.kind] }}</title></circle>
         </svg>
-        <div class="flex items-center gap-2.5 text-[9px] font-semibold text-neutral-400">
+        <div class="hidden items-center gap-2.5 text-[9px] font-semibold text-neutral-400 sm:flex">
           <span class="rb-key"><i :style="{ background: DOT.win }" />win</span>
           <span class="rb-key"><i :style="{ background: DOT.ldw }" />paid, still down</span>
           <span class="rb-key"><i :style="{ background: DOT.loss }" />no pay</span>
