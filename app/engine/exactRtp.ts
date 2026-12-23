@@ -33,6 +33,7 @@ export interface ExactRtpOptions {
 
 export interface ExactRtpBreakdownEntry {
   entryId: string
+  /** expected hits PER SPIN at the coin level asked for (every active line counts) */
   probability: number
   /** average credits per coin paid when it hits (after wild multipliers etc.) (pachislo: the flag's full renewal value per token, out/IN) */
   avgPayPerCoin: number
@@ -264,16 +265,19 @@ export function exactRtp(def: MachineDef, opts: ExactRtpOptions = {}): ExactRtpR
 
   const rtpPerCoin = evNum / denom
 
-  // Single-line figures above are correct for RTP/coin (coin-linear) and for
-  // the per-payline breakdown. But a 'lines' Bally machine plays `coins`
-  // correlated rows per spin, so the displayed PER-SPIN hit frequency and
-  // per-coin variance must be the joint over stop-tuples, not single-line.
+  // The figures above score ONE line, which is right for RTP/coin (coin-linear).
+  // But a 'lines' Bally machine plays `coins` correlated rows per spin, so the
+  // per-spin hit frequency and per-coin variance must be the joint over
+  // stop-tuples, and each award has `coins` chances to land, each worth 1/coins
+  // of its line pay per coin bet.
+  let lines = 1
   let hitFrequency = hitNum / denom
   let variancePerCoin = ev2Num / denom - rtpPerCoin * rtpPerCoin
   if (def.family === 'bally-em' && def.payMode === 'lines') {
     const joint = ballyLinesJoint(def, coins, line => payPerCoin(line)?.pay ?? 0)
     hitFrequency = joint.hitFrequency
     variancePerCoin = joint.variancePerCoin
+    lines = coins
   }
 
   return {
@@ -282,8 +286,8 @@ export function exactRtp(def: MachineDef, opts: ExactRtpOptions = {}): ExactRtpR
     variancePerCoin,
     breakdown: [...byEntry.entries()].map(([entryId, v]) => ({
       entryId,
-      probability: v.pNum / denom,
-      avgPayPerCoin: v.evNum / v.pNum,
+      probability: lines * v.pNum / denom,
+      avgPayPerCoin: v.evNum / v.pNum / lines,
       contribution: v.evNum / denom
     })).sort((a, b) => b.contribution - a.contribution)
   }

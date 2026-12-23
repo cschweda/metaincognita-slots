@@ -30,23 +30,23 @@ const bars = computed(() => {
   const h = props.result.endHistogram
   const max = Math.max(1, ...h.counts)
   const bw = (X1 - X0) / h.counts.length
+  const height = (n: number): number => (n / max) * (Y1 - Y0)
   return h.counts.map((c, i) => ({
     x: X0 + i * bw + 1,
-    y: Y1 - (c / max) * (Y1 - Y0),
+    y: Y1 - height(c),
     w: Math.max(1, bw - 2),
-    h: (c / max) * (Y1 - Y0),
-    // i === 0 is the bust bin: the engine builds endHistogram over [0, maxEnd] and busted
-    // sessions end at ~0 credits, so they always fall into the lowest bin.
-    // endHistogram.bustCount is the canonical count of busted sessions.
-    bust: i === 0
+    h: height(c),
+    // A bar can be wide (over $100), so the lowest one holds sessions that
+    // survived with little left as well as the busted ones: colour each part.
+    bustH: height(h.bustCounts[i]!)
   }))
 })
 const summary = computed(() =>
   `Distribution of ending bankrolls across ${props.result.sessions} sessions; `
-  + `${props.result.endHistogram.bustCount} busted (leftmost bar (near-zero balance)). Start was ${formatCents(Math.round(props.result.startCredits * denom.value))}.`
+  + `${props.result.endHistogram.bustCount} busted (the rose part of the bars). Start was ${formatCents(Math.round(props.result.startCredits * denom.value))}.`
   + (modelX.value === null
     ? ''
-    : ` Model expected end ${formatCents(Math.round(Math.max(0, props.expectedEndCredits!) * denom.value))}; measured mean end ${formatCents(Math.round(props.result.meanEnd * denom.value))}.`)
+    : ` Expected end for the money bet ${formatCents(Math.round(Math.max(0, props.expectedEndCredits!) * denom.value))}; measured mean end ${formatCents(Math.round(props.result.meanEnd * denom.value))}.`)
 )
 </script>
 
@@ -66,12 +66,31 @@ const summary = computed(() =>
     <rect
       v-for="(b, i) in bars"
       :key="i"
+      data-test="end-bar"
       :x="b.x"
       :y="b.y"
       :width="b.w"
       :height="b.h"
-      :fill="b.bust ? '#fb7185' : '#fbbf24'"
+      fill="#fbbf24"
     />
+    <rect
+      v-for="(b, i) in bars.filter(x => x.bustH > 0)"
+      :key="`bust-${i}`"
+      data-test="bust-bar"
+      :x="b.x"
+      :y="Y1 - b.bustH"
+      :width="b.w"
+      :height="b.bustH"
+      fill="#fb7185"
+    />
+    <text
+      :x="X0"
+      :y="Y1 + 12"
+      font-size="8"
+      fill="#fb7185"
+    >
+      ■ went bust
+    </text>
     <template v-if="modelX !== null && meanX !== null">
       <line
         data-test="model-end"
@@ -99,7 +118,7 @@ const summary = computed(() =>
         font-size="8"
         fill="#fbbf24"
       >
-        ⋯ expected (model)
+        ⋯ expected
       </text>
       <text
         :x="X1"

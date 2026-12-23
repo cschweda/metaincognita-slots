@@ -21,12 +21,17 @@ describe('LabExpectedMath', () => {
     expect(w.text()).toMatch(/\d[\d,]* spins/) // N₀ / bust-horizon rendered
   })
 
-  it('reconciles model vs measured once a run exists', () => {
-    const result = { meanEnd: 80, machineId: 'sevens-ablaze' } as SimLabResult
+  it('reconciles the measured mean with the money the run really bet, luck included', () => {
+    const result = {
+      meanEnd: 92, machineId: 'sevens-ablaze', startCredits: 100, houseEdge: 0.05, avgCoinIn: 200, meanEndSe: 1.5, sessions: 2000
+    } as SimLabResult
     const w = mount(LabExpectedMath, { props: { def: SEVENS_ABLAZE, model, result }, global: { stubs } })
-    const t = w.text().toLowerCase()
-    expect(t).toContain('measured')
-    expect(t).toContain('bust') // explains why measured mean > no-bust model
+    const t = w.find('[data-test="lab-reconcile"]').text().replace(/\s+/g, ' ')
+    expect(t).toContain('$200.00 on average')
+    expect(t).toContain('should leave $90.00') // 100 − 5% of 200
+    expect(t).toContain('was $92.00, $2.00 higher')
+    expect(t).toContain('up to $3.00 either way')
+    expect(t).not.toContain('not luck')
   })
 
   it('shows a computing state while the exact report is cold', () => {

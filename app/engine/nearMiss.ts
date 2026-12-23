@@ -2,13 +2,15 @@ import type { MachineDef, SpinOutcome, StepperMachineDef, SymbolId, WheelMachine
 
 /**
  * Presentational near-miss analysis, derived from the outcome AFTER the fact.
- * Pure and read-only: the engine never biases stops toward near-misses — on
- * weighted machines teases are an emergent property of strip design, on
- * uniform machines they don't exist, and this module says exactly that.
+ * Pure and read-only: the engine never biases stops toward near-misses. On
+ * weighted reels, how often the top symbol stops one row off the line depends
+ * on which neighbours the weights favour, and that can be more OR less often
+ * than plain chance (utils/teaseRate.ts measures it), so no callout says a
+ * machine was built to tease.
  */
 
 export type NearMissKind
-  = 'engineered-tease' | 'two-of-three' | 'uniform-truth'
+  = 'weighted-tease' | 'two-of-three' | 'uniform-truth'
     | 'one-scatter-short' | 'one-orb-short' | 'one-row-off' | 'flag-stocked'
 
 export interface NearMissCallout {
@@ -18,7 +20,7 @@ export interface NearMissCallout {
   reels?: number[]
 }
 
-function topStepperSymbol(def: StepperMachineDef | WheelMachineDef): { symbol: SymbolId, label: string } | null {
+export function topStepperSymbol(def: StepperMachineDef | WheelMachineDef): { symbol: SymbolId, label: string } | null {
   let best: { symbol: SymbolId, pay: number } | null = null
   for (const e of def.paytable) {
     if (e.kind === 'allWild' && def.wildSymbol !== null) {
@@ -44,23 +46,17 @@ function stepperCallouts(def: StepperMachineDef | WheelMachineDef, out: SpinOutc
   })
   if (teaseReels.length > 0) {
     const r = teaseReels[0]!
-    const col = out.grid[r]!
-    const len = def.physicalStrips[r]!.length
+    const strip = def.physicalStrips[r]!
+    const len = strip.length
     const size = def.virtualMaps[r]!.length
-    // Determine which row (0 or 2) the tease symbol occupies and its physical stop
-    const teaseRow = col[0] === top.symbol ? 0 : 2
-    const teasePhys = teaseRow === 0
-      ? (out.stops[r]! - 1 + len) % len
-      : (out.stops[r]! + 1) % len
-    // Build per-stop virtual-weight array for reel r
-    const vw = new Array<number>(len).fill(0)
-    for (const idx of def.virtualMaps[r]!) vw[idx] = (vw[idx] ?? 0) + 1
-    // The symbol that actually landed on the payline (row 1)
-    const lineSym = col[1]!
+    const seen = strip.filter(s => s === top.symbol).length
+    const real = def.virtualMaps[r]!.filter(idx => strip[idx] === top.symbol).length
     calls.push({
-      kind: 'engineered-tease',
+      kind: 'weighted-tease',
       reels: teaseReels,
-      message: `${top.label} sits one stop off the payline on reel ${r + 1} — its virtual weight there is ${vw[teasePhys]!} of ${size}, while the ${def.symbols[lineSym]?.label ?? lineSym} that landed carries ${vw[out.stops[r]!]!}. Telnaes machines are BUILT to show you this.`
+      message: `${top.label} stopped one row off the payline on reel ${r + 1}. It fills ${seen} of ${len} stops `
+        + `on the reel you see, but holds ${real} of ${size} chances in the draw that picks the stop. `
+        + 'Landing close did not make it any likelier next time.'
     })
   }
   if (onLine === out.grid.length - 1) {
@@ -133,7 +129,7 @@ function videoCallouts(def: MachineDef & { family: 'video' }, out: SpinOutcome):
           kind: 'one-row-off',
           reels: [4],
           message: `Four ${def.symbols[sym]?.label ?? sym} paid — and the fifth is sitting one row off the `
-            + 'line on reel 5. Rows are independent uniform draws; it was never "almost".'
+            + 'line on reel 5. Every stop on that reel was equally likely; it was never "almost".'
         })
         break
       }
@@ -149,7 +145,7 @@ function pachisloCallouts(def: MachineDef & { family: 'pachislo' }, out: SpinOut
   return [{
     kind: 'flag-stocked',
     message: `${stocked.flag} is flagged and STOCKED — your timing kept it off the lines this game `
-      + `(slips ${slips}), but it cannot be lost. It will land; the lottery already decided.`
+      + `(slips ${slips}). The machine keeps it for you, but only while you keep playing: walk away and it stays behind.`
   }]
 }
 
@@ -172,8 +168,8 @@ export function nearMisses(def: MachineDef, out: SpinOutcome): NearMissCallout[]
     // cascade surfaces its own near-miss in the cabinet's trick-exposer
     case 'cascade':
       return []
-    // the wheel's base game IS a Telnaes stepper — same engineered near-miss
-    // anatomy on the line (the wedge geometry gets its own X-ray table)
+    // the wheel's base game IS a Telnaes stepper — same near-miss anatomy on
+    // the line (the wedge geometry gets its own X-ray table)
     case 'wheel':
       return stepperCallouts(def, out)
     default: {

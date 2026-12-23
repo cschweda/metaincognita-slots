@@ -7,7 +7,8 @@ import { computed } from 'vue'
 import type { MachineDef } from '~/engine'
 import type { SimLabResult } from '~/engine/sessions'
 import type { LabExpectedMathModel } from '~/utils/labMath'
-import { formatCents, formatCentsExact } from '~/utils/format'
+import { FLOOR } from '~/machines'
+import { formatCents, formatCentsExact, formatPercent } from '~/utils/format'
 
 const props = defineProps<{
   def: MachineDef | null
@@ -22,19 +23,36 @@ const cells = computed(() => {
   if (m === null) return []
   const end = m.capExpectedEndCents
   return [
-    { label: 'Per spin', value: `${formatCentsExact(m.perSpinCostCents)} in · ${formatCentsExact(m.perSpinLossCents)} kept by the house`, gloss: 'Bet size, and the house edge\'s expected toll on each spin' },
+    { label: props.def?.family === 'pachislo' ? 'Per paid game, on average' : 'Per spin', value: `${formatCentsExact(m.perSpinCostCents)} in · ${formatCentsExact(m.perSpinLossCents)} kept by the house`, gloss: 'Bet size, and the house edge\'s expected toll on each spin' },
     { label: 'If every spin plays', value: `${formatCents(m.capCoinInCents)} wagered · expect to lose ${formatCents(m.capExpectedLossCents)}`, gloss: 'Coin-in and expected loss over the full spin cap, before variance has its say' },
     end >= 0
       ? { label: 'Expected end (model)', value: formatCents(end), gloss: 'Starting bankroll minus the expected loss, if no bust cuts the session short' }
       : { label: 'Expectation busts you first', value: m.expectationBustSpins === null ? '—' : `~${spins(m.expectationBustSpins)}`, gloss: 'At pure expectation the bankroll hits $0 before the spin cap' },
-    { label: '±1σ of luck', value: formatCents(m.sessionSigmaCents), gloss: 'One standard deviation of a session\'s ending bankroll — how loudly variance talks over the edge' },
+    { label: 'Typical swing from luck', value: `±${formatCents(m.sessionSigmaCents)}`, gloss: 'One standard deviation of a session\'s ending bankroll — how loudly variance talks over the edge' },
     { label: 'Edge outgrows luck after', value: m.n0Spins === null ? 'never (no edge)' : `~${spins(m.n0Spins)}`, gloss: 'Spins until the expected loss exceeds one standard deviation of luck — before this, variance dominates' }
   ]
 })
 
-const measuredEndCents = computed(() => {
-  if (props.result === null || props.def === null) return null
-  return Math.round(props.result.meanEnd * props.def.denominationCents)
+// What the edge predicts for the money these sessions REALLY bet, against what
+// they ended with. Built only from the run itself: the form above may have moved
+// on to another machine since.
+const reconcile = computed(() => {
+  const r = props.result
+  if (r === null) return null
+  const machine = FLOOR.find(m => m.id === r.machineId)
+  const cents = (credits: number): number => Math.round(credits * (machine?.denominationCents ?? 1))
+  const expected = r.startCredits - r.houseEdge * r.avgCoinIn
+  const gap = cents(r.meanEnd) - cents(expected)
+  return {
+    beyond: machine?.family === 'pachislo' ? '. Any shortfall beyond that is prizes left waiting in the machine.' : '.',
+    sessions: r.sessions.toLocaleString('en-US'),
+    bet: formatCentsExact(cents(r.avgCoinIn)),
+    edge: formatPercent(r.houseEdge, 2),
+    expected: formatCentsExact(cents(expected)),
+    measured: formatCentsExact(cents(r.meanEnd)),
+    gap: gap === 0 ? 'the same' : `${formatCentsExact(Math.abs(gap))} ${gap > 0 ? 'higher' : 'lower'}`,
+    luck: formatCentsExact(cents(2 * r.meanEndSe))
+  }
 })
 </script>
 
@@ -72,15 +90,17 @@ const measuredEndCents = computed(() => {
       </div>
     </div>
     <p
-      v-if="model !== null && measuredEndCents !== null"
+      v-if="reconcile !== null"
+      data-test="lab-reconcile"
       class="text-xs text-neutral-400"
     >
-      Model expected end
-      <span class="font-mono text-amber-300">{{ formatCents(Math.max(0, model.capExpectedEndCents)) }}</span>
-      vs measured mean end
-      <span class="font-mono text-neutral-200">{{ formatCents(measuredEndCents) }}</span>
-      — sessions that bust stop losing early, so the measured mean sits above the
-      no-bust model. That gap is bust truncation, not luck.
+      Your run: a session bet
+      <span class="font-mono text-neutral-200">{{ reconcile.bet }}</span> on average (going bust
+      ends the betting early). At a {{ reconcile.edge }} edge that should leave
+      <span class="font-mono text-amber-300">{{ reconcile.expected }}</span>. The measured average
+      was <span class="font-mono text-neutral-200">{{ reconcile.measured }}</span>,
+      {{ reconcile.gap }}. With {{ reconcile.sessions }} sessions, luck alone usually moves it by up
+      to {{ reconcile.luck }} either way{{ reconcile.beyond }}
     </p>
     <p
       v-if="def !== null && def.family === 'pachislo'"

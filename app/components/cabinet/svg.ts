@@ -15,6 +15,9 @@ export const rg = (id: string, stops: Stop[], p = '.4 .3 .75'): string => {
 }
 export const shadow = (id: string): string =>
   `<filter id="${id}" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#12001f" flood-opacity=".7"/></filter>`
+/** Art as an image address: gradient ids inside it can't clash with the page's. */
+export const artUri = (defs: string, body: string): string => `data:image/svg+xml;utf8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="-8 -8 116 116"><defs>${defs}</defs>${body}</svg>`)}`
 /** Art as an image a canvas can draw (it can't see the page's own gradients). */
 export function artImage(defs: string, art: string, viewBox: string, size: number, onload: () => void): HTMLImageElement {
   const img = new Image()

@@ -16,7 +16,7 @@ const gemWeight = gems.reduce((s, o) => s + o.weight, 0)
 // P(a collected orb is a gem) = gemWeight / totalWeight = 2/176
 const pGem = gemWeight / totalWeight
 
-// E[added multiplier | a gem lands] = (2×1 + 3×1) / (1+1) = 2.5
+// average face of a gem = (2×1 + 3×1) / (1+1) = 2.5
 const eMult = gems.reduce((s, o) => s + o.mult * o.weight, 0) / gemWeight
 
 // Gem table rows
@@ -39,7 +39,7 @@ const orbRows = computed(() =>
   }))
 )
 
-const headlineStr = computed(() => `×${eMult.toFixed(1)} expected added multiplier per gem face`)
+const headlineStr = computed(() => `×${eMult.toFixed(1)} on the average gem`)
 </script>
 
 <template>
@@ -56,7 +56,7 @@ const headlineStr = computed(() => `×${eMult.toFixed(1)} expected added multipl
     <LearnSection
       title="Additive, not multiplicative"
       :headline="headlineStr"
-      headline-label="E[added multiplier | a gem lands in the hold-and-spin feature]"
+      headline-label="Average face value of a gem that lands in the hold-and-spin feature"
     >
       <template #intuition>
         <p>
@@ -68,9 +68,8 @@ const headlineStr = computed(() => `×${eMult.toFixed(1)} expected added multipl
         <p>
           A ×2 gem and a ×3 gem together produce a ×5 multiplier applied to your ruby credits
           (2 + 3 = 5). If they compounded, you would get ×6 (2 × 3 = 6).
-          The additive rule is <em>linear</em>: each gem face always adds exactly its face value
-          to the total, regardless of what other gems landed.
-          This is simpler to budget mathematically and more predictable for players.
+          The first gem sets the multiplier to its face, so a lone ×2 doubles the total. Every
+          gem after that adds its own face on top, whatever landed before it.
         </p>
         <p>
           Landing a gem at all is uncommon: with {{ orbValues.length }} orb-value entries totaling
@@ -97,7 +96,7 @@ const headlineStr = computed(() => `×${eMult.toFixed(1)} expected added multipl
                 P(this face | any orb)
               </th>
               <th class="py-1 pl-2 text-right">
-                Contribution to E[ΔMult]
+                Share of the average face
               </th>
             </tr>
           </thead>
@@ -121,7 +120,7 @@ const headlineStr = computed(() => `×${eMult.toFixed(1)} expected added multipl
             </tr>
             <tr class="border-t border-neutral-700">
               <td class="py-1 pr-2 text-neutral-400 italic">
-                Total / E[ΔMult | gem]
+                Any gem / average face
               </td>
               <td class="py-1 px-2 text-right text-neutral-300">
                 {{ gemWeight }}

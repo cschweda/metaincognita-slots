@@ -19,7 +19,7 @@ function outcomeFor(partial: Partial<SpinOutcome>): SpinOutcome {
   } as SpinOutcome
 }
 
-describe('stepper near-misses (Telnaes teasing is real and quantified)', () => {
+describe('stepper near-misses (measured, never accused)', () => {
   it('flags the top symbol one stop off the payline with its virtual weight', () => {
     // DW is diamond-doubler's allWild top symbol; put it on row 0 of reel 0.
     // Physical strip 0: ['DW','B1','S7',...] so stop=1 => row0=DW(phys 0), row1=B1(phys 1).
@@ -30,7 +30,7 @@ describe('stepper near-misses (Telnaes teasing is real and quantified)', () => {
       wins: []
     })
     const calls = nearMisses(DIAMOND_DOUBLER, out)
-    const tease = calls.find(c => c.kind === 'engineered-tease')!
+    const tease = calls.find(c => c.kind === 'weighted-tease')!
     expect(tease.reels).toEqual([0])
     expect(tease.message).toMatch(/Diamond Wild/)
     expect(tease.message).toMatch(/72/) // quotes the virtual reel size
@@ -57,7 +57,7 @@ describe('bally near-misses (there are none — uniform truth)', () => {
     })
     const calls = nearMisses(SERIES_E_3LINE, out)
     expect(calls.some(c => c.kind === 'uniform-truth')).toBe(true)
-    expect(calls.some(c => c.kind === 'engineered-tease')).toBe(false)
+    expect(calls.some(c => c.kind === 'weighted-tease')).toBe(false)
   })
 
   it('uniform-truth stays contextual: fires on under 25% of seeded series-e-3line spins', () => {

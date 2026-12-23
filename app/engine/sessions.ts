@@ -176,16 +176,20 @@ export function simulateSession(
 
 // --- Task 0.2: aggregateSessions ---
 
-/** Slim per-session subset of SessionResult buffered by the aggregator; drops peak/totalIn/totalOut/trajectory. */
+/** Slim per-session subset of SessionResult buffered by the aggregator; drops peak/totalOut/trajectory. */
 export interface SessionRecord {
   endBalance: number
   maxDrawdown: number
   spinsPlayed: number
   busted: boolean
+  /** coins actually bet: a session that busts early bets less than the cap */
+  totalIn: number
 }
 
 export interface SampleTrajectory {
   busted: boolean
+  /** paid spins the session lasted; the points are evenly spaced over them */
+  spins: number
   points: number[]
 }
 
@@ -216,11 +220,16 @@ export interface SimLabResult {
   meanEnd: number
   pctAhead: number
   avgSpins: number
+  /** credits bet per session, on average */
+  avgCoinIn: number
+  /** standard error of (meanEnd − (start − edge × avgCoinIn)): how far luck alone moves that gap */
+  meanEndSe: number
   avgMaxDrawdown: number
   empiricalRtp: number
   houseEdge: number
   survival: { spins: number, fraction: number }[]
-  endHistogram: Histogram & { bustCount: number }
+  /** bustCounts[i] = how many of counts[i] busted; the lowest bar holds survivors too */
+  endHistogram: Histogram & { bustCount: number, bustCounts: number[] }
   drawdownHistogram: Histogram
   sampleTrajectories: SampleTrajectory[]
 }
@@ -261,15 +270,22 @@ export function aggregateSessions(
   let sumEnd = 0
   let sumSpins = 0
   let sumDd = 0
+  let sumIn = 0
+  let sumGap2 = 0
   let maxEnd = 0
   let maxDd = 0
   const ends: number[] = []
+  const bustEnds: number[] = []
   const dds: number[] = []
   // deaths[s] = # of sessions whose final paid-spin count is exactly s
   const playedHist = new Array<number>(ctx.spinCap + 1).fill(0)
 
   for (const r of records) {
-    if (r.busted) bust++
+    if (r.busted) {
+      bust++
+      bustEnds.push(r.endBalance)
+    }
+    sumIn += r.totalIn
     if (r.endBalance > ctx.startCredits) ahead++
     sumEnd += r.endBalance
     sumSpins += r.spinsPlayed
@@ -293,6 +309,12 @@ export function aggregateSessions(
     survival.push({ spins: x, fraction: n ? atLeast[x]! / n : 0 })
   }
 
+  // Each session's end minus what the edge predicts for the coins IT bet is pure
+  // luck with mean zero, whether or not it busted.
+  const gap = (r: SessionRecord): number => r.endBalance - ctx.startCredits + ctx.houseEdge * r.totalIn
+  const meanGap = n ? records.reduce((s, r) => s + gap(r), 0) / n : 0
+  for (const r of records) sumGap2 += (gap(r) - meanGap) ** 2
+
   ends.sort((a, b) => a - b)
   dds.sort((a, b) => a - b)
 
@@ -307,11 +329,17 @@ export function aggregateSessions(
     meanEnd: n ? sumEnd / n : 0,
     pctAhead: n ? ahead / n : 0,
     avgSpins: n ? sumSpins / n : 0,
+    avgCoinIn: n ? sumIn / n : 0,
+    meanEndSe: n > 1 ? Math.sqrt(sumGap2 / (n - 1) / n) : 0,
     avgMaxDrawdown: n ? sumDd / n : 0,
     empiricalRtp: ctx.empiricalRtp,
     houseEdge: ctx.houseEdge,
     survival,
-    endHistogram: { ...histogram(ends, 0, Math.max(maxEnd, 1), histogramBins), bustCount: bust },
+    endHistogram: {
+      ...histogram(ends, 0, Math.max(maxEnd, 1), histogramBins),
+      bustCount: bust,
+      bustCounts: histogram(bustEnds, 0, Math.max(maxEnd, 1), histogramBins).counts
+    },
     drawdownHistogram: histogram(dds, 0, Math.max(maxDd, 1), histogramBins),
     sampleTrajectories: samples.slice(0, 8) // defensive cap; driver already supplies ≤ 2×perFate
   }
@@ -351,12 +379,12 @@ export function createSimLabRun(def: MachineDef, opts: SimLabOptions): SimLabRun
     for (; i < end; i++) {
       const record = i < trajCap
       const r = simulateSession(def, opts, mulberry32(deriveSeed(opts.seed, i)), record)
-      records.push({ endBalance: r.endBalance, maxDrawdown: r.maxDrawdown, spinsPlayed: r.spinsPlayed, busted: r.busted })
+      records.push({ endBalance: r.endBalance, maxDrawdown: r.maxDrawdown, spinsPlayed: r.spinsPlayed, busted: r.busted, totalIn: r.totalIn })
       totalIn += r.totalIn
       totalOut += r.totalOut
       if (record) {
         const bucket = r.busted ? bustedSamples : survivedSamples
-        if (bucket.length < perFate) bucket.push({ busted: r.busted, points: r.trajectory })
+        if (bucket.length < perFate) bucket.push({ busted: r.busted, spins: r.spinsPlayed, points: r.trajectory })
       }
     }
     return { done: i >= total, completed: i }

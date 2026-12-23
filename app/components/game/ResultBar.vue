@@ -56,15 +56,15 @@ const netClass = computed(() =>
 const chips = computed(() => store.currentDef && out.value ? summariseWins(store.currentDef, out.value) : [])
 
 /** One dot per spin, coloured by what it did to the BANKROLL — not by what the
- *  machine celebrated. Amber is the whole lesson: the cabinet sang, you still lost. */
+ *  machine celebrated. Amber is the whole lesson: the cabinet sang, you are not ahead. */
 const DOT: Record<SpinKind, string> = {
   win: '#34d399', // emerald — the bankroll rose
-  ldw: '#fbbf24', // amber — paid, and the bankroll fell anyway
+  ldw: '#fbbf24', // amber — paid, and the bankroll did not rise
   loss: '#fb7185' // rose — no pay at all
 }
 const DOT_LABEL: Record<SpinKind, string> = {
   win: 'won',
-  ldw: 'paid under the bet — still down',
+  ldw: 'paid, but no more than the bet',
   loss: 'no pay'
 }
 
@@ -97,7 +97,7 @@ const sparkLabel = computed(() => {
   const dots = spark.value?.dots ?? []
   const n = (k: SpinKind) => dots.filter(d => d.kind === k).length
   return `Bankroll across the last ${dots.length} ${dots.length === 1 ? 'spin' : 'spins'}: `
-    + `${n('win')} won, ${n('ldw')} paid but still lost money, ${n('loss')} paid nothing.`
+    + `${n('win')} won, ${n('ldw')} paid no more than the bet, ${n('loss')} paid nothing.`
 })
 </script>
 
@@ -189,7 +189,7 @@ const sparkLabel = computed(() => {
         </svg>
         <div class="hidden items-center gap-2.5 text-[9px] font-semibold text-neutral-400 sm:flex">
           <span class="rb-key"><i :style="{ background: DOT.win }" />win</span>
-          <span class="rb-key"><i :style="{ background: DOT.ldw }" />paid, still down</span>
+          <span class="rb-key"><i :style="{ background: DOT.ldw }" />paid, not ahead</span>
           <span class="rb-key"><i :style="{ background: DOT.loss }" />no pay</span>
         </div>
       </div>

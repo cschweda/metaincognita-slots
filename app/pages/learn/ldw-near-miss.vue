@@ -9,8 +9,15 @@ import { onMounted, ref } from 'vue'
 import { LDW_PAID_SPINS as N, type LdwExperimentResult } from '~/utils/ldwExperiment'
 import { ldwExperimentAsync } from '~/utils/rtpClient'
 import { formatPercent } from '~/utils/format'
+import { teaseRate } from '~/utils/teaseRate'
+import { SEVENS_ABLAZE } from '~/machines/sevens-ablaze'
+import { WONDER_WHEEL } from '~/machines/wonder-wheel'
 import LearnSection from '~/components/learn/LearnSection.vue'
 import LearnDisclosure from '~/components/learn/LearnDisclosure.vue'
+
+// Weighted reels against the same reels with every stop equally likely.
+const wheelTease = teaseRate(WONDER_WHEEL)
+const sevensTease = teaseRate(SEVENS_ABLAZE)
 
 const exp = ref<LdwExperimentResult | null>(null)
 onMounted(async () => {
@@ -75,10 +82,18 @@ onMounted(async () => {
             </tr>
             <tr>
               <td class="py-1 pr-2 text-neutral-200">
-                …of which actually paid ≥ the bet (real wins)
+                …of which paid more than the bet (real wins)
               </td>
               <td class="py-1 pl-2 text-right text-emerald-400">
                 {{ exp.trueWins.toLocaleString('en-US') }} · {{ formatPercent(exp.trueWinPct) }}
+              </td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-2 text-neutral-200">
+                …gave back exactly the bet
+              </td>
+              <td class="py-1 pl-2 text-right text-neutral-300">
+                {{ exp.evens.toLocaleString('en-US') }} · {{ formatPercent(exp.evens / N) }}
               </td>
             </tr>
             <tr>
@@ -91,7 +106,7 @@ onMounted(async () => {
             </tr>
             <tr>
               <td class="py-1 pr-2 text-neutral-200">
-                Losing spins that flashed an engineered near miss
+                Losing spins that stopped one gondola short of the free games
               </td>
               <td class="py-1 pl-2 text-right text-amber-300">
                 {{ exp.nearMissLosses.toLocaleString('en-US') }}
@@ -107,7 +122,7 @@ onMounted(async () => {
       </LearnDisclosure>
     </LearnSection>
 
-    <LearnSection title="The near miss is engineered">
+    <LearnSection title="The near miss can be engineered">
       <template #intuition>
         <p>
           Jackpot symbol lands on reel 1… reel 2… and stops one row off on reel 3.
@@ -123,10 +138,15 @@ onMounted(async () => {
           >Telnaes virtual reels</NuxtLink>.)
         </p>
         <p>
-          Every betting machine here calls its near misses out in the X-ray panel the
-          moment they happen — the same detection that counted
-          {{ exp ? exp.nearMissLosses.toLocaleString('en-US') : 'the' }} engineered near
-          misses in the experiment above.
+          Weighting alone doesn't do it; the choice of neighbours does. On Wonder Wheel
+          the top symbol stops one row off the line on
+          {{ formatPercent(wheelTease.actual) }} of spins, against
+          {{ formatPercent(wheelTease.unweighted) }} if every stop on those reels were
+          equally likely. On Sevens Ablaze, also weighted, it happens <em>less</em> often
+          than on even reels: {{ formatPercent(sevensTease.actual) }} against
+          {{ formatPercent(sevensTease.unweighted) }}. And Canal Royale's reels aren't
+          weighted at all: the near misses counted above are plain chance, and they still
+          feel like something. The X-ray panel calls out near misses as they happen.
         </p>
       </template>
     </LearnSection>
@@ -136,8 +156,8 @@ onMounted(async () => {
         <p>
           <strong>Temple of Gold</strong> — the free-play cascade — has a
           trick-exposer built into the cabinet: after every spin it names the result
-          in plain dollars. A genuine win, a loss disguised as a win, an engineered
-          near miss, or a clean loss. No balance is ever debited; the tricks just get
+          in plain dollars. A genuine win, a loss disguised as a win, a near miss
+          (chance, on this machine), or a clean loss. No balance is ever debited; the tricks just get
           caught in the act.
         </p>
       </template>

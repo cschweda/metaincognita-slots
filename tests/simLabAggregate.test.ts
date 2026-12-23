@@ -22,10 +22,10 @@ function ctx(over: Partial<SimLabContext> = {}): SimLabContext {
 
 // 4 records: 2 bust (end 0), 1 even (end 100), 1 ahead (end 300)
 const recs: SessionRecord[] = [
-  { endBalance: 0, maxDrawdown: 100, spinsPlayed: 3, busted: true },
-  { endBalance: 0, maxDrawdown: 100, spinsPlayed: 5, busted: true },
-  { endBalance: 100, maxDrawdown: 20, spinsPlayed: 10, busted: false },
-  { endBalance: 300, maxDrawdown: 10, spinsPlayed: 10, busted: false }
+  { endBalance: 0, maxDrawdown: 100, spinsPlayed: 3, busted: true, totalIn: 3 },
+  { endBalance: 0, maxDrawdown: 100, spinsPlayed: 5, busted: true, totalIn: 5 },
+  { endBalance: 100, maxDrawdown: 20, spinsPlayed: 10, busted: false, totalIn: 10 },
+  { endBalance: 300, maxDrawdown: 10, spinsPlayed: 10, busted: false, totalIn: 10 }
 ]
 
 describe('aggregateSessions', () => {
@@ -37,6 +37,7 @@ describe('aggregateSessions', () => {
     expect(r.meanEnd).toBe(100) // (0+0+100+300)/4
     expect(r.medianEnd).toBe(50) // avg of middle two (0,100)
     expect(r.avgSpins).toBeCloseTo((3 + 5 + 10 + 10) / 4)
+    expect(r.avgCoinIn).toBe(7) // bet 1, so the same as the spins
     expect(r.avgMaxDrawdown).toBeCloseTo((100 + 100 + 20 + 10) / 4)
   })
 
@@ -51,20 +52,21 @@ describe('aggregateSessions', () => {
     const r = aggregateSessions(recs, [], ctx())
     expect(r.endHistogram.counts.reduce((a, b) => a + b, 0)).toBe(4)
     expect(r.endHistogram.bustCount).toBe(2)
+    expect(r.endHistogram.bustCounts).toEqual([2, 0, 0, 0])
     expect(r.endHistogram.binEdges.length).toBe(r.endHistogram.counts.length + 1)
   })
 
   it('passes through and caps sample trajectories', () => {
     const samples = [
-      { busted: true, points: [100, 0] },
-      { busted: false, points: [100, 120] }
+      { busted: true, spins: 3, points: [100, 0] },
+      { busted: false, spins: 10, points: [100, 120] }
     ]
     const r = aggregateSessions(recs, samples, ctx())
     expect(r.sampleTrajectories).toHaveLength(2)
   })
 
   it('handles an all-survive set without NaNs', () => {
-    const surv: SessionRecord[] = [{ endBalance: 100, maxDrawdown: 0, spinsPlayed: 10, busted: false }]
+    const surv: SessionRecord[] = [{ endBalance: 100, maxDrawdown: 0, spinsPlayed: 10, busted: false, totalIn: 10 }]
     const r = aggregateSessions(surv, [], ctx())
     expect(r.riskOfRuin).toBe(0)
     expect(Number.isNaN(r.medianEnd)).toBe(false)
