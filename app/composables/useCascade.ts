@@ -208,7 +208,7 @@ export function useCascade() {
       sfxJackpot()
     }
     stopTune()
-    celebrate(d.id, grandHit.value ? 'huge' : winTier(out))
+    celebrate(d.id, grandHit.value ? 'huge' : winTier(out), out.totalPayout)
     classify(out, d)
     phase.value = 'idle'
   }
