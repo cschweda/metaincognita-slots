@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import LabForm from '../../app/components/lab/LabForm.vue'
 import { FLOOR } from '../../app/machines'
+import type { SimRunParams } from '../../app/composables/useSimWorker'
 
 const stubs = { UButton: { template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' }, UIcon: true }
 
@@ -33,7 +34,7 @@ describe('LabForm', () => {
     await w.find('[data-test="bet"]').setValue('999')
     await w.find('[data-test="machine"]').setValue('diamond-doubler')
     await w.find('[data-test="run"]').trigger('click')
-    const payload = w.emitted('run')![0]![0] as Record<string, number>
+    const payload = w.emitted('run')![0]![0] as SimRunParams
     const maxCoins = FLOOR.find(m => m.id === 'diamond-doubler')!.maxCoins
     expect(payload.bet).toBeLessThanOrEqual(maxCoins)
     expect(payload.bet).toBeGreaterThanOrEqual(1)
@@ -57,7 +58,7 @@ describe('LabForm', () => {
       expect(w.find('[data-test="bet"]').attributes('disabled'), id).toBeDefined()
       await w.find('[data-test="run"]').trigger('click')
       const runs = w.emitted('run')!
-      const payload = runs[runs.length - 1]![0] as Record<string, number>
+      const payload = runs[runs.length - 1]![0] as SimRunParams
       expect(payload.bet, id).toBe(FLOOR.find(m => m.id === id)!.maxCoins)
     }
     await w.find('[data-test="machine"]').setValue('diamond-doubler')
@@ -69,7 +70,7 @@ describe('LabForm', () => {
     await w.find('[data-test="cap"]').setValue('5000000000')
     await w.find('[data-test="sessions"]').setValue('5000000000')
     await w.find('[data-test="run"]').trigger('click')
-    const payload = w.emitted('run')![0]![0] as Record<string, number>
+    const payload = w.emitted('run')![0]![0] as SimRunParams
     expect(payload.spinCap).toBe(1_000_000)
     expect(payload.sessions).toBe(1_000_000)
   })
