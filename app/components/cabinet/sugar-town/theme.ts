@@ -12,7 +12,6 @@ export const SUGAR_TOWN_THEME: VideoTheme = {
   name: 'Sugar Town',
   defs: SUGAR_DEFS,
   symbols: SUGAR_SYMBOLS,
-  maxScale: 1.6,
   demo: { star: 'LO', plain: 'QQ', clear: ['WD'] },
   signs: def => (def.buildBonus?.buildings ?? []).map((b, i) => {
     const prizes = b.prizes.map(p => p.credits)

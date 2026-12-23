@@ -6,7 +6,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useTheater } from '~/composables/useTheater'
 
 interface Size { w: number, h: number }
-const props = withDefaults(defineProps<{ wide: Size, compact: Size, maxScale?: number }>(), { maxScale: 1 })
+const props = defineProps<{ wide: Size, compact: Size }>()
+
+/** how far a cabinet may grow past its natural size on a big screen */
+const MAX_SCALE = 1.6
+
+/** the share of the space a cabinet may fill, so its background always shows around it */
+const FILL = 0.94
 
 /** nav, tab bar and toolbar around the cabinet: keep Spin above the fold */
 const PAGE_CHROME = 124
@@ -41,15 +47,17 @@ const scale = computed(() => {
   if (active.value || avail.value.w === 0) return 1
   const byWidth = avail.value.w / size.value.w
   if (isCompact.value) return byWidth
-  return Math.min(props.maxScale, byWidth, Math.max(0.6, (avail.value.h - PAGE_CHROME) / size.value.h))
+  return Math.min(MAX_SCALE, byWidth * FILL, Math.max(0.6, (avail.value.h - PAGE_CHROME) * FILL / size.value.h))
 })
+/** in the page, the space left under a cabinet stays background, not panels */
+const height = computed(() => size.value.h * scale.value / (active.value || isCompact.value ? 1 : FILL))
 </script>
 
 <template>
   <div
     ref="host"
     class="cs-host"
-    :style="{ width: active ? `${size.w}px` : '100%', height: `${size.h * scale}px` }"
+    :style="{ width: active ? `${size.w}px` : '100%', height: `${height}px` }"
   >
     <div
       class="cs-stage"

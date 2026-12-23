@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.24.0.** Fourteen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.24.1.** Fourteen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 

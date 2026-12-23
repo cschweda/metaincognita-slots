@@ -271,7 +271,6 @@ onBeforeUnmount(() => {
     v-slot="{ compact }"
     :wide="WIDE"
     :compact="COMPACT"
-    :max-scale="theme.maxScale"
   >
     <div
       class="vc"

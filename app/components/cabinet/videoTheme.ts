@@ -35,8 +35,6 @@ export interface VideoTheme {
   orb?: { credit: string, mult: string }
   /** collection pots, drawn over the reels in place of signs */
   pot?: (effect: PotEffect, level: number) => string
-  /** how far the cabinet may grow on a big screen (1 = never past its natural size) */
-  maxScale?: number
   scene: { x: number, y: number, w: number, h: number, paint: (c: CanvasRenderingContext2D) => void }
   /** called once per visit; `redraw` refreshes a still picture when art loads */
   actors: (redraw: () => void) => Actors

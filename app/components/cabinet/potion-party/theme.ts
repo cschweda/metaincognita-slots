@@ -10,7 +10,6 @@ export const POTION_PARTY_THEME: VideoTheme = {
   symbols: POTION_SYMBOLS,
   orb: { credit: PRIZE_COIN, mult: PRIZE_COIN },
   pot: cauldron,
-  maxScale: 1.6,
   demo: { star: 'PO', plain: 'JJ', clear: ['WD'] },
   signs: () => [],
   scene: { ...SHOP, paint: paintShop },
