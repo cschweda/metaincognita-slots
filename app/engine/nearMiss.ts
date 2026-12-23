@@ -12,6 +12,7 @@ import type { MachineDef, SpinOutcome, StepperMachineDef, SymbolId, WheelMachine
 export type NearMissKind
   = 'weighted-tease' | 'two-of-three' | 'uniform-truth'
     | 'one-scatter-short' | 'one-orb-short' | 'one-row-off' | 'pot-coins-quiet' | 'flag-stocked'
+    | 'giant-missed' | 'one-hammer-short'
 
 export interface NearMissCallout {
   kind: NearMissKind
@@ -122,6 +123,26 @@ function videoCallouts(def: MachineDef & { family: 'video' }, out: SpinOutcome):
         kind: 'pot-coins-quiet',
         message: `${n} pot coins and nothing boiled. Each coin had the same 1 in ${def.potBonus.boilDenom} chance. `
           + 'The pots keep no count: a pot that looks full is no closer to boiling than an empty one.'
+      })
+    }
+  }
+  const giant = out.featureEvents.find(e => e.type === 'giant-landed')
+  if (giant?.type === 'giant-landed') {
+    if (out.totalPayout === 0) {
+      calls.push({
+        kind: 'giant-missed',
+        message: `A giant ${def.symbols[giant.symbol]?.label ?? giant.symbol} filled nine boxes and paid nothing, because reel 1 had no match. `
+          + 'It looks like nine hits. It was one draw.'
+      })
+    }
+    return calls
+  }
+  if (def.buildBonus !== undefined && out.gameKind === 'base') {
+    const n = out.grid.flat().filter(s => s === def.buildBonus!.symbol).length
+    if (n === def.buildBonus.triggerCount - 1) {
+      calls.push({
+        kind: 'one-hammer-short',
+        message: `${n} hammers, one short of the building bonus. The next spin has the same odds as every other; the PAR sheet shows them.`
       })
     }
   }

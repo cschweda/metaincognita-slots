@@ -3,8 +3,9 @@ import type {
   SpinOutcome, SymbolId, VideoFeatureState, VideoMachineDef
 } from './types'
 import type { RandomFn } from './rng'
+import { buildTry, startBuilding } from './buildBonus'
 import { potBonusTry, rollPots } from './potBonus'
-import { cellAt, evalLine, evalWays, orbCells, scatterVisibleCount } from './videoAwards'
+import { cellAt, evalLine, evalWays, orbCells } from './videoAwards'
 
 interface DrawnOrb {
   cell: number
@@ -40,6 +41,19 @@ interface VideoSpinEval {
   wins: LineWin[]
   scatterCount: number
   orbs: DrawnOrb[]
+  /** set when the middle reels turned as one */
+  giant: SymbolId | null
+}
+
+/** The joined middle reels: one draw fills all nine boxes. */
+function drawGiant(def: VideoMachineDef, rand: RandomFn, draws: RngDraw[]): SymbolId {
+  const list = def.giant!.symbols
+  const range = list.reduce((s, e) => s + e.weight, 0)
+  const raw = rand()
+  const value = Math.floor(raw * range)
+  draws.push({ label: 'giant-symbol', raw, value, range })
+  let left = value
+  return list.find(e => (left -= e.weight) < 0)!.symbol
 }
 
 /**
@@ -52,17 +66,31 @@ function evaluateVideoSpin(
   def: VideoMachineDef,
   coins: number,
   multiplier: number,
-  rand: RandomFn
+  rand: RandomFn,
+  kind: 'base' | 'free'
 ): VideoSpinEval {
   const draws: RngDraw[] = []
+  let giant: SymbolId | null = null
+  if (def.giant !== undefined) {
+    let joined = kind === 'free'
+    if (!joined) {
+      const raw = rand()
+      const value = Math.floor(raw * def.giant.denom)
+      draws.push({ label: 'giant-chance', raw, value, range: def.giant.denom })
+      joined = value < def.giant.numer
+    }
+    if (joined) giant = drawGiant(def, rand, draws)
+  }
+  // under a giant only the outer reels have a stop of their own
   const stops = def.strips.map((strip, r) => {
+    if (giant !== null && r > 0 && r < 4) return 0
     const raw = rand()
     const value = Math.floor(raw * strip.length)
     draws.push({ label: `reel${r + 1}-stop`, raw, value, range: strip.length })
     return value
   })
   const grid = def.strips.map((strip, r) =>
-    [0, 1, 2].map(row => cellAt(strip, stops[r]!, row)))
+    [0, 1, 2].map(row => giant !== null && r > 0 && r < 4 ? giant : cellAt(strip, stops[r]!, row)))
 
   const wins: LineWin[] = []
   if (def.betMode.kind === 'lines') {
@@ -87,7 +115,7 @@ function evaluateVideoSpin(
     }
   }
 
-  const scatterCount = scatterVisibleCount(def, stops)
+  const scatterCount = def.scatter === null ? 0 : grid.filter(col => col.includes(def.scatter!.symbol)).length
   if (def.scatter !== null) {
     const pay = def.scatter.pays[scatterCount]
     if (pay !== undefined) {
@@ -102,7 +130,7 @@ function evaluateVideoSpin(
   const orbs = def.holdAndSpin === null
     ? []
     : orbCells(def, stops).map(o => drawOrbValue(def, rand, draws, o.cell))
-  return { draws, stops, grid, wins, scatterCount, orbs }
+  return { draws, stops: giant === null ? stops : [], grid, wins, scatterCount, orbs, giant }
 }
 
 function videoBaseSpin(
@@ -111,8 +139,8 @@ function videoBaseSpin(
   coins: number,
   rand: RandomFn
 ): SpinOutcome {
-  const ev = evaluateVideoSpin(def, coins, 1, rand)
-  const featureEvents: FeatureEvent[] = []
+  const ev = evaluateVideoSpin(def, coins, 1, rand, 'base')
+  const featureEvents: FeatureEvent[] = ev.giant === null ? [] : [{ type: 'giant-landed', symbol: ev.giant }]
 
   if (
     def.scatter !== null && def.scatter.triggerCount !== null && def.freeSpins !== null
@@ -140,6 +168,10 @@ function videoBaseSpin(
       featureEvents.push({ type: 'mult-orbs-locked', cells: multOrbs.map(o => o.cell), mults: multOrbs.map(o => o.mult!) })
     }
   }
+  if (def.buildBonus !== undefined) {
+    const hammers = ev.grid.flat().flatMap((s, i) => s === def.buildBonus!.symbol ? [i] : [])
+    featureEvents.push(...startBuilding(def, state, hammers, coins))
+  }
   featureEvents.push(...rollPots(def, state, ev.grid, coins, rand, ev.draws))
 
   return {
@@ -164,8 +196,8 @@ function freeSpinSpin(
   feature: VideoFeatureState & { kind: 'freeSpins' },
   rand: RandomFn
 ): SpinOutcome {
-  const ev = evaluateVideoSpin(def, feature.coins, feature.multiplier, rand)
-  const featureEvents: FeatureEvent[] = []
+  const ev = evaluateVideoSpin(def, feature.coins, feature.multiplier, rand, 'free')
+  const featureEvents: FeatureEvent[] = ev.giant === null ? [] : [{ type: 'giant-landed', symbol: ev.giant }]
 
   if (
     def.scatter !== null && def.scatter.triggerCount !== null && def.freeSpins !== null
@@ -309,6 +341,7 @@ export function spinVideo(
   if (feature !== null) {
     if (feature.kind === 'freeSpins') return freeSpinSpin(def, state, feature, rand)
     if (feature.kind === 'potBonus') return potBonusTry(def, state, feature, rand)
+    if (feature.kind === 'build') return buildTry(def, state, feature, rand)
     return holdAndSpinRespin(def, state, feature, rand)
   }
   if (def.fixedBet && coins !== def.maxCoins) {

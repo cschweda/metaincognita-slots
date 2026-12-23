@@ -6,7 +6,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabinetDeck from '~/components/cabinet/CabinetDeck.vue'
 import CabinetReel from '~/components/cabinet/CabinetReel.vue'
+import BuildBoard from '~/components/cabinet/BuildBoard.vue'
 import CabinetStage from '~/components/cabinet/CabinetStage.vue'
+import GiantReel from '~/components/cabinet/GiantReel.vue'
 import OrbBoard from '~/components/cabinet/OrbBoard.vue'
 import SceneReact from '~/components/cabinet/SceneReact.vue'
 import PotRow from '~/components/cabinet/PotRow.vue'
@@ -19,6 +21,7 @@ import { useSpinControls } from '~/composables/useSpinControls'
 import { useStageLoop } from '~/composables/useStageLoop'
 import type { PotEffect, SpinOutcome, VideoMachineDef } from '~/engine'
 import { useSlotsStore } from '~/stores/slots'
+import { buildMessage, giantMessage, giantOf, startsBuilding, streetText } from '~/utils/buildBonus'
 import { cabinetMessage } from '~/utils/cabinetMessage'
 import { formatCredits } from '~/utils/format'
 import { howItPays } from '~/utils/howItPays'
@@ -44,12 +47,14 @@ const def = computed(() => store.currentDef as VideoMachineDef | null)
 const { labelFor } = useReelSymbols(def)
 const { canSpin, inFeature } = useSpinControls()
 
-const { board, tries, grand, rows, boiled } = useOrbBoard()
+const { board, street, tries, grand, rows, boiled } = useOrbBoard()
 
 /** The lock-and-collect bonus, whichever kind this machine has. */
 const lock = computed(() => {
   const h = def.value?.holdAndSpin
   if (h) return { orbSymbol: h.orbSymbol, emptySymbol: h.emptySymbol, tries: h.respins }
+  const b = def.value?.buildBonus
+  if (b) return { orbSymbol: b.symbol, emptySymbol: b.emptySymbol, tries: b.tries }
   const p = def.value?.potBonus
   return p ? { orbSymbol: p.coinSymbol, emptySymbol: p.emptySymbol, tries: p.tries + (boiled.value.includes('try') ? 1 : 0) } : null
 })
@@ -67,10 +72,13 @@ const grid = computed<string[][]>(() => {
     const { orbSymbol, emptySymbol } = lock.value
     return d.strips.map((_, r) => [0, 1, 2].map(row => board.value![r * rows.value + row] === null ? emptySymbol : orbSymbol))
   }
-  // a real resting place per reel; some strips open on stacked orbs or wilds, which
-  // would greet the player with a win nobody made
-  const rest = (r: number): number => d.potBonus !== undefined ? 1 + r : d.holdAndSpin === null ? 0 : 10 + r
-  return d.strips.map((s, r) => [0, 1, 2].map(row => s[(rest(r) + row) % s.length]!))
+  // The first real resting place where nothing lines up: some strips open on
+  // stacked symbols, which would greet the player with a win or a bonus nobody made.
+  const window = (from: number): string[][] => d.strips.map((s, r) => [0, 1, 2].map(row => s[(from + r + row) % s.length]!))
+  const quiet = (g: string[][]): boolean =>
+    !g.flat().includes(lock.value?.orbSymbol ?? '')
+    && g[0]!.every(s => [1, 2].some(r => !g[r]!.includes(s) && !(d.wildSymbol !== null && g[r]!.includes(d.wildSymbol))))
+  return window(d.strips[0]!.findIndex((_, from) => quiet(window(from))))
 })
 const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
   reelCount: () => REELS,
@@ -79,11 +87,15 @@ const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
   filler: () => {
     const hold = lock.value
     if (hold !== null && store.lastOutcome?.gameKind === 'respin') return [...Array(5).fill(hold.emptySymbol), hold.orbSymbol]
-    return Object.keys(def.value?.symbols ?? {}).filter(s => s !== hold?.emptySymbol && s !== def.value?.potBonus?.coinSymbol)
+    return [...new Set(def.value?.strips.flat())]
   },
   stride: CELL,
   direction: 'down'
 })
+
+// ── the middle reels turning as one ──
+const giant = computed(() => store.lastOutcome?.machineId === def.value?.id ? giantOf(store.lastOutcome) : null)
+const giantFiller = computed(() => def.value?.giant?.symbols.map(s => s.symbol) ?? [])
 
 // ── result ──
 const big = ref<string | null>(null)
@@ -102,7 +114,8 @@ function celebrate(out: SpinOutcome): void {
   const bet = store.currentBet
   const free = out.featureEvents.find(e => e.type === 'free-spins-triggered')
   const boiling = startsPotBonus(out)
-  const locked = startsOrbBonus(out) || boiling
+  const building = startsBuilding(out)
+  const locked = startsOrbBonus(out) || boiling || building
   if (out.gameKind === 'base') {
     for (const p of pots.value) {
       const landed = out.grid.flat().filter(s => s === p.symbol).length
@@ -111,13 +124,13 @@ function celebrate(out: SpinOutcome): void {
     }
   }
   const filled = out.featureEvents.some(e => e.type === 'hold-and-spin-ended' && e.filled)
-  if (out.featureEvents.some(e => e.type === 'respins-reset' || e.type === 'pot-tries-reset')) mood.fury = 1
+  if (out.featureEvents.some(e => e.type === 'respins-reset' || e.type === 'pot-tries-reset' || e.type === 'hammers-landed')) mood.fury = 1
   if (free === undefined && !locked && (out.totalPayout === 0 || out.totalPayout < out.coinsIn)) return
   mood.fury = free !== undefined || locked || filled ? 2 : out.totalPayout >= bet * 3 ? 1.6 : 0.8
   if (!reduced.value && out.totalPayout > 0) mood.particles.coins(640, 640, 500, Math.min(170, 20 + out.totalPayout))
   if (free !== undefined || locked || out.totalPayout >= bet * 4) {
     clearTimeout(bigTimer)
-    big.value = free !== undefined ? `${free.count} FREE GAMES` : boiling ? 'BOILED OVER!' : locked ? 'LOCKED!' : filled ? 'GRAND!' : out.totalPayout >= bet * 10 ? 'MEGA WIN' : 'BIG WIN'
+    big.value = free !== undefined ? `${free.count} FREE GAMES` : boiling ? 'BOILED OVER!' : building ? 'BUILD!' : locked ? 'LOCKED!' : filled ? 'GRAND!' : out.totalPayout >= bet * 10 ? 'MEGA WIN' : 'BIG WIN'
     bigTimer = setTimeout(() => {
       big.value = null
     }, 2400)
@@ -127,7 +140,7 @@ function celebrate(out: SpinOutcome): void {
 const message = computed(() => {
   if (store.spinning) return 'Good luck…'
   if (demoStep.value !== null) return 'Just an example, not a spin'
-  const result = held.value === null ? '' : (def.value && (orbMessage(held.value, def.value) ?? potMessage(held.value, def.value))) ?? cabinetMessage(held.value)
+  const result = held.value === null ? '' : (def.value && (orbMessage(held.value, def.value) ?? potMessage(held.value, def.value) ?? buildMessage(held.value, def.value) ?? giantMessage(held.value, def.value))) ?? cabinetMessage(held.value)
   if (!canSpin.value) return `${result} Out of credits${inFeature.value ? '. The bonus is waiting.' : '.'}`.trim()
   return result || `Press ${tries.value === null ? 'SPIN' : 'RESPIN'} or the space bar`
 })
@@ -148,6 +161,7 @@ watch(lineWins, (lines) => {
 const shownWins = computed(() => solo.value === null ? wins.value : [lineWins.value[solo.value]!])
 const winNames = computed(() => {
   if (demoStep.value !== null) return ''
+  if (street.value !== null && def.value !== null) return `Your street: ${streetText(street.value.levels, def.value)}`
   if (board.value !== null && tries.value !== null) {
     const { credits, mult, total } = boardWorth(board.value, boiled.value.includes('double') ? 2 : 1)
     return mult > 1 ? `Locked so far: ${formatCredits(credits)} × ${mult} = ${formatCredits(total)}` : `Locked so far: ${formatCredits(total)} credits`
@@ -349,6 +363,21 @@ onBeforeUnmount(() => {
             :art="theme.symbols"
             :label-for="labelFor"
           />
+          <GiantReel
+            v-if="giant && !demoPath"
+            :symbol="giant"
+            :others="giantFiller"
+            :spinning="store.spinning"
+            :hit="hits.has('1:0') || hits.has('1:1') || hits.has('1:2')"
+            :art="theme.symbols"
+          />
+          <BuildBoard
+            v-if="street && !demoPath"
+            :street="street"
+            :def="def"
+            :spinning="store.spinning"
+            :art="theme.symbols"
+          />
           <OrbBoard
             v-if="board && !demoPath && theme.orb"
             :board="board"
@@ -441,7 +470,7 @@ onBeforeUnmount(() => {
 .is-free .vc-mood { opacity: 1; }
 
 .vc-logo { position: absolute; inset: 4px 0 auto; text-align: center; font: var(--logo-font, 62px/1 Bungee, sans-serif); letter-spacing: 2px; text-transform: var(--logo-case, uppercase); }
-.vc-logo span, .vc-big span { background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 var(--logo-edge)) drop-shadow(0 0 16px var(--logo-glow)); }
+.vc-logo span, .vc-big span { background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent; filter: var(--logo-filter, drop-shadow(0 3px 0 var(--logo-edge)) drop-shadow(0 0 16px var(--logo-glow))); }
 
 .vc-signs { position: absolute; top: 80px; left: 190px; right: 190px; display: flex; gap: 14px; }
 .vc-sign { flex: 1; padding: 6px 8px 7px; text-align: center; border: 3px solid #ffe27a; border-radius: 16px; box-shadow: 0 0 22px var(--g), inset 0 0 22px #0006, inset 0 2px 0 #fff8; background: linear-gradient(var(--a), var(--b)); }
@@ -482,7 +511,8 @@ onBeforeUnmount(() => {
 .is-compact .vc-logo { top: 10px; font-size: var(--logo-small, 40px); letter-spacing: 0; }
 .is-compact .vc-signs { left: 10px; right: 10px; top: 62px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .is-compact .vc-pots { left: 0; right: 0; top: 60px; gap: 14px; }
-.is-compact .vc-sign { padding: 5px 6px; }
+.is-compact .vc-sign { min-width: 0; padding: 5px 6px; }
+.is-compact .vc-sign:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .is-compact .vc-sign small { font-size: 14px; }
 .is-compact .vc-frame { left: 6px; top: 200px; transform: scale(.52); transform-origin: 0 0; }
 .is-compact .vc-tries { top: -24px; font-size: 32px; }

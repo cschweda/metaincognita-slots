@@ -15,8 +15,8 @@ const URL_ = process.env.URL ?? 'http://localhost:8788/'
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 // name, center x, width, bottom y
 const LINE_UP = [
-  ['Series E 3-Line', 120, 206, 552], ['Potion Party', 1080, 206, 552],
-  ['Dragon\'s Hoard', 339, 234, 572], ['Temple of Gold', 861, 234, 572],
+  ['Series E 3-Line', 120, 206, 552], ['Yeti Peak', 1080, 206, 552],
+  ['Dragon\'s Hoard', 339, 234, 572], ['Sugar Town', 861, 234, 572],
   ['Wonder Wheel', 600, 292, 594]
 ]
 
@@ -106,7 +106,7 @@ ${defs.join('\n')}</defs>
 <rect x="134" y="36" width="932" height="148" rx="28" fill="none" stroke="#9af0ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 16.300"/>
 <text x="600" y="121" font-size="88" text-anchor="middle" fill="#5a0a3a" textLength="850" lengthAdjust="spacingAndGlyphs">SLOTS SIMULATOR</text>
 <text x="600" y="116" font-size="88" text-anchor="middle" fill="url(#gold)" textLength="850" lengthAdjust="spacingAndGlyphs">SLOTS SIMULATOR</text>
-<text x="600" y="160" font-size="25" text-anchor="middle" fill="#fff">Twelve machines. All the math the casino hides.</text>
+<text x="600" y="160" font-size="25" text-anchor="middle" fill="#fff">Fourteen machines. All the math the casino hides.</text>
 ${cabinets}
 <text x="600" y="622" font-size="16" letter-spacing="3" text-anchor="middle" fill="#ffe27a">METAINCOGNITA · PLAY MONEY ONLY</text>
 </svg>

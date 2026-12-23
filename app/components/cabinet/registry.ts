@@ -40,6 +40,10 @@ const CABINETS: Record<string, CabinetEntry> = {
     component: defineAsyncComponent(() => import('./classic/StockRushCabinet.vue')),
     backdrop: 'linear-gradient(#0c0634, #0a0430 900px)'
   },
+  'sugar-town': {
+    component: defineAsyncComponent(() => import('./sugar-town/SugarTownCabinet.vue')),
+    backdrop: 'linear-gradient(#2fb0ff, #2a9a78 900px)'
+  },
   'temple-of-gold': {
     component: defineAsyncComponent(() => import('./temple-of-gold/TempleOfGoldCabinet.vue')),
     backdrop: 'linear-gradient(#0a2a6a, #04180f 900px)'
@@ -51,6 +55,10 @@ const CABINETS: Record<string, CabinetEntry> = {
   'wonder-wheel': {
     component: defineAsyncComponent(() => import('./wonder-wheel/WonderWheelCabinet.vue')),
     backdrop: 'linear-gradient(#0a0638, #14052e 900px)'
+  },
+  'yeti-peak': {
+    component: defineAsyncComponent(() => import('./yeti-peak/YetiPeakCabinet.vue')),
+    backdrop: 'linear-gradient(#030a30, #3a6a9a 900px)'
   }
 }
 

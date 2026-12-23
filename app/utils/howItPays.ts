@@ -33,6 +33,20 @@ export function howItPays(def: MachineDef): HowItPays | null {
         paths: [0, 3, 4, 6, 9].map(i => lines[i]!)
       }
     }
+    const paths = [0, 3, 4, 6, 9].map(i => lines[i]!)
+    const b = def.buildBonus
+    if (b !== undefined) {
+      return {
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${b.triggerCount} hammers anywhere to start building. Every lot has the same ${b.landNumer} in ${b.landDenom} chance on every try, whatever stands around it.`,
+        paths
+      }
+    }
+    if (def.giant !== undefined) {
+      return {
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. A giant symbol fills nine boxes, but it is one draw, and it pays only if the first reel matches it.`,
+        paths
+      }
+    }
     return {
       sentence: `${lines.length} invisible lines zigzag across the reels. Three or more matching symbols on one line, starting from the left, pay. Here are a few of them.`,
       paths: [0, 3, 4, 6, 9].map(i => lines[i]!)

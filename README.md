@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/og-image.png" alt="Slots Simulator: a neon casino floor with five of its twelve machines. All the math the casino hides." width="800">
+  <img src="public/og-image.png" alt="Slots Simulator: a neon casino floor with five of its fourteen machines. All the math the casino hides." width="800">
 </p>
 
 # Metaincognita Slots
@@ -18,13 +18,16 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.23.0.** Twelve machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.24.0.** Fourteen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.24.0** added two new machines: **Sugar Town**, where hammers turn huts into
+  houses and houses into castles, and **Yeti Peak**, where three reels join and
+  drop one giant symbol.
 - **0.23.0** gave Diamond Doubler, Sevens Ablaze and Stock Rush cabinets of their
   own, so every machine now has one, and made every win pour out in coins.
 - **0.22.0** added a new machine, **Potion Party**; turned the two 1979 Ballys
@@ -70,9 +73,13 @@ Older releases are in the [changelog](CHANGELOG.md).
 
 ## What it looks like
 
-<img src="docs/screenshots/casino-floor.webp" alt="The casino floor: lit cabinets for Temple of Gold, Potion Party, Canal Royale, Dragon's Hoard, Thunder Vault and Ruby of Gargoyle">
+<img src="docs/screenshots/casino-floor.webp" alt="The casino floor: lit cabinets for Temple of Gold, Sugar Town, Yeti Peak, Potion Party, Canal Royale and Dragon's Hoard">
 
 <table>
+<tr>
+<td width="50%"><img src="docs/screenshots/sugar-town.webp" alt="Sugar Town: hammers turn huts into houses, and houses into castles"><br><b>Sugar Town</b>: hammers turn huts into houses, and houses into castles</td>
+<td width="50%"><img src="docs/screenshots/yeti-peak.webp" alt="Yeti Peak: one giant symbol fills the three middle reels"><br><b>Yeti Peak</b>: a giant is one draw, and pays only if reel 1 matches</td>
+</tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/dragons-hoard.webp" alt="Dragon's Hoard: a dragon circles the reels, 243 ways to win"><br><b>Dragon's Hoard</b>: a dragon circles the reels, 243 ways to win</td>
 <td width="50%"><img src="docs/screenshots/wonder-wheel.webp" alt="Wonder Wheel: the big wheel, with its real odds in print"><br><b>Wonder Wheel</b>: the big wheel, with its real odds in print</td>
@@ -186,6 +193,8 @@ pnpm dev        # open http://localhost:3000
 | Series E Multiplier | Vintage Bally (E-1203 replica) | 4 reels x 25 uniform stops, 1-3 coin multiplier | 89.1264% @ 3 coins / 85.0304% @ 1 |
 | Canal Royale | Video (lines) | 5 reels x 24 stops, 25-line, free spins | 92.4559% |
 | Dragon's Hoard | Video (ways) | 5 reels x 24 stops, 243-ways, free spins w/ retriggers | 93.9950% |
+| Sugar Town | Video (lines) | 5 reels x 24 stops, 25 lines, hammer bonus that builds huts into houses and castles | 91.0938% |
+| Yeti Peak | Video (lines) | 5 reels x 24 stops, 25 lines, 3 x 3 giant symbols, free games that are all giants | 91.1075% |
 | Potion Party | Video (ways) | 5 reels x 24 stops, 243-ways, three pot coins with their own coin bonuses | 91.1658% |
 | Thunder Vault | Video (lines) | 5 reels x 24 stops, 25-line, hold & spin, Grand progressive | 90.2948% @ Grand reset |
 | Ruby of Gargoyle | Video (lines) | 5 reels x 24 stops, 25-line, hold & spin, Gargoyle's Eye ×N multiplier, Grand progressive | 90.0802% @ Grand reset |
@@ -336,7 +345,7 @@ including proof that the `rtp.worker` loads and answers under `worker-src`.
 CI runs it on every push (`CSP_SMOKE_REQUIRE=1`); locally it skips loudly if
 no Chrome is found.
 
-`pnpm verify` covers all twelve floor machines, each at every bet level
+`pnpm verify` covers all fourteen floor machines, each at every bet level
 that changes its math (21 rows: max-coin gates and multi-line play included),
 and prints a jackpot-column
 footnote distinguishing progressive meter hits (the Bally meters, Sevens
