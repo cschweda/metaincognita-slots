@@ -81,7 +81,6 @@ onBeforeUnmount(() => clearTimeout(timer))
     v-slot="{ compact }"
     :wide="WIDE"
     :compact="{ w: 480, h: compactHeight }"
-    :max-scale="1.6"
   >
     <div
       class="cl"

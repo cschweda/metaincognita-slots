@@ -6,7 +6,9 @@ export default defineConfig({
   plugins: [vue()],
   test: {
     environment: 'node',
-    testTimeout: 180_000,
+    // GitHub's machines vary about 2x in speed, and the tests that work out every
+    // machine's exact math took up to 210 s on a slow one.
+    testTimeout: 480_000,
     coverage: {
       provider: 'v8',
       // Ratchet, not target: ~2 points under the 2026-07-09 baseline

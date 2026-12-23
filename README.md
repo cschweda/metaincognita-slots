@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.24.0.** Fourteen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.25.0.** Fourteen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
@@ -128,6 +128,8 @@ pnpm dev        # open http://localhost:3000
    off. Hit **X-ray** to see, over the machine, how the last spin was decided: the
    random numbers behind it, near misses, what the machine pays back in the long
    run, and how your session compares.
+   Hit **Stats** for every spin so far: what hit, the bet, what it paid, and what
+   you won or lost.
 3. **PAR sheet** — click the spreadsheet icon for the full pay-table with
    the exact-math derivation: enumerated cycle counts, hit frequency (how
    often *any* win lands), and variance.

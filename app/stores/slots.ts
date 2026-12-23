@@ -13,7 +13,7 @@ import { describeOutcome } from '~/utils/outcomeText'
 
 export const STORAGE_KEY = 'slots-simulator-session'
 const STORAGE_VERSION = 1
-const HISTORY_LIMIT = 1000
+export const HISTORY_LIMIT = 1000
 const SPARKLINE_EVERY = 10
 const SPARKLINE_LIMIT = 120
 
