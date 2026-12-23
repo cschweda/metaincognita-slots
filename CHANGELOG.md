@@ -23,6 +23,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On these two machines the reels now fall from the top.
 
 ### Fixed
+- Pages open at the top. A machine picked from low on the floor used to open
+  scrolled past its own title.
 - Wonder Wheel's prize fanfare plays when the wheel stops; it had gone silent.
 
 ## [0.17.1] - 2026-12-18
