@@ -5,11 +5,14 @@
 // muted/locked/SSR. Temple of Gold (cascade) keeps its bespoke Aztec voice;
 // the parked interactive families stay silent.
 //
+// Loudness, music and count-ups live in audio.ts and machineMusic.ts.
+//
 // Registers are deliberately far apart so the families can't blur together:
 // stepper lives LOW (thunks, a coin tray), bally-em MID with a true struck
 // bell, video HIGH and melodic, pachislo all square-wave arcade.
 import type { MachineDef, SpinOutcome } from '~/engine'
 import type { SampleName } from '~/utils/audio'
+import { celebrate, startReels, startSpinTune, stopReel, stopTune } from '~/utils/machineMusic'
 import { bell, noiseBurst, playSampleNow, reducedMotion, tone } from '~/utils/audio'
 
 // ── The two sampled moments ─────────────────────────────────────────────────
@@ -51,8 +54,9 @@ function nextBonusSting(): SampleName {
 }
 
 export interface CabinetVoice {
-  /** the reels spin up (once per paid game) */
-  spinStart(): void
+  /** the reels spin up (once per game); the machine's own tune starts too, and
+   *  each of `reelCount` reels makes its own noise until its reelStop */
+  spinStart(machineId?: string, reelCount?: number): void
   /** reel `reel` (0-based of `reelCount`) just locked in */
   reelStop(reel: number, reelCount: number): void
   /** the outcome is on the glass — one big moment, payout-scaled */
@@ -87,6 +91,7 @@ interface Fanfares {
 function playReveal(f: Fanfares, out: SpinOutcome): void {
   const grandFill = out.featureEvents.some(e => e.type === 'hold-and-spin-ended' && e.filled)
   if (out.progressiveEvents.length > 0 || grandFill) {
+    celebrate(out.machineId, 'huge')
     if (!playSampleNow('jackpot', JACKPOT_VOL)) f.jackpot()
     return
   }
@@ -96,10 +101,11 @@ function playReveal(f: Fanfares, out: SpinOutcome): void {
   }
   const tier = winTier(out)
   if (tier !== 'none') f.win(tier)
-  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered')) {
+  celebrate(out.machineId, tier)
+  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled')) {
     if (!playSampleNow(nextBonusSting(), BONUS_VOL)) f.stinger('feature')
   }
-  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked')) f.stinger('lock')
+  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
   if (out.featureEvents.some(e => e.type === 'bonus-ended')) f.stinger('bonusEnd')
   if (out.featureEvents.some(e => e.type === 'replay-granted')) f.stinger('replay')
   // 'flag-stocked' is deliberately soundless: stock-era machines HIDE the
@@ -418,8 +424,10 @@ const wheelVoice: CabinetVoice = {
       // MEGA (2,500 credits) is the wheel's jackpot — the recorded one
       if (landed.credits >= 2500) {
         if (!playSampleNow('jackpot', JACKPOT_VOL)) wheelFanfares.jackpot()
+        celebrate(out.machineId, 'huge')
       } else {
         wheelFanfares.win(wheelWedgeTier(landed.credits))
+        celebrate(out.machineId, wheelWedgeTier(landed.credits))
       }
       return
     }
@@ -467,6 +475,27 @@ const VOICES: Record<MachineDef['family'], CabinetVoice> = {
   'wheel': wheelVoice
 }
 
+/** The family's voice, with the machine's own music around it. */
+function withMusic(family: MachineDef['family'], v: CabinetVoice): CabinetVoice {
+  return {
+    spinStart(machineId, reelCount = 3) {
+      v.spinStart()
+      startSpinTune(machineId)
+      startReels(family, reelCount)
+    },
+    reelStop(reel, reelCount) {
+      stopReel(reel)
+      v.reelStop(reel, reelCount)
+    },
+    reveal(def, out) {
+      stopTune()
+      v.reveal(def, out)
+    }
+  }
+}
+const MUSICAL = Object.fromEntries(Object.entries(VOICES).map(([family, v]) =>
+  [family, v === SILENT ? v : withMusic(family as MachineDef['family'], v)])) as Record<MachineDef['family'], CabinetVoice>
+
 export function voiceFor(family: MachineDef['family']): CabinetVoice {
-  return VOICES[family]
+  return MUSICAL[family]
 }

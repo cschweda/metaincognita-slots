@@ -6,7 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useTheater } from '~/composables/useTheater'
 
 interface Size { w: number, h: number }
-const props = defineProps<{ wide: Size, compact: Size }>()
+const props = withDefaults(defineProps<{ wide: Size, compact: Size, maxScale?: number }>(), { maxScale: 1 })
 
 /** nav, tab bar and toolbar around the cabinet: keep Spin above the fold */
 const PAGE_CHROME = 124
@@ -41,7 +41,7 @@ const scale = computed(() => {
   if (active.value || avail.value.w === 0) return 1
   const byWidth = avail.value.w / size.value.w
   if (isCompact.value) return byWidth
-  return Math.min(1, byWidth, Math.max(0.6, (avail.value.h - PAGE_CHROME) / size.value.h))
+  return Math.min(props.maxScale, byWidth, Math.max(0.6, (avail.value.h - PAGE_CHROME) / size.value.h))
 })
 </script>
 

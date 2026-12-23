@@ -1,3 +1,4 @@
+import { POT_TEXT } from '~/utils/potBonus'
 import type { MachineDef, SpinOutcome } from '~/engine'
 import { formatCentsExact, formatCredits } from '~/utils/format'
 
@@ -55,6 +56,9 @@ export function describeOutcome(def: MachineDef, out: SpinOutcome, bankrollCents
     if (e.type === 'orbs-locked') parts.push(`${e.cells.length} orbs locked.`)
     if (e.type === 'mult-orbs-locked') parts.push(`${e.mults.map(m => `times ${m}`).join(' ')} multiplier locked.`)
     if (e.type === 'hold-and-spin-ended') parts.push(`Hold and spin pays ${formatCredits(e.totalCredits)} credits${e.filled ? ' — GRAND!' : '.'}`)
+    if (e.type === 'pots-boiled') parts.push(`The ${e.effects.map(x => POT_TEXT[x].pot).join(' and ')} pot boiled over. ${e.tries} free tries.`)
+    if (e.type === 'pot-coins-locked') parts.push(`${e.cells.length} coins locked.`)
+    if (e.type === 'pot-bonus-ended') parts.push(`The coin bonus pays ${formatCredits(e.totalCredits)} credits${e.doubled ? ', doubled' : ''}.`)
     if (e.type === 'flag-stocked') parts.push(`${e.flag} stocked.`)
     if (e.type === 'bonus-started') parts.push(`${e.bonus.toUpperCase()} bonus!`)
     if (e.type === 'interlude-started') parts.push('Bonus interlude.')

@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useReducedMotion } from '~/composables/useReducedMotion'
+import { stopTune } from '~/utils/machineMusic'
 import { voiceFor } from '~/utils/soundBank'
 
 export const REEL_CELL_PX = 96
@@ -103,7 +104,7 @@ export function useReelSpin(opts: ReelSpinOptions) {
     })
     offsetY.value = Array(opts.reelCount()).fill(down ? -(BUFFER - opts.visibleRows + (opts.grid()[0]?.length ?? 0)) * stride : 0)
     blur.value = Array(opts.reelCount()).fill(0)
-    voice.value.spinStart()
+    voice.value.spinStart(store.currentMachineId ?? undefined, opts.reelCount())
 
     timers.push(setTimeout(() => {
       durationMs.value = durations
@@ -129,6 +130,7 @@ export function useReelSpin(opts: ReelSpinOptions) {
 
   onUnmounted(() => {
     clearTimers()
+    if (store.spinning) stopTune() // left mid-spin: the reels go quiet too
     store.revealDone()
   })
 

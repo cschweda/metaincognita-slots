@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { IDOL, TEMPLE_DEFS, TEMPLE_SYMBOLS } from '../../app/components/cabinet/temple-of-gold/art'
 import { drawJungle, paintJungle } from '../../app/components/cabinet/temple-of-gold/scene'
 import TempleCabinet from '../../app/components/cabinet/temple-of-gold/TempleOfGoldCabinet.vue'
+import CascadeTrace from '../../app/components/game/CascadeTrace.vue'
 import { artUri } from '../../app/components/cabinet/svg'
 import * as cascade from '../../app/engine/cascade'
 import { TEMPLE_OF_GOLD } from '../../app/machines/temple-of-gold'
@@ -37,7 +38,7 @@ describe('Temple of Gold cabinet', () => {
 
   it('keeps the result back until the last piece lands, then tells it straight', async () => {
     const { store, w } = open()
-    store.settings.xray = true
+    const trace = mount(CascadeTrace)
     const before = store.bankrollCents
     const spy = vi.spyOn(cascade, 'spinCascade')
     const paidBack = (): string => /Paid back\$([\d,]+\.\d\d)/.exec(w.find('[data-test="ledger"]').text())![1]!
@@ -54,7 +55,7 @@ describe('Temple of Gold cabinet', () => {
       expect(paidBack()).toBe((back / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }))
       expect(w.findAll('[data-test="tile"] img').map(t => t.attributes('src')).sort())
         .toEqual(out.grid.flat().map(s => srcOf(s)).sort())
-      expect(w.find('[data-test="trace"]').findAll('p').length).toBe(Math.max(1, out.wins.length))
+      expect(trace.findAll('p').length).toBe(Math.max(1, out.wins.length))
     }
     expect(store.bankrollCents).toBe(before)
     expect(w.text()).not.toContain('engineered')

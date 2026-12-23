@@ -8,7 +8,7 @@ import { pluralize } from '~/utils/winLines'
 export type Board = (LockedCell | null)[]
 
 /** What the board is worth if the bonus ended now, by the engine's own rule. */
-export function boardWorth(board: Board): { credits: number, mult: number, total: number } {
+export function boardWorth(board: Board, times = 1): { credits: number, mult: number, total: number } {
   let credits = 0
   let mult = 0
   for (const c of board) {
@@ -16,7 +16,7 @@ export function boardWorth(board: Board): { credits: number, mult: number, total
     if ('mult' in c) mult += c.mult
     else credits += c.credits
   }
-  mult = Math.max(1, mult)
+  mult = Math.max(1, mult) * times
   return { credits, mult, total: credits * mult }
 }
 
@@ -29,6 +29,10 @@ export function withNewOrbs(board: Board, out: Pick<SpinOutcome, 'featureEvents'
         const credits = e.credits[i]!
         const value = def.holdAndSpin?.orbValues.find(v => 'credits' in v && v.credits === credits)
         next[cell] = { credits, label: value !== undefined && 'label' in value ? value.label : undefined }
+      })
+    } else if (e.type === 'pot-coins-locked') {
+      e.cells.forEach((cell, i) => {
+        next[cell] = { credits: e.credits[i]! }
       })
     } else if (e.type === 'mult-orbs-locked') {
       e.cells.forEach((cell, i) => {

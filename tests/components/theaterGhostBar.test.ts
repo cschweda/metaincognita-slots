@@ -8,7 +8,7 @@ import { useTheater } from '../../app/composables/useTheater'
 
 const stubs = {
   UIcon: true,
-  AppHubLink: { template: '<a data-test="hub-link" href="https://metaincognita.com" aria-label="METAINCOGNITA — exit the simulator, back to all the games">METAINCOGNITA</a>' }
+  AppHubLink: { template: '<a data-test="hub-link" href="https://metaincognita.com/#casino-table-games" aria-label="METAINCOGNITA — exit the simulator, back to all the games">METAINCOGNITA</a>' }
 }
 
 describe('TheaterGhostBar', () => {
@@ -21,7 +21,7 @@ describe('TheaterGhostBar', () => {
   it('carries the hub exit AND a distinct exit-theater control', () => {
     const w = mount(TheaterGhostBar, { global: { stubs } })
     const hub = w.find('[data-test="hub-link"]')
-    expect(hub.attributes('href')).toBe('https://metaincognita.com')
+    expect(hub.attributes('href')).toBe('https://metaincognita.com/#casino-table-games')
     expect(hub.attributes('aria-label')).toContain('METAINCOGNITA') // WCAG 2.5.3
     const exit = w.find('[data-test="exit-theater"]')
     expect(exit.exists()).toBe(true)

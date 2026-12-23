@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.22.0] - 2026-12-23
+
+### Added
+- **Potion Party**, a new machine like today's "three pots" slots. Red, green and
+  blue coins drop into their cauldrons, and any coin can boil its pot over and
+  start the bonus: red doubles every coin, green adds a row, blue adds a try. The
+  pots look fuller as you play, but the chance is always 1 in 200 per coin, and
+  the machine says so. Pays back 91.17%.
+- **Series E 3-Line and Series E Multiplier look like real 1979 machines**: wood
+  and chrome, painted glass lit from behind, number drums for the jackpots, a
+  handle you can pull, a coin tray, and forty years of scratches. Behind them
+  hang public-domain photographs of Las Vegas in 1972. Both have **How this pays**.
+- **Loud sound on every machine**: its own music while the reels turn, coins and a
+  count-up when it pays, and a call across the room when it sits idle.
+- **Reel noise**: every spinning reel makes its own, and they drop out one by one.
+- **A casino crowd** around you, on the floor and at every machine.
+- **Two big switches** at every machine, for its sound and for the crowd.
+- The scenes behind the machines answer the reels: they speed up during a spin,
+  light up when you come out ahead, and go dim when you don't.
+
+### Changed
+- **X-ray opens over the machine** instead of below it, with plain-English
+  explanations and what the machine pays back for every $100.
+- The gold **METAINCOGNITA** button goes straight to the casino games on
+  metaincognita.com.
+- New machines fill the screen from edge to edge.
+
+### Fixed
+- The X-ray no longer shows a spin's result while the reels are still turning.
+- Stock Rush's sound stops even when a spin is refused.
+
 ## [0.21.0] - 2026-12-23
 
 ### Added

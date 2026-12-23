@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useBlackjackReel } from '~/composables/useBlackjackReel'
 import { useLockReel } from '~/composables/useLockReel'
+import { useMachineCall } from '~/composables/useMachineCall'
 import { useTheater } from '~/composables/useTheater'
 import { unlockAudio } from '~/utils/audio'
 import { isFreePlay } from '~/utils/freePlay'
@@ -13,6 +14,7 @@ const route = useRoute()
 const { phase, canStop, canCash, stop, cashOut, playAgain } = useBlackjackReel()
 const lock = useLockReel()
 const theater = useTheater()
+useMachineCall()
 /** Machines with their own full cabinet; everything else uses the standard shell. */
 const cabinet = computed(() => cabinetFor(store.currentMachineId))
 
@@ -109,6 +111,7 @@ onUnmounted(() => {
         :key="store.currentMachineId ?? ''"
       />
     </GameTheaterStage>
+    <GameSoundSwitches class="own-cab-sound" />
     <div class="own-cab-free">
       <GameCascadeXray />
     </div>
@@ -124,9 +127,9 @@ onUnmounted(() => {
         <LazyGameReelLockReel :key="store.currentMachineId ?? ''" />
       </div>
       <aside class="cab-page-side">
+        <GameSoundSwitches />
         <GameCabinetToolbar />
         <GameSessionSidebar />
-        <GameXrayPanel />
       </aside>
     </div>
   </div>
@@ -143,9 +146,9 @@ onUnmounted(() => {
         <LazyGameReelBlackjackReel :key="store.currentMachineId ?? ''" />
       </div>
       <aside class="cab-page-side">
+        <GameSoundSwitches />
         <GameCabinetToolbar />
         <GameSessionSidebar />
-        <GameXrayPanel />
       </aside>
     </div>
   </div>
@@ -165,12 +168,12 @@ onUnmounted(() => {
         :key="store.currentMachineId ?? ''"
       />
     </GameTheaterStage>
+    <GameSoundSwitches class="own-cab-sound" />
     <div class="own-cab-panels">
       <div class="own-cab-solid">
         <GameResultBar />
       </div>
       <GameSessionSidebar />
-      <GameXrayPanel />
     </div>
   </div>
 
@@ -180,7 +183,10 @@ onUnmounted(() => {
     class="px-4 py-4 max-w-[1100px] mx-auto space-y-3"
   >
     <GameMachineMarquee />
-    <GameCabinetToolbar />
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <GameSoundSwitches />
+      <GameCabinetToolbar />
+    </div>
 
     <GameCreditPanel />
 
@@ -218,7 +224,6 @@ onUnmounted(() => {
       </GameTheaterStage>
       <aside class="space-y-3">
         <GameSessionSidebar />
-        <GameXrayPanel />
       </aside>
     </div>
   </div>
@@ -254,13 +259,16 @@ onUnmounted(() => {
 /* The cabinet's scene is wider than the cabinet: it bleeds under the bar and panels. */
 .own-cab { position: relative; min-height: 100%; padding-bottom: 32px; overflow: hidden; }
 .own-cab-bar, .own-cab-panels { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; }
+.own-cab-sound { position: relative; z-index: 1; justify-content: center; padding: 14px 14px 0; }
+@media (min-width: 1200px) { /* beside the logo, where the scene has room */
+  .own-cab-sound { position: absolute; left: 14px; top: 10px; flex-direction: column; align-items: flex-start; padding: 0; }
+}
 .own-cab-free { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; padding: 14px 14px 0; }
 .own-cab-bar { padding: 8px 14px; }
 .own-cab-solid { border-radius: .75rem; background: #0a0a0a; }
 .own-cab-panels { padding: 20px 14px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (min-width: 1024px) {
   .own-cab-panels { grid-template-columns: minmax(0, 1fr) 320px; }
-  .own-cab-panels > :nth-child(3) { grid-column: 1 / -1; }
 }
 
 /* Stop & Lock 777 — steel-room backdrop */

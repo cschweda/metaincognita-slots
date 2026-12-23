@@ -3,6 +3,7 @@
 // for its def (clamped to def-derived ranges, phase/grid coherence enforced),
 // else falls back to fresh. Lives beside the engines so a family's restore
 // rules evolve with its engine, not inside the store.
+import { potBoard } from './potBonus'
 import type {
   BlackjackReelMachineDef,
   LockReelMachineDef,
@@ -98,6 +99,17 @@ export function sanitizeMachineState(def: MachineDef, raw: unknown): MachineSess
         : def.holdAndSpin.respins
       if (locked.some(c => c !== null)) {
         fresh.videoFeature = { kind: 'holdAndSpin', locked, respins, coins: def.maxCoins }
+      }
+    } else if (f.kind === 'potBonus' && def.potBonus !== undefined && Array.isArray(f.boiled) && Array.isArray(f.locked)) {
+      const cfg = def.potBonus
+      const saved = f.boiled as unknown[]
+      const boiled = cfg.pots.map(p => p.effect).filter(e => saved.includes(e))
+      const { rows, cells, tries } = potBoard(cfg, boiled)
+      const locked = (f.locked as unknown[]).map(v => cfg.coinValues.some(c => c.credits === v) ? v as number : null)
+      const count = locked.filter(v => v !== null).length
+      if (boiled.length > 0 && locked.length === cells && count >= cfg.startCoins && count < cells) {
+        const left = Number.isInteger(f.tries) && (f.tries as number) >= 1 && (f.tries as number) <= tries ? f.tries as number : tries
+        fresh.videoFeature = { kind: 'potBonus', boiled, rows, locked, tries: left, coins: def.maxCoins }
       }
     }
   }

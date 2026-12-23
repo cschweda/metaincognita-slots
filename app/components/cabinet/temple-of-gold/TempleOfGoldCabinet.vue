@@ -3,11 +3,11 @@
      never touches a balance; the stone tablet keeps the honest account. -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import SceneReact from '~/components/cabinet/SceneReact.vue'
 import CabinetStage from '~/components/cabinet/CabinetStage.vue'
 import { artImage, artUri } from '~/components/cabinet/svg'
 import { useCascade } from '~/composables/useCascade'
 import { useStageLoop } from '~/composables/useStageLoop'
-import { useSlotsStore } from '~/stores/slots'
 import { sameGrid, settleTiles, type Tile } from '~/utils/fallingTiles'
 import { formatCentsExact } from '~/utils/format'
 import { howItPays } from '~/utils/howItPays'
@@ -25,11 +25,13 @@ const BACK = { x: -400, w: 2080, h: 860 }
 const FRONT = { x: -240, w: 1760, h: 860 }
 
 const c = useCascade()
-const { def, phase, chain, chainMult, trick, cascadeFlash, grandHit, lastTrace, spins, fedCents, backCents, netCents, paybackPct } = c
-const store = useSlotsStore()
+const { def, phase, chain, chainMult, trick, cascadeFlash, grandHit, spins, fedCents, backCents, netCents, paybackPct } = c
 const art = Object.fromEntries(Object.entries(TEMPLE_SYMBOLS).map(([id, body]) => [id, artUri(TEMPLE_DEFS, body)]))
 
 const busy = computed(() => phase.value !== 'idle')
+const landed = computed(() => busy.value || spins.value === 0
+  ? null
+  : { coinsIn: def.value?.maxCoins ?? 0, totalPayout: c.spinWinCredits.value })
 const usd = (credits: number): string => formatCentsExact(credits * (def.value?.denominationCents ?? 1))
 const ladder = computed(() => (def.value?.multiplierLadder ?? []).map((mult, i) => ({ mult, on: busy.value && chain.value === i + 1 })))
 
@@ -95,21 +97,27 @@ function onKey(e: KeyboardEvent): void {
 const sceneEl = ref<HTMLCanvasElement | null>(null)
 const backEl = ref<HTMLCanvasElement | null>(null)
 const frontEl = ref<HTMLCanvasElement | null>(null)
+let clock = 0
+let rush = 0
 const { reduced, redraw } = useStageLoop(frontEl, (t, dt) => {
+  // the whole scene speeds up while the reels turn, and settles when they stop
+  rush += ((busy.value ? 1 : 0) - rush) * Math.min(1, 0.06 * dt)
+  clock += dt / 60 * (1 + 1.6 * rush)
+  const now = dt === 0 ? t : clock
   const back = sizedContext(backEl.value, BACK.w, BACK.h)
   const front = sizedContext(frontEl.value, FRONT.w, FRONT.h)
   if (back === null || front === null) return
   back.clearRect(0, 0, BACK.w, BACK.h)
   back.translate(-BACK.x, 0)
-  drawJungle(back, t)
+  drawJungle(back, now)
   front.clearRect(0, 0, FRONT.w, FRONT.h)
   front.translate(-FRONT.x, 0)
   for (const side of [-1, 1]) { // the two golden idols either side
     if (!idol.complete) continue
-    const s = 1 + mood.fury * 0.12 + Math.sin(t * 1.6 + side) * 0.02
+    const s = 1 + mood.fury * 0.12 + Math.sin(now * 1.6 + side) * 0.02
     front.save()
-    front.translate(640 + side * 588, 400 + Math.sin(t * 1.2 + side) * 12)
-    front.rotate(Math.sin(t * 0.8 + side) * 0.05)
+    front.translate(640 + side * 588, 400 + Math.sin(now * 1.2 + side) * 12)
+    front.rotate(Math.sin(now * 0.8 + side) * 0.05)
     front.scale(s, s)
     front.drawImage(idol, -82, -82, 164, 164)
     front.restore()
@@ -156,6 +164,11 @@ onBeforeUnmount(() => {
           ref="backEl"
           class="tp-layer"
           aria-hidden="true"
+        />
+        <SceneReact
+          :spinning="busy"
+          :result="landed"
+          style="--react: #ffc23f"
         />
         <h1 class="tp-logo">
           <span>Temple of Gold</span>
@@ -280,34 +293,6 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </CabinetStage>
-
-    <!-- X-ray: the last spin, drop by drop -->
-    <section
-      v-if="store.settings.xray"
-      class="tp-xray"
-      data-test="trace"
-    >
-      <h2>X-ray: the last spin, drop by drop</h2>
-      <template v-if="lastTrace && (lastTrace.rows.length || lastTrace.grandCents > 0)">
-        <p
-          v-for="(r, i) in lastTrace.rows"
-          :key="i"
-        >
-          <span>Drop {{ r.chain }} <b>×{{ r.mult }}</b></span>
-          <span><img
-            :src="art[r.sym]"
-            alt=""
-          > {{ r.count }} × {{ def.symbols[r.sym]?.label ?? r.sym }}</span>
-          <b>{{ formatCentsExact(r.payCents) }}</b>
-        </p>
-        <p v-if="lastTrace.grandCents > 0">
-          <span>Grand</span><span>{{ def.grandTrigger }} or more Golden Idols on the first drop</span><b>{{ formatCentsExact(lastTrace.grandCents) }}</b>
-        </p>
-      </template>
-      <p v-else>
-        {{ lastTrace ? 'Nothing paid on that spin.' : 'Spin to see every drop, multiplier and cent.' }}
-      </p>
-    </section>
   </div>
 </template>
 
@@ -364,12 +349,6 @@ onBeforeUnmount(() => {
 .tp-spin:disabled { filter: saturate(.45) brightness(.8); }
 .tp-deck button:not(:disabled) { cursor: pointer; }
 .tp-deck button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
-
-.tp-xray { position: relative; z-index: 1; max-width: 1020px; margin: 14px auto 0; padding: 14px 18px; border: 2px solid #5ab8ff; border-radius: 14px; background: #04182e; color: #e0f0ff; font-size: 14px; }
-.tp-xray h2 { font: 15px/1.2 Bungee, sans-serif; color: #8fd0ff; }
-.tp-xray p { display: flex; align-items: center; gap: 16px; padding-top: 6px; }
-.tp-xray p > :nth-child(2) { flex: 1; }
-.tp-xray img { display: inline; width: 26px; height: 26px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .tp-tile { transition: transform .28s cubic-bezier(.5, 0, .8, .6) var(--late), opacity .2s, scale .2s; animation: tp-fall .28s cubic-bezier(.4, 0, .8, .7) var(--late) backwards; }

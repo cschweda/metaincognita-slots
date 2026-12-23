@@ -6,6 +6,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabinetDeck from '~/components/cabinet/CabinetDeck.vue'
 import CabinetReel from '~/components/cabinet/CabinetReel.vue'
+import SceneReact from '~/components/cabinet/SceneReact.vue'
 import CabinetStage from '~/components/cabinet/CabinetStage.vue'
 import { useHeldOutcome } from '~/composables/useHeldOutcome'
 import { usePayDemo } from '~/composables/usePayDemo'
@@ -184,7 +185,13 @@ const sceneEl = ref<HTMLCanvasElement | null>(null)
 const backEl = ref<HTMLCanvasElement | null>(null)
 const frontEl = ref<HTMLCanvasElement | null>(null)
 let nextSkyburst = 2
+let clock = 0
+let rush = 0
 const { reduced } = useStageLoop(frontEl, (t, dt) => {
+  // the whole scene speeds up while the reels turn, and settles when they stop
+  rush += ((store.spinning ? 1 : 0) - rush) * Math.min(1, 0.06 * dt)
+  clock += dt / 60 * (1 + 1.6 * rush)
+  const now = dt === 0 ? t : clock
   const b = sizedContext(backEl.value, RIDES.w, RIDES.h)
   if (b !== null) {
     b.clearRect(0, 0, RIDES.w, RIDES.h)
@@ -198,7 +205,7 @@ const { reduced } = useStageLoop(frontEl, (t, dt) => {
       sky.step(dt, RIDES.h)
       sky.draw(b, t)
     }
-    drawRides(b, t)
+    drawRides(b, now)
   }
   const f = sizedContext(frontEl.value, FRONT.w, FRONT.h)
   if (f === null) return
@@ -257,6 +264,12 @@ onBeforeUnmount(() => {
         class="ww-layer"
         aria-hidden="true"
         :style="{ left: `calc(50% - 640px + ${RIDES.x}px)`, top: 0, width: `${RIDES.w}px`, height: `${RIDES.h}px` }"
+      />
+
+      <SceneReact
+        :spinning="store.spinning"
+        :result="held"
+        style="--react: #ff5ab4"
       />
 
       <h1 class="ww-logo">

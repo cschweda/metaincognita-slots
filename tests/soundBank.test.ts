@@ -10,10 +10,14 @@ import { voiceFor, winTier } from '../app/utils/soundBank'
 // really asserting that a missing sample never costs us the sound.
 vi.mock('../app/utils/audio', () => ({
   tone: vi.fn(),
+  startReelNoise: vi.fn(() => null),
   noiseBurst: vi.fn(),
   bell: vi.fn(),
   reducedMotion: vi.fn(() => false),
-  playSampleNow: vi.fn(() => false)
+  playSampleNow: vi.fn(() => false),
+  openChannel: vi.fn(() => null), // the music has its own tests
+  closeChannel: vi.fn(),
+  playInto: vi.fn()
 }))
 
 function out(partial: Partial<SpinOutcome>): SpinOutcome {

@@ -3,6 +3,7 @@ import type {
   SpinOutcome, SymbolId, VideoFeatureState, VideoMachineDef
 } from './types'
 import type { RandomFn } from './rng'
+import { potBonusTry, rollPots } from './potBonus'
 import { cellAt, evalLine, evalWays, orbCells, scatterVisibleCount } from './videoAwards'
 
 interface DrawnOrb {
@@ -139,6 +140,7 @@ function videoBaseSpin(
       featureEvents.push({ type: 'mult-orbs-locked', cells: multOrbs.map(o => o.cell), mults: multOrbs.map(o => o.mult!) })
     }
   }
+  featureEvents.push(...rollPots(def, state, ev.grid, coins, rand, ev.draws))
 
   return {
     machineId: def.id,
@@ -306,6 +308,7 @@ export function spinVideo(
   const feature = state.videoFeature
   if (feature !== null) {
     if (feature.kind === 'freeSpins') return freeSpinSpin(def, state, feature, rand)
+    if (feature.kind === 'potBonus') return potBonusTry(def, state, feature, rand)
     return holdAndSpinRespin(def, state, feature, rand)
   }
   if (def.fixedBet && coins !== def.maxCoins) {

@@ -85,7 +85,7 @@ const anyFirstDropPay = computed(() => {
         <p>
           That loop is why tumble machines (the Gonzo's Quest / Sweet Bonanza lineage)
           <em>feel</em> generous: something is almost always moving, shattering, or
-          climbing. The X-ray trace in the cabinet shows you what it actually paid,
+          climbing. The machine's X-ray shows you what it actually paid,
           link by link.
         </p>
       </template>

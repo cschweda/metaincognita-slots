@@ -2,6 +2,7 @@ import type { MachineDef } from '../engine/types'
 import { CANAL_ROYALE } from './canal-royale'
 import { DRAGONS_HOARD } from './dragons-hoard'
 import { THUNDER_VAULT } from './thunder-vault'
+import { POTION_PARTY } from './potion-party'
 import { RUBY_OF_GARGOYLE } from './ruby-of-gargoyle'
 import { DIAMOND_DOUBLER } from './diamond-doubler'
 import { SEVENS_ABLAZE } from './sevens-ablaze'
@@ -26,6 +27,7 @@ export const FEATURED_ID = 'wonder-wheel'
 export const FLOOR: MachineDef[] = [
   WONDER_WHEEL, // ★ Featured — the 1996 wheel archetype, wedge weights on the glass
   TEMPLE_OF_GOLD, // former Featured — the free-play cascade trainer
+  POTION_PARTY,
   CANAL_ROYALE,
   DRAGONS_HOARD,
   THUNDER_VAULT,

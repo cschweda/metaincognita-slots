@@ -11,7 +11,7 @@ import type { MachineDef, SpinOutcome, StepperMachineDef, SymbolId, WheelMachine
 
 export type NearMissKind
   = 'weighted-tease' | 'two-of-three' | 'uniform-truth'
-    | 'one-scatter-short' | 'one-orb-short' | 'one-row-off' | 'flag-stocked'
+    | 'one-scatter-short' | 'one-orb-short' | 'one-row-off' | 'pot-coins-quiet' | 'flag-stocked'
 
 export interface NearMissCallout {
   kind: NearMissKind
@@ -111,6 +111,17 @@ function videoCallouts(def: MachineDef & { family: 'video' }, out: SpinOutcome):
         kind: 'one-orb-short',
         message: `${t} orbs — one short of hold-and-spin. P(trigger) is on the PAR sheet; it did not `
           + 'get closer because this screen looked close.'
+      })
+    }
+  }
+  if (def.potBonus !== undefined && !out.featureEvents.some(e => e.type === 'pots-boiled')) {
+    const pots = def.potBonus.pots
+    const n = out.grid.flat().filter(s => pots.some(p => p.symbol === s)).length
+    if (n >= 4) {
+      calls.push({
+        kind: 'pot-coins-quiet',
+        message: `${n} pot coins and nothing boiled. Each coin had the same 1 in ${def.potBonus.boilDenom} chance. `
+          + 'The pots keep no count: a pot that looks full is no closer to boiling than an empty one.'
       })
     }
   }

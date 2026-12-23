@@ -2,6 +2,8 @@
 // but never debits the session bankroll — instead it keeps an honest House
 // Ledger (what a $1/spin player would have fed/won/netted) and classifies each
 // result for the trick-exposer. Drives the synth SFX and the tumble animation.
+import { celebrate, startReels, startSpinTune, stopReels, stopTune } from '~/utils/machineMusic'
+import { winTier } from '~/utils/soundBank'
 import { ref, shallowRef, computed, getCurrentScope, onScopeDispose } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { spinCascade, cascadeAlphabet, countSymbols } from '~/engine/cascade'
@@ -14,6 +16,10 @@ import {
 } from '~/utils/audio'
 
 export interface TraceRow { chain: number, mult: number, sym: SymbolId, count: number, payCents: number }
+
+/** The last spin, link by link. Shared, because the X-ray overlay sits outside
+ *  the cabinet that plays the spin. */
+export const lastTrace = ref<{ rows: TraceRow[], grandCents: number } | null>(null)
 
 export type TrickTone = 'intro' | 'good' | 'bad'
 
@@ -56,8 +62,7 @@ export function useCascade() {
 
   // The CASCADE! celebration — a chain ≥ 2 re-win, a forced flashy beat.
   const cascadeFlash = ref<{ active: boolean, chain: number, mult: number }>({ active: false, chain: 0, mult: 1 })
-  // Last spin's link-by-link breakdown (the X-ray trace).
-  const lastTrace = ref<{ rows: TraceRow[], grandCents: number } | null>(null)
+  lastTrace.value = null
 
   // Honest House Ledger (cents).
   const spins = ref(0)
@@ -131,6 +136,8 @@ export function useCascade() {
 
     phase.value = 'spinning'
     sfxWhirr()
+    startSpinTune(d.id)
+    startReels('cascade', 3)
     spinWinCredits.value = 0
     winners.value = new Set()
     chain.value = 0
@@ -142,6 +149,8 @@ export function useCascade() {
       grid.value = attractGrid(d)
       if (!(await beat(110))) return
     }
+
+    stopReels()
 
     const out = spinCascade(d, state!, d.maxCoins, liveRand)
     // Feed the Grand live so it visibly climbs (spectacle; RTP-neutral in free play).
@@ -198,6 +207,8 @@ export function useCascade() {
       grandHit.value = true
       sfxJackpot()
     }
+    stopTune()
+    celebrate(d.id, grandHit.value ? 'huge' : winTier(out))
     classify(out, d)
     phase.value = 'idle'
   }

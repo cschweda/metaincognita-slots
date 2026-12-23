@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { existsSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { WHEEL_SYMBOLS } from '../../app/components/cabinet/wonder-wheel/art'
@@ -21,6 +22,10 @@ describe('casino floor', () => {
     for (const [id, art] of Object.entries(FLOOR_ART)) {
       expect(Boolean(art.scene) !== Boolean(art.backdrop), id).toBe(true)
       for (const src of [art.hero, ...art.sides, ...(art.backdrop ? [art.backdrop] : [])]) {
+        if (src.startsWith('/photos/')) {
+          expect(existsSync(`public${src}`), id).toBe(true)
+          continue
+        }
         const svg = decodeURIComponent(src.slice(src.indexOf(',') + 1))
         expect(svg, id).not.toMatch(/undefined|NaN/)
         expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror'), id).toBeNull()
