@@ -28,7 +28,9 @@ export interface VideoTheme {
   symbols: Record<string, string>
   /** the symbol How this pays stands on its path, and what replaces strays */
   demo: { star: string, plain: string, clear: string[] }
-  signs: (def: VideoMachineDef, bet: number) => Sign[]
+  signs: (def: VideoMachineDef, bet: number, grand: number) => Sign[]
+  /** hold & spin machines: what a locked orb looks like behind its value */
+  orb?: { credit: string, mult: string }
   scene: { x: number, y: number, w: number, h: number, paint: (c: CanvasRenderingContext2D) => void }
   /** called once per visit; `redraw` refreshes a still picture when art loads */
   actors: (redraw: () => void) => Actors

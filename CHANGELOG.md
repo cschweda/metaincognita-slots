@@ -5,7 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Hold & spin on Thunder Vault: locked orbs now sit in the boxes they landed in
+  (the old board filled across the rows instead of down the reels), and neither
+  a new orb nor a Grand hit shows before the reels stop.
+
 ### Added
+- **Thunder Vault has a full cabinet**: a great bank in a thunderstorm, with a
+  storm king and a turning vault wheel. During the bonus, the reels keep spinning
+  around the locked orbs, and the machine counts the tries left.
 - **Canal Royale has a full cabinet**: Venice on carnival night, with gondolas,
   swinging lanterns and two masked hosts who throw confetti on a win. Winning
   lines light up together, then one at a time with their number and pay.

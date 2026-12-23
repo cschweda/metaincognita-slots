@@ -111,7 +111,7 @@ brightly lit, flashy slots"), and vintage stays vintage.
 1. The kit and Dragon's Hoard. Built.
 2. Wonder Wheel: a neon fairground at night, with the big wheel always on show.
    Built.
-3. Canal Royale (built), Thunder Vault, Ruby of Gargoyle (with the new hold & spin board).
+3. Canal Royale (built), Thunder Vault (built), Ruby of Gargoyle (with the new hold & spin board).
 4. Temple of Gold.
 5. The floor: a walk into the casino, each machine lit up in its own art.
 6. Three new machines, each with its own design and exact math first: collection
