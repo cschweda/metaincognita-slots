@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="public/og-image.png" alt="Slots Simulator: a neon casino floor with five of its eleven machines. All the math the casino hides." width="800">
+  <img src="public/og-image.png" alt="Slots Simulator: a neon casino floor with five of its twelve machines. All the math the casino hides." width="800">
 </p>
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.21.0-d4a847)
-![tests](https://img.shields.io/badge/tests-813%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.22.0-d4a847)
+![tests](https://img.shields.io/badge/tests-844%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,17 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.21.0.** Eleven machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.22.0.** Twelve machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
-look like today's bright video slots, vintage ones will look faded and scratched.
+look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.22.0** added a new machine, **Potion Party**; turned the two 1979 Ballys
+  into real old-school cabinets, handle and all, in front of photographs of 1972
+  Las Vegas; made every machine **loud**, in the middle of a casino crowd; and
+  put the **X-ray** in an overlay.
 - **0.21.0** gave **Temple of Gold** its jungle temple, and corrected what a
   review of all the math found.
 - **0.20.0** gave **Ruby of Gargoyle** its gothic cathedral.
@@ -64,7 +68,7 @@ Older releases are in the [changelog](CHANGELOG.md).
 
 ## What it looks like
 
-<img src="docs/screenshots/casino-floor.webp" alt="The casino floor: lit cabinets for Temple of Gold, Canal Royale, Dragon's Hoard, Thunder Vault and Ruby of Gargoyle">
+<img src="docs/screenshots/casino-floor.webp" alt="The casino floor: lit cabinets for Temple of Gold, Potion Party, Canal Royale, Dragon's Hoard, Thunder Vault and Ruby of Gargoyle">
 
 <table>
 <tr>
@@ -79,10 +83,16 @@ Older releases are in the [changelog](CHANGELOG.md).
 <td width="50%"><img src="docs/screenshots/ruby-of-gargoyle.webp" alt="Ruby of Gargoyle: Eye gems multiply everything you lock"><br><b>Ruby of Gargoyle</b>: Eye gems multiply everything you lock</td>
 <td width="50%"><img src="docs/screenshots/temple-of-gold.webp" alt="Temple of Gold: How this pays, shown on the board"><br><b>Temple of Gold</b>: How this pays, shown on the board</td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/potion-party.webp" alt="Potion Party: any coin can boil its cauldron over"><br><b>Potion Party</b>: any coin can boil its cauldron over</td>
+<td width="50%"><img src="docs/screenshots/series-e-3line.webp" alt="Series E 3-Line: a 1979 Bally, in front of 1972 Las Vegas"><br><b>Series E 3-Line</b>: a 1979 Bally, in front of 1972 Las Vegas</td>
+</tr>
 </table>
 
-All the art is original and drawn in code. The older machines will get
-their own looks too, wear and scratches included.
+All the art is original and drawn in code, except the photographs behind the two
+1979 Ballys: public-domain pictures of Las Vegas in May 1972 by Charles O'Rear,
+from the U.S. National Archives ([credits](public/photos/CREDITS.md)). Diamond
+Doubler, Sevens Ablaze and Stock Rush get their own cabinets next.
 
 ## Playing it
 
@@ -98,16 +108,14 @@ pnpm dev        # open http://localhost:3000
    frequency, volatility and top-award odds. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
    the free-play trainer, needs no bankroll at all.
-2. **Machine** — spin, adjust your bet and watch the reels. Six machines have
+2. **Machine** — spin, adjust your bet and watch the reels. Nine machines have
    full cabinets with their own moving scenes, and a **How this pays** button that
-   shows the rules on the reels. The others sit in
-   decorative frames for now. Watch the reels,
-   and hear it: every cabinet has a period-authentic synthesized voice
-   (steppers thunk and rattle coins, the 1979 Ballys ring a struck bell, the
-   video slots chime digital arpeggios, Stock Rush beeps like a parlor), with
-   a global mute in the nav. Hit **X-ray** to
-   open the side panel: labeled RNG trace, near-miss callouts, a live
-   session-vs-exact RTP convergence sparkline, and machine internals.
+   shows the rules on the reels. The other three sit in decorative frames for now.
+   Turn your speakers down first: every machine has its own music, reel noise and
+   coins, and there is a casino crowd around you. Two big switches turn either one
+   off. Hit **X-ray** to see, over the machine, how the last spin was decided: the
+   random numbers behind it, near misses, what the machine pays back in the long
+   run, and how your session compares.
 3. **PAR sheet** — click the spreadsheet icon for the full pay-table with
    the exact-math derivation: enumerated cycle counts, hit frequency (how
    often *any* win lands), and variance.
@@ -172,6 +180,7 @@ pnpm dev        # open http://localhost:3000
 | Series E Multiplier | Vintage Bally (E-1203 replica) | 4 reels x 25 uniform stops, 1-3 coin multiplier | 89.1264% @ 3 coins / 85.0304% @ 1 |
 | Canal Royale | Video (lines) | 5 reels x 24 stops, 25-line, free spins | 92.4559% |
 | Dragon's Hoard | Video (ways) | 5 reels x 24 stops, 243-ways, free spins w/ retriggers | 93.9950% |
+| Potion Party | Video (ways) | 5 reels x 24 stops, 243-ways, three pot coins with their own coin bonuses | 91.1658% |
 | Thunder Vault | Video (lines) | 5 reels x 24 stops, 25-line, hold & spin, Grand progressive | 90.2948% @ Grand reset |
 | Ruby of Gargoyle | Video (lines) | 5 reels x 24 stops, 25-line, hold & spin, Gargoyle's Eye ×N multiplier, Grand progressive | 90.0802% @ Grand reset |
 | Stock Rush | Pachislo (skill-stop) | 3 reels x 21 stops, flag lottery, stock queue | 66.0012%–120.0028% by operator level (L4 default 91.5013%) |
@@ -298,9 +307,13 @@ is suppressed by a single global `prefers-reduced-motion` media query guard.
 
 ## The floor has a voice
 
-Every machine is scored by a CSP-clean Web Audio synth, generated in the
-browser; the only audio files are three recorded stings in `public/audio/`
-(two feature-arming hits and a jackpot). Four period-authentic voices: steppers thunk
+It is loud on purpose, like standing in front of the real thing. Nearly all of it
+is made in the browser by a CSP-clean Web Audio synth: each machine has a tune
+that runs while the reels turn, a count-up when it pays, and a call when it sits
+idle. Every reel makes its own noise until it stops, so the racket thins out reel
+by reel. (The 1979 Ballys have no tune; the real ones had only motors and bells.)
+The audio files in `public/audio/` are a looped casino crowd and three recorded
+stings: two feature-arming hits and a jackpot. Four period-authentic voices: steppers thunk
 mechanically and rattle coins into the tray, the 1979 Bally EMs hum and ring
 a true struck bell, the video slots chime digital arpeggios, and Stock Rush
 beeps like a Japanese parlor. Reveals scale with the **payout** — which means
@@ -308,7 +321,8 @@ a loss disguised as a win throws the same party a real machine would, while
 the result bar and History keep telling the net truth beside it; that
 deliberate contrast is a teaching device (see `/learn/psychology`). Clean
 losses stay silent, a stocked pachislo flag stays *deliberately* silent (real
-machines hide it — the X-ray shows it), and a global mute lives in the nav.
+machines hide it — the X-ray shows it), and the
+machine and the crowd each have their own switch, on every machine and in the nav.
 
 ## Verification
 
@@ -326,7 +340,7 @@ including proof that the `rtp.worker` loads and answers under `worker-src`.
 CI runs it on every push (`CSP_SMOKE_REQUIRE=1`); locally it skips loudly if
 no Chrome is found.
 
-`pnpm verify` covers all eleven floor machines, each at every bet level
+`pnpm verify` covers all twelve floor machines, each at every bet level
 that changes its math (21 rows: max-coin gates and multi-line play included),
 and prints a jackpot-column
 footnote distinguishing progressive meter hits (the Bally meters, Sevens

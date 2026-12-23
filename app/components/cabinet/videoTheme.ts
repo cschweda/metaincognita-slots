@@ -1,6 +1,6 @@
 // app/components/cabinet/videoTheme.ts
 // What a 5-reel video machine brings to the shared VideoCabinet: its world.
-import type { VideoMachineDef } from '~/engine'
+import type { PotEffect, VideoMachineDef } from '~/engine'
 import { formatCredits } from '~/utils/format'
 import type { Particles } from '~/utils/particles'
 
@@ -15,6 +15,8 @@ export interface Sign {
 export interface Mood {
   /** 0 calm to about 2 wild, fading after a win */
   fury: number
+  /** stage px in view beyond each side of the cabinet, 0 to 240 */
+  room: number
   particles: Particles
 }
 export interface Actors {
@@ -31,6 +33,10 @@ export interface VideoTheme {
   signs: (def: VideoMachineDef, bet: number, grand: number) => Sign[]
   /** hold & spin machines: what a locked orb looks like behind its value */
   orb?: { credit: string, mult: string }
+  /** collection pots, drawn over the reels in place of signs */
+  pot?: (effect: PotEffect, level: number) => string
+  /** how far the cabinet may grow on a big screen (1 = never past its natural size) */
+  maxScale?: number
   scene: { x: number, y: number, w: number, h: number, paint: (c: CanvasRenderingContext2D) => void }
   /** called once per visit; `redraw` refreshes a still picture when art loads */
   actors: (redraw: () => void) => Actors

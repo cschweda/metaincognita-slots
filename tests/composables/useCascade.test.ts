@@ -7,6 +7,11 @@ import { useCascade } from '../../app/composables/useCascade'
 import { sfxWin, sfxShatter, sfxDrop, sfxJackpot } from '../../app/utils/audio'
 
 vi.mock('~/utils/audio', () => ({
+  openChannel: vi.fn(() => null),
+  closeChannel: vi.fn(),
+  startReelNoise: vi.fn(() => null),
+  playInto: vi.fn(),
+  reducedMotion: vi.fn(() => false),
   unlockAudio: vi.fn(),
   sfxWhirr: vi.fn(),
   sfxWin: vi.fn(),

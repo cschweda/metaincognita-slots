@@ -19,7 +19,7 @@ describe('XrayContent', () => {
     store.settings.xray = false // gate is OFF, content must still render
     const w = mount(XrayContent, { global: { stubs } })
     expect(w.find('[data-test="xray-content"]').exists()).toBe(true)
-    expect(w.text()).toMatch(/X-ray/i)
+    expect(w.text()).toContain('Pays back 92.46% in the long run')
   })
 
   it('compares the session with the exact RTP at the CURRENT bet', () => {

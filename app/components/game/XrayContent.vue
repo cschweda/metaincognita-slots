@@ -9,7 +9,9 @@ import type { WheelMachineDef } from '~/engine/types'
 
 const store = useSlotsStore()
 const def = computed(() => store.currentDef)
-const out = computed(() => store.lastOutcome)
+/** This machine's last spin; nothing while the reels turn, so it can't spoil one. */
+const out = computed(() =>
+  !store.spinning && store.lastOutcome?.machineId === def.value?.id ? store.lastOutcome : null)
 
 const callouts = computed(() => {
   if (def.value === null || out.value === null) return []
@@ -71,7 +73,8 @@ const sparkline = computed(() => {
 const internals = computed(() => {
   const d = def.value
   const s = d === null ? null : store.machineStates[d.id]
-  if (d === null || s === null || s === undefined) return []
+  // Temple of Gold plays from its own state, not the session's: its meter is on the cabinet.
+  if (d === null || s === null || s === undefined || d.family === 'cascade') return []
   const rows: { k: string, v: string }[] = []
   const prog = s.progressive
   if (prog?.kind === 'percent') rows.push({ k: 'meter', v: prog.value.toFixed(2) })
@@ -84,6 +87,11 @@ const internals = computed(() => {
   const f = s.videoFeature
   if (f?.kind === 'freeSpins') rows.push({ k: 'free spins', v: `${f.remaining} left ×${f.multiplier}` })
   if (f?.kind === 'holdAndSpin') rows.push({ k: 'hold & spin', v: `${f.locked.filter(c => c !== null).length}/15 locked, ${f.respins} respins` })
+  if (f?.kind === 'potBonus') rows.push({ k: 'coin bonus', v: `${f.locked.filter(c => c !== null).length}/${f.locked.length} locked, ${f.tries} tries, pots: ${f.boiled.join(', ')}` })
+  if (d.family === 'video' && d.potBonus !== undefined) {
+    rows.push({ k: 'pot odds', v: `1 in ${d.potBonus.boilDenom} per coin, always` })
+    rows.push({ k: 'pot fill', v: 'picture only' })
+  }
   const p = s.pachislo
   if (p !== null) {
     rows.push({ k: 'small queue', v: p.smallQueue.join(', ') || '—' })
@@ -128,16 +136,34 @@ const wheelTruth = computed(() => {
 
 <template>
   <div
-    class="space-y-4 text-xs"
+    class="space-y-5 text-sm"
     data-test="xray-content"
   >
-    <div class="flex items-center gap-1.5 text-amber-400 uppercase tracking-widest text-[10px]">
-      <UIcon
-        name="i-lucide-scan-line"
-        class="w-3.5 h-3.5"
-      />
-      X-ray — what the casino never shows
+    <div
+      v-if="exactRtpValue !== null"
+      class="rounded-lg bg-neutral-950 px-4 py-3"
+      data-test="xray-payback"
+    >
+      <p class="text-lg font-semibold text-amber-300">
+        Pays back {{ formatPercent(exactRtpValue, 2) }} in the long run
+      </p>
+      <p class="text-neutral-300">
+        For every $100 bet at your current setting, players get back about
+        ${{ (exactRtpValue * 100).toFixed(2) }} on average. Short visits swing far above and below that.
+      </p>
     </div>
+    <p
+      v-else
+      class="text-neutral-300"
+    >
+      Working out exactly what this machine pays back…
+    </p>
+    <p
+      v-if="def && def.family !== 'cascade' && out === null"
+      class="text-neutral-300"
+    >
+      {{ store.spinning ? 'The reels are still turning. The details appear when they stop.' : 'Take a spin, then open this again to see how it was decided.' }}
+    </p>
 
     <div
       v-if="callouts.length"
@@ -156,8 +182,8 @@ const wheelTruth = computed(() => {
       v-if="sparkline"
       class="space-y-1"
     >
-      <div class="flex items-center justify-between text-[10px] text-neutral-400">
-        <span>Session RTP vs exact</span>
+      <div class="flex items-center justify-between text-xs text-neutral-400">
+        <span>Your session against the long run</span>
         <span
           v-if="sessionRtp !== null"
           class="font-mono"
@@ -202,9 +228,9 @@ const wheelTruth = computed(() => {
       </svg>
       <!-- neutral-400, not 500: at 9px this is normal-size text and needs 4.5:1
            against the panel — neutral-500 lands at 3.7:1 there. -->
-      <p class="text-[9px] leading-snug text-neutral-400">
+      <p class="text-xs leading-snug text-neutral-400">
         <span class="font-bold text-emerald-400">Green</span> = you're running above this
-        machine's true RTP; <span class="font-bold text-rose-400">rose</span> = below it. The
+        machine's true payback; <span class="font-bold text-rose-400">rose</span> = below it. The
         more you play, the closer your average settles to the dashed line, from above or
         below. The house edge is how far that line sits under 100%.
       </p>
@@ -214,10 +240,13 @@ const wheelTruth = computed(() => {
       v-if="presses"
       class="space-y-1"
     >
-      <div class="text-[10px] text-neutral-400 uppercase tracking-wider">
-        Presses → control
-      </div>
-      <table class="w-full font-mono text-[11px]">
+      <h3 class="font-semibold text-amber-300">
+        Your button presses
+      </h3>
+      <p class="text-xs text-neutral-300">
+        “Slip” is how many symbols the reel slid on after you pressed. The machine uses it to land, or avoid, a win.
+      </p>
+      <table class="w-full font-mono text-sm">
         <tbody class="divide-y divide-neutral-800/50">
           <tr
             v-for="p in presses"
@@ -253,10 +282,13 @@ const wheelTruth = computed(() => {
       v-if="virtualStops"
       class="space-y-1"
     >
-      <div class="text-[10px] text-neutral-400 uppercase tracking-wider">
-        Virtual → physical (Telnaes)
-      </div>
-      <table class="w-full font-mono text-[11px]">
+      <h3 class="font-semibold text-amber-300">
+        Where each reel really stopped
+      </h3>
+      <p class="text-xs text-neutral-300">
+        The computer picks from a longer, hidden reel, then shows the matching stop. “Weight” is how many hidden places lead to that stop: a low weight is rare, however often you see the symbol go by.
+      </p>
+      <table class="w-full font-mono text-sm">
         <tbody class="divide-y divide-neutral-800/50">
           <tr
             v-for="v in virtualStops"
@@ -286,16 +318,19 @@ const wheelTruth = computed(() => {
       v-if="draws.length"
       class="space-y-1"
     >
-      <div class="text-[10px] text-neutral-400 uppercase tracking-wider">
-        RNG draws (this game)
-      </div>
-      <div class="max-h-36 overflow-y-auto font-mono text-[11px] divide-y divide-neutral-800/50">
+      <h3 class="font-semibold text-amber-300">
+        The random numbers behind the last spin
+      </h3>
+      <p class="text-xs text-neutral-300">
+        Drawn the instant you pressed Spin, each out of the number after the slash. The turning reels only reveal them.
+      </p>
+      <div class="max-h-36 overflow-y-auto font-mono text-sm divide-y divide-neutral-800/50">
         <div
           v-for="(d, i) in draws"
           :key="i"
           class="flex justify-between py-0.5"
         >
-          <span class="text-neutral-400">{{ d.label }}</span>
+          <span class="text-neutral-400">{{ d.label.replace(/^reel(\d+).*/, 'Reel $1') }}</span>
           <span class="text-neutral-300">{{ d.value }} <span class="text-neutral-400">/ {{ d.range }}</span></span>
         </div>
       </div>
@@ -305,10 +340,10 @@ const wheelTruth = computed(() => {
       v-if="internals.length"
       class="space-y-1"
     >
-      <div class="text-[10px] text-neutral-400 uppercase tracking-wider">
-        Machine internals
-      </div>
-      <table class="w-full font-mono text-[11px]">
+      <h3 class="font-semibold text-amber-300">
+        What the machine is keeping track of
+      </h3>
+      <table class="w-full font-mono text-sm">
         <tbody class="divide-y divide-neutral-800/50">
           <tr
             v-for="row in internals"
@@ -334,10 +369,10 @@ const wheelTruth = computed(() => {
       class="space-y-1"
       data-test="wheel-truth-panel"
     >
-      <div class="text-[10px] text-amber-400 uppercase tracking-wider">
+      <h3 class="font-semibold text-amber-300">
         The wheel's wedges are NOT what they look like
-      </div>
-      <p class="text-[10px] text-neutral-400">
+      </h3>
+      <p class="text-xs text-neutral-400">
         Every wedge is drawn at 1/24 of the circle ({{ formatPercent(1 / 24, 2) }} by eye).
         The real odds are the weights below. WHEEL lands
         {{ formatOdds(wheelTruth.pArm) }} spins —
@@ -345,9 +380,9 @@ const wheelTruth = computed(() => {
           {{ wheelTruth.atMax ? 'armed at your bet' : `wasted below ${wheelTruth.maxCoins} coins` }}</span>.
       </p>
       <div class="max-h-40 overflow-y-auto">
-        <table class="w-full font-mono text-[11px]">
+        <table class="w-full font-mono text-sm">
           <thead>
-            <tr class="text-neutral-500 text-left">
+            <tr class="text-neutral-400 text-left">
               <th class="py-0.5 font-normal">
                 wedge
               </th>
@@ -374,7 +409,7 @@ const wheelTruth = computed(() => {
               >
                 {{ r.credits === 2500 ? 'MEGA 2500' : r.credits }}
               </th>
-              <td class="py-0.5 text-right text-neutral-500">
+              <td class="py-0.5 text-right text-neutral-400">
                 {{ formatPercent(1 / 24, 2) }}
               </td>
               <td

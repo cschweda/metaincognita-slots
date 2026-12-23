@@ -1,11 +1,12 @@
 # Audio credits
 
-The only audio **files** in this project. Everything else you hear — reel whirrs,
-reel stops, coin trays, the LDW party, the wheel's decelerating ticker, every
-synth fanfare — is generated at runtime in Web Audio by `app/utils/audio.ts` and
-`app/utils/soundBank.ts`, with no assets at all.
+The only audio **files** in this project. Everything else you hear — every
+machine's music, reel whirrs, reel stops, coin trays, the LDW party, the wheel's
+decelerating ticker, every synth fanfare — is generated at runtime in Web Audio by
+`app/utils/audio.ts`, `app/utils/soundBank.ts` and `app/utils/machineMusic.ts`,
+with no assets at all.
 
-These three are recorded one-shot stings, used where the spectacle peaks: a
+Three are recorded one-shot stings, used where the spectacle peaks: a
 feature arming, and a jackpot landing. When one is missing or won't decode,
 `playSampleNow()` returns false and the synth fanfare sings in its place — the
 cabinet is never silenced by a bad asset.
@@ -27,3 +28,14 @@ Served same-origin from `/audio/`. They're pulled in with `fetch()` +
 `<audio>`/`<video>` elements, which this app doesn't use. They are fetched and
 decoded lazily — never on boot — and warmed on the first user gesture, so the
 sting is already in memory when it is needed.
+
+## The casino crowd
+
+`casino-floor.m4a` is a 94-second seamless loop of people and machines on a casino
+floor, played under everything on the floor page and at every machine. It has its
+own switch, and it is fetched only after the first click on one of those pages.
+
+- **Original:** `freesound_community-bruit-2-casino-56939.mp3`, leveled and looped
+- **Artist:** freesound_community
+- **Source:** [Pixabay](https://pixabay.com/sound-effects/)
+- **License:** Pixabay Content License, as above

@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import XrayPanel from '../../app/components/game/XrayPanel.vue'
 import XrayContent from '../../app/components/game/XrayContent.vue'
 import XrayParkedPanel from '../../app/components/game/XrayParkedPanel.vue'
 import { useSlotsStore } from '../../app/stores/slots'
@@ -16,16 +15,15 @@ function withLockReel() {
   const store = useSlotsStore()
   store.startSession(100000)
   store.selectMachine('stop-and-lock-777')
-  store.setXray(true)
-  const wrapper = mount(XrayPanel, {
+  const wrapper = mount(XrayContent, {
     global: {
-      stubs: { GameXrayContent: XrayContent, UIcon: true, LazyGameXrayParkedPanel: XrayParkedPanel }
+      stubs: { UIcon: true, LazyGameXrayParkedPanel: XrayParkedPanel }
     }
   })
   return { wrapper, store }
 }
 
-describe('XrayPanel — Stop & Lock 777 (lock-reel)', () => {
+describe('X-ray — Stop & Lock 777 (lock-reel)', () => {
   beforeEach(() => localStorage.clear())
 
   it('renders the strip-driven cash/bonus block with the honest-stop note', () => {
@@ -50,13 +48,5 @@ describe('XrayPanel — Stop & Lock 777 (lock-reel)', () => {
     // the honest-stop note (same stance pachislo/Flameout 21 teach)
     expect(text).toMatch(/uniform draw/i)
     expect(text).toMatch(/doesn't change the odds/i)
-  })
-
-  it('does not render the lock block when X-ray is off', () => {
-    const { wrapper, store } = withLockReel()
-    store.setXray(false)
-    return wrapper.vm.$nextTick().then(() => {
-      expect(wrapper.find('[data-test="lock-odds-panel"]').exists()).toBe(false)
-    })
   })
 })

@@ -85,6 +85,33 @@ export interface HoldAndSpinConfig {
   emptySymbol: SymbolId
 }
 
+/** What a boiling pot does to the coin bonus. */
+export type PotEffect = 'double' | 'row' | 'try'
+
+/**
+ * Collection pots (three-pot coin bonus). Every pot coin that lands on a paid
+ * spin has the same 1 in `boilDenom` chance to boil its pot, whatever the pot
+ * looks like. Any boiling pot starts the bonus; several can boil at once.
+ */
+export interface PotBonusConfig {
+  /** one coin symbol per pot; at most one of each per strip */
+  pots: { symbol: SymbolId, effect: PotEffect }[]
+  boilDenom: number
+  /** coins already locked when the bonus opens */
+  startCoins: number
+  /** rows on the bonus board; the 'row' pot adds one */
+  rows: number
+  /** misses in a row that end the bonus; the 'try' pot adds one */
+  tries: number
+  /** per empty cell, per try: P(coin) = landNumer / landDenom */
+  landNumer: number
+  landDenom: number
+  coinValues: { credits: number, weight: number }[]
+  /** what bonus cells show (declared in symbols, never on strips) */
+  coinSymbol: SymbolId
+  emptySymbol: SymbolId
+}
+
 // ---------- progressives (Bally FO-5140 semantics) ----------
 
 export interface RateStep {
@@ -243,6 +270,8 @@ export interface VideoMachineDef extends MachineDefBase {
   scatter: ScatterConfig | null
   freeSpins: FreeSpinsConfig | null
   holdAndSpin: HoldAndSpinConfig | null
+  /** collection pots; absent on machines without them */
+  potBonus?: PotBonusConfig
   paytable: VideoPayEntry[]
   /** Thunder Vault Grand; null for machines without one */
   progressive: PercentProgressiveConfig | null
@@ -429,6 +458,16 @@ export type VideoFeatureState
     respins: number
     coins: number
   }
+  | {
+    kind: 'potBonus'
+    /** effects of the pots that boiled */
+    boiled: PotEffect[]
+    rows: number
+    /** credits per cell (cell = reel*rows + row); null = empty */
+    locked: (number | null)[]
+    tries: number
+    coins: number
+  }
 
 export interface PachisloBonusState {
   type: 'reg' | 'big'
@@ -530,6 +569,12 @@ export type FeatureEvent
     | { type: 'respins-reset', respins: number }
     | { type: 'respin-missed', remaining: number }
     | { type: 'hold-and-spin-ended', totalCredits: number, filled: boolean }
+    // collection pots (Potion Party)
+    | { type: 'pots-boiled', effects: PotEffect[], rows: number, tries: number }
+    | { type: 'pot-coins-locked', cells: number[], credits: number[] }
+    | { type: 'pot-tries-reset', tries: number }
+    | { type: 'pot-try-missed', remaining: number }
+    | { type: 'pot-bonus-ended', totalCredits: number, doubled: boolean, filled: boolean }
     | { type: 'flag-drawn', flag: PachisloFlag }
     | { type: 'flag-stocked', flag: PachisloFlag, queueDepth: number }
     | { type: 'flag-realized', flag: PachisloFlag }

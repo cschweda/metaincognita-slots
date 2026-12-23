@@ -11,6 +11,13 @@ export interface HowItPays {
 
 export function howItPays(def: MachineDef): HowItPays | null {
   if (def.family === 'video' && def.betMode.kind === 'ways') {
+    const pots = def.potBonus
+    if (pots !== undefined) {
+      return {
+        sentence: `Three or more matching symbols on neighboring reels, starting from the left, pay at any height. Each pot coin that lands has the same 1 in ${pots.boilDenom} chance to boil its pot and start the bonus, however full the pot looks.`,
+        paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]
+      }
+    }
     return {
       sentence: 'There are no lines. Three or more matching symbols on neighboring reels, starting from the left, pay at any height: 3 × 3 × 3 × 3 × 3 = 243 ways.',
       paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]
@@ -41,6 +48,19 @@ export function howItPays(def: MachineDef): HowItPays | null {
     return {
       sentence: `Only the center line counts. At ${def.maxCoins} coins, a WHEEL there on the last reel wins one free turn of the big wheel, for the prize it stops on. NO PRIZE spaces are real stops, and come up more often than they look.`,
       paths: [[1, 1, 1], [1, 1, 1]]
+    }
+  }
+  if (def.family === 'bally-em') {
+    const all = def.strips.length === 5 ? 'five' : 'four'
+    if (def.payMode === 'lines') {
+      return {
+        sentence: `Three or more matching symbols on a lit line, starting from the left, pay. Bars need all ${all}; cherries pay from just one. Each coin lights one more line: middle, then top, then bottom.`,
+        paths: [[1, 1, 1], [0, 0, 0], [2, 2, 2]]
+      }
+    }
+    return {
+      sentence: `Only the middle line counts. Three or more matching symbols, starting from the left, pay. Bars need all ${all}; cherries pay from just one. More coins multiply what you win, but ${def.strips.length} Sevens pay the jackpot only with ${def.maxCoins} coins in.`,
+      paths: [[1, 1, 1], [1]]
     }
   }
   return null

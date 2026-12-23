@@ -171,7 +171,7 @@ export function simulateMachine(def: MachineDef, opts: SimOptions): SimResult {
       cycles++
       const eventHit = out.featureEvents.some(e =>
         e.type === 'flag-realized' || e.type === 'free-spins-triggered' || e.type === 'orbs-locked'
-        || e.type === 'wheel-armed')
+        || e.type === 'wheel-armed' || e.type === 'pots-boiled')
       if (out.totalPayout > 0 || eventHit) hits++
     }
   }

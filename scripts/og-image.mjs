@@ -15,7 +15,7 @@ const URL_ = process.env.URL ?? 'http://localhost:8788/'
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 // name, center x, width, bottom y
 const LINE_UP = [
-  ['Ruby of Gargoyle', 120, 206, 552], ['Thunder Vault', 1080, 206, 552],
+  ['Series E 3-Line', 120, 206, 552], ['Potion Party', 1080, 206, 552],
   ['Dragon\'s Hoard', 339, 234, 572], ['Temple of Gold', 861, 234, 572],
   ['Wonder Wheel', 600, 292, 594]
 ]
@@ -26,24 +26,34 @@ await page.setViewport({ width: 1440, height: 900 })
 await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
 await page.goto(URL_, { waitUntil: 'networkidle0' })
 await page.waitForSelector('.mc')
-const floor = await page.evaluate(() => {
+const floor = await page.evaluate(async () => {
   const jpeg = c => c.toDataURL('image/jpeg', 0.85)
-  const machine = (el, name, vars) => {
+  // The vintage scenes are photographs; the share picture has to carry its own copy.
+  const inline = async (src) => {
+    if (src.startsWith('data:')) return src
+    const blob = await (await fetch(src)).blob()
+    return new Promise((done) => {
+      const r = new FileReader()
+      r.onload = () => done(r.result)
+      r.readAsDataURL(blob)
+    })
+  }
+  const machine = async (el, name, vars) => {
     const scene = el.querySelector('.ms-scene')
     const css = getComputedStyle(vars)
     return {
       name,
       vintage: el.querySelector('.ms').classList.contains('is-vintage'),
-      scene: scene.tagName === 'CANVAS' ? jpeg(scene) : scene.src,
+      scene: scene.tagName === 'CANVAS' ? jpeg(scene) : await inline(scene.src),
       hero: el.querySelector('.ms-hero').src,
       sides: [...el.querySelectorAll('.ms-side')].map(i => i.src),
       trim: css.getPropertyValue('--trim').trim() || '#ff5ab4',
       glow: css.getPropertyValue('--glow').trim() || '#ff3a9a'
     }
   }
-  const cards = [...document.querySelectorAll('.mc')].map(el => machine(el, el.querySelector('.mc-name').textContent.trim(), el))
+  const cards = await Promise.all([...document.querySelectorAll('.mc')].map(el => machine(el, el.querySelector('.mc-name').textContent.trim(), el)))
   const featured = [...document.querySelectorAll('.ms')].find(m => m.closest('.mc') === null)
-  cards.push(machine(featured.parentElement, 'Wonder Wheel', featured.parentElement))
+  cards.push(await machine(featured.parentElement, 'Wonder Wheel', featured.parentElement))
   return { cards, room: jpeg(document.querySelector('.room canvas')) }
 })
 await browser.close()
@@ -96,7 +106,7 @@ ${defs.join('\n')}</defs>
 <rect x="134" y="36" width="932" height="148" rx="28" fill="none" stroke="#9af0ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 16.300"/>
 <text x="600" y="121" font-size="88" text-anchor="middle" fill="#5a0a3a" textLength="850" lengthAdjust="spacingAndGlyphs">SLOTS SIMULATOR</text>
 <text x="600" y="116" font-size="88" text-anchor="middle" fill="url(#gold)" textLength="850" lengthAdjust="spacingAndGlyphs">SLOTS SIMULATOR</text>
-<text x="600" y="160" font-size="25" text-anchor="middle" fill="#fff">Eleven machines. All the math the casino hides.</text>
+<text x="600" y="160" font-size="25" text-anchor="middle" fill="#fff">Twelve machines. All the math the casino hides.</text>
 ${cabinets}
 <text x="600" y="622" font-size="16" letter-spacing="3" text-anchor="middle" fill="#ffe27a">METAINCOGNITA · PLAY MONEY ONLY</text>
 </svg>

@@ -1,7 +1,7 @@
 <!-- app/components/game/CascadeXray.vue -->
 <!-- Temple of Gold teaching panel: instant, always-on plain-English explainers +
      per-cell symbol odds + the multiplier ladder. The per-spin link-by-link
-     X-ray trace lives in the cabinet (toggled by X-ray); the full paytable + the
+     X-ray trace is in the X-ray overlay; the full paytable + the
      exact computed RTP live in the PAR sheet. -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -95,7 +95,7 @@ const symbolRows = computed(() => {
       <h2 class="cx-h">
         See the math
       </h2>
-      <p>Turn on <b>X-ray</b> (above the machine) to break down the <i>last spin</i> link by link — every cascade, every multiplier, every cent.</p>
+      <p>Open the <b>X-ray</b> (above the machine) to break down the <i>last spin</i> link by link — every cascade, every multiplier, every cent.</p>
       <p>Open the <b>PAR sheet</b> for the full paytable and the exact, computed return (a real absorbing-Markov enumeration, re-checked on every build against a seeded simulation of the whole floor).</p>
     </section>
 

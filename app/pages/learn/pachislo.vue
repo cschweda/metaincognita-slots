@@ -63,8 +63,8 @@ const defaultRtp = computed(() => levels.value.find(l => l.isDefault)!.rtp)
         <p>
           This isn't an accusation — it's the design, and this floor proves it: an
           exhaustive check of all 21³ stop combinations confirms that no winning line
-          can appear without its flag. Watch the slip happen live in Stock Rush's
-          X-ray while you press <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>.
+          can appear without its flag. Press <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> in
+          Stock Rush, then open its X-ray to see how far each reel slipped.
         </p>
       </template>
     </LearnSection>

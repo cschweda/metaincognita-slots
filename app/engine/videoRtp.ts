@@ -1,4 +1,5 @@
 import type { ExactRtpBreakdownEntry, ExactRtpOptions, ExactRtpReport } from './exactRtp'
+import { potBonusMoments, potScenarios } from './potBonus'
 import type { SymbolId, VideoMachineDef } from './types'
 
 /**
@@ -31,6 +32,8 @@ interface JointAccumulators {
   nTrig: number
   tCounts: number[]
   sumBT: number[]
+  /** by pot coins showing (base-6 key, one digit per pot): spins, sum of pay, spins paying nothing */
+  pots: { n: number[], sumB: number[], zero: number[] }
 }
 
 function jointCycle(def: VideoMachineDef, coins: number): JointAccumulators {
@@ -79,6 +82,14 @@ function jointCycle(def: VideoMachineDef, coins: number): JointAccumulators {
     waysCnt.push(wc)
   }
 
+  // pot coins showing per reel stop, packed as a base-6 key so reels just add up
+  const potKey = def.strips.map(strip => Int32Array.from(strip, (_, c) => [0, 1, 2].reduce((key, row) => {
+    const i = def.potBonus?.pots.findIndex(p => p.symbol === strip[(c + row) % L]) ?? -1
+    return i < 0 ? key : key + 6 ** i
+  }, 0)))
+  const hasPots = def.potBonus !== undefined
+  const potKeys = 6 ** (def.potBonus?.pots.length ?? 0)
+
   const lines = def.betMode.kind === 'lines' ? def.betMode.lines.slice(0, coins) : []
   const lineRow: Int32Array[] = lines.map((pat) => {
     // resolve each line to its per-reel row LUT pointer index (0..2)
@@ -99,7 +110,8 @@ function jointCycle(def: VideoMachineDef, coins: number): JointAccumulators {
 
   const acc: JointAccumulators = {
     denom: L ** reels, anyWinOrTrigger: 0, sumB: 0, sumB2: 0,
-    sumBTrig: 0, nTrig: 0, tCounts: new Array(16).fill(0), sumBT: new Array(16).fill(0)
+    sumBTrig: 0, nTrig: 0, tCounts: new Array(16).fill(0), sumBT: new Array(16).fill(0),
+    pots: { n: new Array(potKeys).fill(0), sumB: new Array(potKeys).fill(0), zero: new Array(potKeys).fill(0) }
   }
   const cs = [0, 0, 0, 0, 0]
   for (let c1 = 0; c1 < L; c1++) {
@@ -154,6 +166,12 @@ function jointCycle(def: VideoMachineDef, coins: number): JointAccumulators {
             if (K >= scTrig) {
               acc.sumBTrig += B
               acc.nTrig++
+            }
+            if (hasPots) {
+              const k = potKey[0]![c1]! + potKey[1]![c2]! + potKey[2]![c3]! + potKey[3]![c4]! + potKey[4]![c5]!
+              acc.pots.n[k]!++
+              acc.pots.sumB[k]! += B
+              if (B === 0) acc.pots.zero[k]!++
             }
             if (def.holdAndSpin !== null) {
               acc.tCounts[T]!++
@@ -334,7 +352,7 @@ export function videoExactRtp(def: VideoMachineDef, opts: ExactRtpOptions): Exac
     throw new Error(`${def.id}: fixed bet machine requires ${def.maxCoins} coins`)
   }
   const meter = opts.progressiveValues?.meter ?? def.progressive?.reset ?? 0
-  const key = `${def.id}:${coins}:${meter}:${JSON.stringify(def.holdAndSpin?.orbValues ?? null)}`
+  const key = `${def.id}:${coins}:${meter}:${JSON.stringify(def.holdAndSpin?.orbValues ?? null)}:${JSON.stringify(def.potBonus ?? null)}`
   const cached = cache.get(key)
   if (cached !== undefined) return cached
 
@@ -482,9 +500,33 @@ export function videoExactRtp(def: VideoMachineDef, opts: ExactRtpOptions): Exac
     })
   }
 
+  let hits = acc.anyWinOrTrigger / acc.denom
+  if (def.potBonus !== undefined) {
+    const cfg = def.potBonus
+    let pTrigger = 0
+    let featEV = 0
+    acc.pots.n.forEach((n, key) => {
+      if (n === 0) return
+      const showing = cfg.pots.map((_, i) => Math.floor(key / 6 ** i) % 6)
+      for (const s of potScenarios(cfg, showing)) {
+        if (s.probability === 0) continue
+        const { mean, meanSq } = potBonusMoments(cfg, s.boiled)
+        const p = s.probability / acc.denom
+        pTrigger += p * n
+        featEV += p * n * mean
+        EX2 += 2 * p * acc.pots.sumB[key]! * mean + p * n * meanSq
+        hits += p * acc.pots.zero[key]!
+      }
+    })
+    EX += featEV
+    breakdown.push({
+      entryId: 'pot-bonus', probability: pTrigger, avgPayPerCoin: featEV / pTrigger / bet, contribution: featEV / bet
+    })
+  }
+
   const report: ExactRtpReport = {
     rtpPerCoin: EX / bet,
-    hitFrequency: acc.anyWinOrTrigger / acc.denom,
+    hitFrequency: hits,
     variancePerCoin: (EX2 - EX * EX) / (bet * bet),
     breakdown: breakdown.sort((a, b) => b.contribution - a.contribution)
   }

@@ -1,7 +1,7 @@
 /**
- * Temple of Gold synth SFX — zero files, pure Web Audio, CSP-clean (no inline
- * scripts, no external media; nothing for the production CSP to block). The
- * floor had no audio before this; keep it self-contained and SSR-safe.
+ * The sound engine: pure Web Audio, CSP-clean (no inline scripts, no external
+ * media). Almost everything is synthesized; the few files are listed in
+ * public/audio/CREDITS.md. Self-contained and SSR-safe.
  *
  * Browser autoplay policy: an AudioContext starts suspended until a user
  * gesture, so unlock() must be called from a click/keydown. Every play fn is a
@@ -14,16 +14,28 @@
 import { ref } from 'vue'
 
 const MUTE_KEY = 'slots-sound-muted'
+const FLOOR_MUTE_KEY = 'slots-floor-muted'
+
+// ── The mix ─────────────────────────────────────────────────────────────────
+// Machine sounds and the casino floor each have their own volume, and share one
+// limiter: loud, like standing in front of the real thing, without distorting.
+const MACHINE_GAIN = 4.6
+const FLOOR_GAIN = 0.7
+let machineBus: GainNode | null = null
+let floorBus: GainNode | null = null
+/** where the sound being made right now goes; see playInto */
+let target: AudioNode | null = null
 
 let ctx: AudioContext | null = null
 // Reactive so cabinet mute buttons (label + aria-pressed) track it live;
 // seeded from localStorage so the choice survives a revisit.
-const muted = ref(loadMuted())
+const muted = ref(loadMuted(MUTE_KEY))
+const floorMuted = ref(loadMuted(FLOOR_MUTE_KEY))
 
-function loadMuted(): boolean {
+function loadMuted(key: string): boolean {
   if (typeof window === 'undefined') return false
   try {
-    return window.localStorage.getItem(MUTE_KEY) === '1'
+    return window.localStorage.getItem(key) === '1'
   } catch {
     return false
   }
@@ -42,19 +54,122 @@ export function unlockAudio(): void {
   try {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctor) return
-    ctx ??= new Ctor()
+    if (ctx === null) {
+      ctx = new Ctor()
+      buildMix(ctx)
+    }
     if (ctx.state === 'suspended') void ctx.resume()
     // The gesture that unlocks the context also pays for the sampled stings, so
     // the boot doesn't. Idempotent, fire-and-forget; failures are swallowed.
     warmSamples()
+    syncFloor()
   } catch { /* Web Audio unavailable — play on in silence */ }
+}
+
+function buildMix(c: AudioContext): void {
+  const limiter = c.createDynamicsCompressor()
+  limiter.threshold.value = -10
+  limiter.knee.value = 6
+  limiter.ratio.value = 20
+  limiter.attack.value = 0.002
+  limiter.release.value = 0.12
+  limiter.connect(c.destination)
+  machineBus = c.createGain()
+  machineBus.gain.value = muted.value ? 0 : MACHINE_GAIN
+  machineBus.connect(limiter)
+  floorBus = c.createGain()
+  floorBus.gain.value = 0
+  floorBus.connect(limiter)
+}
+
+/** A private channel for music, so it can be cut off in one move. Null when silent. */
+export function openChannel(vol = 1): GainNode | null {
+  if (!live()) return null
+  const g = ctx!.createGain()
+  g.gain.value = vol
+  g.connect(machineBus!)
+  return g
+}
+export function closeChannel(g: GainNode, fade = 0.06): void {
+  g.gain.setTargetAtTime(0, ctx!.currentTime, fade / 3)
+  setTimeout(() => g.disconnect(), fade * 1000 + 60)
+}
+/** Everything `make` plays goes to this channel. */
+export function playInto(g: GainNode, make: () => void): void {
+  target = g
+  try {
+    make()
+  } finally {
+    target = null
+  }
+}
+
+// ── The casino floor: a recorded crowd, looped under everything ─────────────
+let floorBuffer: AudioBuffer | null = null
+let floorSource: AudioBufferSourceNode | null = null
+let floorLoading = false
+let onFloor = false
+
+/** Pages where the casino is around you: the floor itself and every machine. */
+export function setOnFloor(here: boolean): void {
+  onFloor = here
+  syncFloor()
+}
+export function isFloorMuted(): boolean {
+  return floorMuted.value
+}
+export function setFloorMuted(on: boolean): void {
+  floorMuted.value = on
+  remember(FLOOR_MUTE_KEY, on)
+  syncFloor()
+}
+/** Don't play to an empty room. */
+export function setPageHidden(hidden: boolean): void {
+  if (ctx === null) return
+  if (hidden) void ctx.suspend()
+  else void ctx.resume()
+}
+
+function syncFloor(): void {
+  if (ctx === null || floorBus === null) return
+  const wanted = onFloor && !floorMuted.value
+  floorBus.gain.setTargetAtTime(wanted ? FLOOR_GAIN : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
+  if (!wanted || floorSource !== null) return
+  if (floorBuffer === null) {
+    void loadFloor(ctx)
+    return
+  }
+  floorSource = ctx.createBufferSource()
+  floorSource.buffer = floorBuffer
+  floorSource.loop = true
+  floorSource.connect(floorBus)
+  floorSource.start()
+}
+async function loadFloor(c: AudioContext): Promise<void> {
+  if (floorLoading) return
+  floorLoading = true
+  try {
+    const res = await fetch('/audio/casino-floor.m4a')
+    if (!res.ok) return
+    floorBuffer = await c.decodeAudioData(await res.arrayBuffer())
+    syncFloor()
+  } catch {
+    /* offline or undecodable: the machines still play */
+  } finally {
+    floorLoading = false
+  }
 }
 
 export function setMuted(on: boolean): void {
   muted.value = on
+  // cuts off anything already playing, too
+  if (ctx !== null) machineBus?.gain.setTargetAtTime(on ? 0 : MACHINE_GAIN, ctx.currentTime, 0.02)
+  remember(MUTE_KEY, on)
+}
+function remember(key: string, on: boolean): void {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(MUTE_KEY, on ? '1' : '0')
+    window.localStorage.setItem(key, on ? '1' : '0')
   } catch { /* storage unavailable (private mode) — session-only mute */ }
 }
 
@@ -80,7 +195,7 @@ export function tone(freq: number, dur: number, vol: number, type: OscillatorTyp
   gain.gain.setValueAtTime(0, t)
   gain.gain.linearRampToValueAtTime(vol, t + Math.min(0.01, dur * 0.2))
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  osc.connect(gain).connect(c.destination)
+  osc.connect(gain).connect(target ?? machineBus!)
   osc.start(t)
   osc.stop(t + dur + 0.02)
 }
@@ -103,9 +218,64 @@ export function noiseBurst(dur: number, vol: number, filter: BiquadFilterType, f
   const gain = c.createGain()
   gain.gain.setValueAtTime(vol, t)
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  src.connect(biq).connect(gain).connect(c.destination)
+  src.connect(biq).connect(gain).connect(target ?? machineBus!)
   src.start(t)
   src.stop(t + dur + 0.02)
+}
+
+/** What a turning reel sounds like: a ratchet, over the hum of whatever turns it. */
+export interface ReelNoise {
+  /** ratchet clicks a second, and how high they ring */
+  clicks: number
+  pitch: number
+  /** how fast each click dies; higher is drier */
+  dry: number
+  /** the motor under it, in whole Hz so the loop has no seam */
+  hum: number
+  humVol: number
+  vol: number
+}
+const reelBuffers = new WeakMap<ReelNoise, AudioBuffer>()
+function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
+  const made = reelBuffers.get(s)
+  if (made !== undefined) return made
+  const rate = c.sampleRate
+  const buffer = c.createBuffer(1, rate, rate) // one second, looped
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < rate; i++) {
+    const t = i / rate
+    const since = (t * s.clicks % 1) / s.clicks // seconds since the last click
+    const click = (0.6 * Math.sin(2 * Math.PI * s.pitch * since) + 0.6 * (Math.random() * 2 - 1)) * Math.exp(-since * s.dry)
+    const motor = Math.sin(2 * Math.PI * s.hum * t) + 0.5 * Math.sin(4 * Math.PI * s.hum * t) + 0.3 * Math.sin(6 * Math.PI * s.hum * t)
+    data[i] = click + motor * s.humVol
+  }
+  reelBuffers.set(s, buffer)
+  return buffer
+}
+
+/** One reel turning, until the returned function stops it. Null when silent. */
+export function startReelNoise(s: ReelNoise, reel: number): (() => void) | null {
+  if (!live()) return null
+  const c = ctx!
+  const src = c.createBufferSource()
+  src.buffer = reelBuffer(c, s)
+  src.loop = true
+  const full = 1 + reel * 0.045 // no two reels turn at quite the same speed
+  src.playbackRate.setValueAtTime(full * 0.35, c.currentTime)
+  src.playbackRate.linearRampToValueAtTime(full, c.currentTime + 0.25)
+  const gain = c.createGain()
+  gain.gain.setValueAtTime(0, c.currentTime)
+  gain.gain.linearRampToValueAtTime(s.vol, c.currentTime + 0.06)
+  src.connect(gain).connect(machineBus!)
+  src.start(0, reel * 0.137 % 1)
+  return () => {
+    const t = c.currentTime
+    src.playbackRate.cancelScheduledValues(t)
+    src.playbackRate.setTargetAtTime(full * 0.3, t, 0.05)
+    gain.gain.cancelScheduledValues(t)
+    gain.gain.setTargetAtTime(0, t, 0.035)
+    src.stop(t + 0.3)
+  }
 }
 
 /** A struck bell — a few inharmonic partials over a single chime frequency. */
@@ -169,7 +339,7 @@ export function sfxCascade(chain = 2): void {
   g.gain.setValueAtTime(0.0001, t)
   g.gain.linearRampToValueAtTime(0.09, t + 0.1)
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55)
-  osc.connect(g).connect(c.destination)
+  osc.connect(g).connect(target ?? machineBus!)
   osc.start(t)
   osc.stop(t + 0.6)
   // big double bell hit on top (climbs with the chain)
@@ -181,9 +351,10 @@ export function sfxCascade(chain = 2): void {
   noiseBurst(0.32, 0.12, 'bandpass', 4200, 2, 0.14)
 }
 
-// ── Sampled one-shots — the ONLY audio FILES in the app ─────────────────────
+// ── Sampled one-shots — recorded stings ─────────────────────
 //
-// Everything above this line is synthesized. These three are recorded stings
+// Apart from the casino crowd, everything above this line is synthesized. These
+// three are recorded stings
 // (Floraphonic via Pixabay — see public/audio/CREDITS.md) that take over at the
 // two moments the spectacle peaks: a feature arming, and a jackpot landing. The
 // rest of every cabinet stays synth.
@@ -254,7 +425,7 @@ export function playSampleNow(name: SampleName, vol = 0.5): boolean {
   const gain = c.createGain()
   src.buffer = buf
   gain.gain.value = vol
-  src.connect(gain).connect(c.destination)
+  src.connect(gain).connect(target ?? machineBus!)
   src.start()
   return true
 }

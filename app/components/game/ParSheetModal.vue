@@ -189,6 +189,20 @@ function videoFeatureRows(d: VideoMachineDef): { id: string, text: string, pay: 
       rows.push({ id: 'grand', text: 'All 15 cells filled: GRAND (PROGRESSIVE)', pay: `${formatCredits(d.progressive.reset)}+ cr` })
     }
   }
+  const b = d.potBonus
+  if (b !== undefined) {
+    const total = b.coinValues.reduce((s, v) => s + v.weight, 0)
+    const effect = { double: 'total ×2', row: `${b.rows + 1} rows`, try: `${b.tries + 1} tries` }
+    for (const p of b.pots) {
+      rows.push({ id: `pot-${p.effect}`, text: `Each ${name(p.symbol)}: 1 in ${b.boilDenom} to boil its pot and start the bonus`, pay: effect[p.effect] })
+    }
+    rows.push({
+      id: 'pot-bonus',
+      text: `Coin bonus: ${b.startCoins} coins locked, ${b.tries} tries, reset by each new coin (${b.landNumer} in ${b.landDenom} per empty box)`,
+      pay: 'sum of values'
+    })
+    b.coinValues.forEach((v, i) => rows.push({ id: `coin-${i}`, text: `${name(b.coinSymbol)} value · weight ${v.weight} of ${total}`, pay: `${formatCredits(v.credits)} cr` }))
+  }
   return rows
 }
 
