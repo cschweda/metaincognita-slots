@@ -1,5 +1,5 @@
 <!-- app/components/game/CabinetToolbar.vue -->
-<!-- The X-ray and PAR-sheet buttons, and their overlays, that every cabinet page shows.
+<!-- The X-ray, PAR-sheet and Stats buttons, and their overlays, that every cabinet page shows.
      One component so the four family shells can't drift apart. -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
@@ -9,20 +9,22 @@ import { useTheater } from '~/composables/useTheater'
 const store = useSlotsStore()
 const parOpen = ref(false)
 const xrayOpen = ref(false)
+const statsOpen = ref(false)
 const theater = useTheater()
 
 // The lock-reel and blackjack-reel pages (both PARKED families) render their
 // own dedicated shell, NOT <GameTheaterStage> — so theater mode there hides
 // the nav with no in-stage ghost bar to exit and no scaling. Keep the button
 // off those two branches; see app/pages/game.vue for the family branches.
-const canTheater = computed(() => {
+// Stats stays off them too: they book one round as two records, bet then pay.
+const onFloor = computed(() => {
   const family = store.currentDef?.family
   return family !== 'lock-reel' && family !== 'blackjack-reel'
 })
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center justify-end gap-2">
+  <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
     <UButton
       color="neutral"
       variant="outline"
@@ -44,7 +46,19 @@ const canTheater = computed(() => {
       PAR sheet
     </UButton>
     <UButton
-      v-if="canTheater"
+      v-if="onFloor"
+      color="neutral"
+      variant="outline"
+      size="xs"
+      icon="i-lucide-chart-column"
+      aria-haspopup="dialog"
+      data-test="open-stats"
+      @click="statsOpen = true"
+    >
+      Stats
+    </UButton>
+    <UButton
+      v-if="onFloor"
       color="neutral"
       variant="outline"
       size="xs"
@@ -57,5 +71,9 @@ const canTheater = computed(() => {
     </UButton>
     <GameXrayModal v-model:open="xrayOpen" />
     <GameParSheetModal v-model:open="parOpen" />
+    <GameStatsModal
+      v-if="onFloor"
+      v-model:open="statsOpen"
+    />
   </div>
 </template>

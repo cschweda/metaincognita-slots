@@ -5,7 +5,8 @@
 import { celebrate, startReels, startSpinTune, stopReels, stopTune } from '~/utils/machineMusic'
 import { winTier } from '~/utils/soundBank'
 import { ref, shallowRef, computed, getCurrentScope, onScopeDispose } from 'vue'
-import { useSlotsStore } from '~/stores/slots'
+import { HISTORY_LIMIT, useSlotsStore } from '~/stores/slots'
+import type { SpinRecord } from '~/stores/slots'
 import { spinCascade, cascadeAlphabet, countSymbols } from '~/engine/cascade'
 import { initMachineState, feedProgressive } from '~/engine'
 import { liveRand } from '~/utils/liveRand'
@@ -20,6 +21,10 @@ export interface TraceRow { chain: number, mult: number, sym: SymbolId, count: n
 /** The last spin, link by link. Shared, because the X-ray overlay sits outside
  *  the cabinet that plays the spin. */
 export const lastTrace = ref<{ rows: TraceRow[], grandCents: number } | null>(null)
+
+/** This visit's spins, for the Stats overlay. Free play is never booked to the
+ *  session, so they are kept here, in what each spin would have cost and paid. */
+export const freeSpinLog = shallowRef<SpinRecord[]>([])
 
 export type TrickTone = 'intro' | 'good' | 'bad'
 
@@ -63,6 +68,7 @@ export function useCascade() {
   // The CASCADE! celebration — a chain ≥ 2 re-win, a forced flashy beat.
   const cascadeFlash = ref<{ active: boolean, chain: number, mult: number }>({ active: false, chain: 0, mult: 1 })
   lastTrace.value = null
+  freeSpinLog.value = []
 
   // Honest House Ledger (cents).
   const spins = ref(0)
@@ -203,6 +209,16 @@ export function useCascade() {
     }
     const grandWin = out.wins.find(w => w.entryId === 'grand')
     lastTrace.value = { rows, grandCents: grandWin ? grandWin.payCredits * d.denominationCents : 0 }
+    freeSpinLog.value = [...freeSpinLog.value, {
+      id: spins.value,
+      machineId: d.id,
+      gameKind: out.gameKind,
+      coins: out.coins,
+      coinsInCents: out.coinsIn * d.denominationCents,
+      payoutCents: out.totalPayout * d.denominationCents,
+      entryIds: out.wins.map(w => w.entryId),
+      t: Date.now()
+    }].slice(-HISTORY_LIMIT)
     if (out.progressiveEvents.length > 0) {
       grandHit.value = true
       sfxJackpot()
