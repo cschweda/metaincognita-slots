@@ -1,0 +1,40 @@
+// app/components/cabinet/videoTheme.ts
+// What a 5-reel video machine brings to the shared VideoCabinet: its world.
+import type { VideoMachineDef } from '~/engine'
+import { formatCredits } from '~/utils/format'
+import type { Particles } from '~/utils/particles'
+
+export interface Sign {
+  tone: 'red' | 'orange' | 'green' | 'blue' | 'violet'
+  label: string
+  value: string
+  /** counts the free games down while they last */
+  free?: boolean
+}
+/** What the moving parts may react to. */
+export interface Mood {
+  /** 0 calm to about 2 wild, fading after a win */
+  fury: number
+  particles: Particles
+}
+export interface Actors {
+  back: (c: CanvasRenderingContext2D, t: number, dt: number) => void
+  /** dt 0 = draw a still picture, add no particles */
+  front: (c: CanvasRenderingContext2D, t: number, dt: number, mood: Mood) => void
+}
+export interface VideoTheme {
+  name: string
+  defs: string
+  symbols: Record<string, string>
+  /** the symbol How this pays stands on its path, and what replaces strays */
+  demo: { star: string, plain: string, clear: string[] }
+  signs: (def: VideoMachineDef, bet: number) => Sign[]
+  scene: { x: number, y: number, w: number, h: number, paint: (c: CanvasRenderingContext2D) => void }
+  /** called once per visit; `redraw` refreshes a still picture when art loads */
+  actors: (redraw: () => void) => Actors
+  /** CSS variables: colors, frame, reels, logo */
+  vars: Record<string, string>
+}
+
+export const payOf = (def: VideoMachineDef, symbol: string, length = 5): string =>
+  formatCredits(def.paytable.find(e => e.symbol === symbol && e.length === length)?.pay ?? 0)

@@ -18,7 +18,8 @@ const props = withDefaults(defineProps<{
   demoOpen: boolean
   /** show − / + around the bet */
   steps?: boolean
-}>(), { names: '', steps: false })
+  betLabel?: string
+}>(), { names: '', steps: false, betLabel: 'Bet' })
 defineEmits<{ how: [] }>()
 
 const store = useSlotsStore()
@@ -52,7 +53,7 @@ const locked = computed(() => store.spinning || props.free)
         −
       </button>
       <div>
-        <small>Bet</small>
+        <small>{{ betLabel }}</small>
         <b data-test="bet">{{ free ? 'FREE' : store.currentBet }}</b>
       </div>
       <button

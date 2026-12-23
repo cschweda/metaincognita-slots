@@ -78,9 +78,9 @@ describe('the cabinet\'s animation loop', () => {
     const { f, wrapper, frames, win } = await run(false)
     await win(2)
     const quiet = f.calls.ellipse ?? 0
-    expect(wrapper.find('.dh-big').exists()).toBe(false) // paid 2 of 25: no party
+    expect(wrapper.find('.vc-big').exists()).toBe(false) // paid 2 of 25: no party
     await win(300)
-    expect(wrapper.find('.dh-big').text()).toBe('MEGA WIN')
+    expect(wrapper.find('.vc-big').text()).toBe('MEGA WIN')
     vi.advanceTimersByTime(300)
     expect(f.calls.ellipse).toBeGreaterThan(quiet)
     wrapper.unmount()
