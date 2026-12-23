@@ -5,11 +5,14 @@
 // muted/locked/SSR. Temple of Gold (cascade) keeps its bespoke Aztec voice;
 // the parked interactive families stay silent.
 //
+// Loudness, music and count-ups live in audio.ts and machineMusic.ts.
+//
 // Registers are deliberately far apart so the families can't blur together:
 // stepper lives LOW (thunks, a coin tray), bally-em MID with a true struck
 // bell, video HIGH and melodic, pachislo all square-wave arcade.
 import type { MachineDef, SpinOutcome } from '~/engine'
 import type { SampleName } from '~/utils/audio'
+import { celebrate, startSpinTune, stopTune } from '~/utils/machineMusic'
 import { bell, noiseBurst, playSampleNow, reducedMotion, tone } from '~/utils/audio'
 
 // ── The two sampled moments ─────────────────────────────────────────────────
@@ -51,8 +54,8 @@ function nextBonusSting(): SampleName {
 }
 
 export interface CabinetVoice {
-  /** the reels spin up (once per paid game) */
-  spinStart(): void
+  /** the reels spin up (once per game); the machine's own tune starts too */
+  spinStart(machineId?: string): void
   /** reel `reel` (0-based of `reelCount`) just locked in */
   reelStop(reel: number, reelCount: number): void
   /** the outcome is on the glass — one big moment, payout-scaled */
@@ -87,6 +90,7 @@ interface Fanfares {
 function playReveal(f: Fanfares, out: SpinOutcome): void {
   const grandFill = out.featureEvents.some(e => e.type === 'hold-and-spin-ended' && e.filled)
   if (out.progressiveEvents.length > 0 || grandFill) {
+    celebrate(out.machineId, 'huge')
     if (!playSampleNow('jackpot', JACKPOT_VOL)) f.jackpot()
     return
   }
@@ -96,6 +100,7 @@ function playReveal(f: Fanfares, out: SpinOutcome): void {
   }
   const tier = winTier(out)
   if (tier !== 'none') f.win(tier)
+  celebrate(out.machineId, tier)
   if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled')) {
     if (!playSampleNow(nextBonusSting(), BONUS_VOL)) f.stinger('feature')
   }
@@ -418,8 +423,10 @@ const wheelVoice: CabinetVoice = {
       // MEGA (2,500 credits) is the wheel's jackpot — the recorded one
       if (landed.credits >= 2500) {
         if (!playSampleNow('jackpot', JACKPOT_VOL)) wheelFanfares.jackpot()
+        celebrate(out.machineId, 'huge')
       } else {
         wheelFanfares.win(wheelWedgeTier(landed.credits))
+        celebrate(out.machineId, wheelWedgeTier(landed.credits))
       }
       return
     }
@@ -467,6 +474,23 @@ const VOICES: Record<MachineDef['family'], CabinetVoice> = {
   'wheel': wheelVoice
 }
 
+/** The family's voice, with the machine's own music around it. */
+function withMusic(v: CabinetVoice): CabinetVoice {
+  return {
+    spinStart(machineId) {
+      v.spinStart()
+      startSpinTune(machineId)
+    },
+    reelStop: v.reelStop,
+    reveal(def, out) {
+      stopTune()
+      v.reveal(def, out)
+    }
+  }
+}
+const MUSICAL = Object.fromEntries(Object.entries(VOICES).map(([family, v]) =>
+  [family, v === SILENT ? v : withMusic(v)])) as Record<MachineDef['family'], CabinetVoice>
+
 export function voiceFor(family: MachineDef['family']): CabinetVoice {
-  return VOICES[family]
+  return MUSICAL[family]
 }

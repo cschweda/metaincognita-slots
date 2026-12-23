@@ -79,7 +79,7 @@ const nameOf = (c: LockedCell): string => 'mult' in c
 .is-tall .ob-box svg { width: 112px; height: 112px; }
 .is-tall .ob-box span { font-size: 30px; }
 @media (prefers-reduced-motion: no-preference) {
-  .is-rolling { background: radial-gradient(ellipse 34px 46px at 50% 50%, var(--orb-glow, #2a9dff) 60%, #ffd84a 64% 84%, #0000 90%) 0 0 / 100% 118px #10062a; animation: ob-roll .22s linear infinite; }
+  .is-tall .is-rolling { background: radial-gradient(ellipse 34px 46px at 50% 50%, var(--orb-glow, #2a9dff) 60%, #ffd84a 64% 84%, #0000 90%) 0 0 / 100% 118px #10062a; animation: ob-roll .22s linear infinite; }
   .is-locked { animation: ob-land .45s cubic-bezier(.3, 1.6, .5, 1); }
 }
 @keyframes ob-roll { to { background-position-y: 118px; } }

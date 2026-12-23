@@ -13,7 +13,10 @@ vi.mock('../app/utils/audio', () => ({
   noiseBurst: vi.fn(),
   bell: vi.fn(),
   reducedMotion: vi.fn(() => false),
-  playSampleNow: vi.fn(() => false)
+  playSampleNow: vi.fn(() => false),
+  openChannel: vi.fn(() => null), // the music has its own tests
+  closeChannel: vi.fn(),
+  playInto: vi.fn()
 }))
 
 function out(partial: Partial<SpinOutcome>): SpinOutcome {

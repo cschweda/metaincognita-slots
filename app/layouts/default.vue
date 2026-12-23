@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
+import { setOnFloor, setPageHidden, unlockAudio } from '~/utils/audio'
 import { APP_VERSION } from '~/utils/version'
 
 const store = useSlotsStore()
@@ -23,6 +24,21 @@ watch(() => store.liveAnnouncement, (msg) => {
   void nextTick(() => {
     announced.value = msg
   })
+})
+
+// The casino is around you on the floor and at every machine. Browsers allow
+// sound only after a first click or key, so that is when the room comes alive.
+watch(() => route.path, path => setOnFloor(path === '/' || path === '/game'), { immediate: true })
+const onHide = (): void => setPageHidden(document.hidden)
+onMounted(() => {
+  window.addEventListener('pointerdown', unlockAudio, { once: true })
+  window.addEventListener('keydown', unlockAudio, { once: true })
+  document.addEventListener('visibilitychange', onHide)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', unlockAudio)
+  window.removeEventListener('keydown', unlockAudio)
+  document.removeEventListener('visibilitychange', onHide)
 })
 
 const navItems = [
@@ -66,7 +82,14 @@ const navItems = [
         </span>
       </div>
       <div class="flex items-center gap-3">
-        <AppSoundToggle />
+        <!-- each machine has its own big switches -->
+        <template v-if="route.path !== '/game'">
+          <AppSoundToggle />
+          <AppSoundToggle
+            v-if="onFloor"
+            crowd
+          />
+        </template>
         <div
           v-if="store.phase === 'playing'"
           class="flex items-center gap-1"

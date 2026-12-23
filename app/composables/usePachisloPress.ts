@@ -3,6 +3,7 @@ import { useSlotsStore } from '~/stores/slots'
 import { useReducedMotion } from '~/composables/useReducedMotion'
 import { nextSpinCost } from '~/engine'
 import { unlockAudio } from '~/utils/audio'
+import { stopTune } from '~/utils/machineMusic'
 import { voiceFor } from '~/utils/soundBank'
 
 const REV_MS = 750 // one reel revolution — 21 stops at ~35.7 ms/stop, like the hardware
@@ -45,7 +46,7 @@ export function usePachisloPress() {
       resolveWith(randomPresses())
       return
     }
-    voiceFor('pachislo').spinStart()
+    voiceFor('pachislo').spinStart(def.id)
     lastT = 0
     rafId = requestAnimationFrame(tick)
   }
@@ -84,6 +85,7 @@ export function usePachisloPress() {
   /** stop the loop on navigation; safe to call any time */
   function cancelPress() {
     armed.value = false
+    stopTune()
     if (rafId !== null) cancelAnimationFrame(rafId)
     rafId = null
     // also clear reel state so re-entering the floor doesn't flash stale stops

@@ -8,6 +8,7 @@ import CabinetDeck from '~/components/cabinet/CabinetDeck.vue'
 import CabinetReel from '~/components/cabinet/CabinetReel.vue'
 import CabinetStage from '~/components/cabinet/CabinetStage.vue'
 import OrbBoard from '~/components/cabinet/OrbBoard.vue'
+import SceneReact from '~/components/cabinet/SceneReact.vue'
 import PotRow from '~/components/cabinet/PotRow.vue'
 import { useHeldOutcome } from '~/composables/useHeldOutcome'
 import { useOrbBoard } from '~/composables/useOrbBoard'
@@ -212,17 +213,23 @@ function roomBeside(el: HTMLCanvasElement | null): number {
   const k = box.width / FRONT.w
   return Math.max(0, Math.min(240, 240 + box.left / k, 240 + (window.innerWidth - box.right) / k))
 }
+let clock = 0
+let rush = 0
 const { reduced, redraw } = useStageLoop(frontEl, (t, dt) => {
+  // the whole scene speeds up while the reels turn, and settles when they stop
+  rush += ((store.spinning ? 1 : 0) - rush) * Math.min(1, 0.06 * dt)
+  clock += dt / 60 * (1 + 1.6 * rush)
+  const now = dt === 0 ? t : clock
   mood.room = roomBeside(frontEl.value)
   const back = sizedContext(backEl.value, BACK.w, BACK.h)
   const front = sizedContext(frontEl.value, FRONT.w, FRONT.h)
   if (back === null || front === null) return
   back.clearRect(0, 0, BACK.w, BACK.h)
   back.translate(-BACK.x, 0)
-  actors.back(back, t, dt)
+  actors.back(back, now, dt)
   front.clearRect(0, 0, FRONT.w, FRONT.h)
   front.translate(-FRONT.x, 0)
-  actors.front(front, t, dt, mood)
+  actors.front(front, now, dt, mood)
   if (dt === 0) return // reduced motion: a still picture, no particles
   mood.fury = Math.max(0, mood.fury - 0.012 * dt)
   mood.particles.step(dt, FRONT.h - 10)
@@ -279,6 +286,11 @@ onBeforeUnmount(() => {
       <div
         class="vc-mood"
         aria-hidden="true"
+      />
+
+      <SceneReact
+        :spinning="store.spinning"
+        :result="held"
       />
 
       <h1 class="vc-logo">

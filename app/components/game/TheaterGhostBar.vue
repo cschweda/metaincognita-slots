@@ -39,6 +39,7 @@ onBeforeUnmount(() => {
     data-test="ghost-bar"
   >
     <AppHubLink />
+    <GameSoundSwitches />
     <button
       type="button"
       class="theater-ghost-exit"
