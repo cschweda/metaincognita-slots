@@ -7,6 +7,8 @@ import { CANAL_DEFS, CANAL_SYMBOLS, MASK_FACE } from '~/components/cabinet/canal
 import { paintVenice } from '~/components/cabinet/canal-royale/scene'
 import { DRAGON_DEFS, DRAGON_FACE, DRAGON_SYMBOLS } from '~/components/cabinet/dragons-hoard/art'
 import { paintScene } from '~/components/cabinet/dragons-hoard/scene'
+import { RUBY_DEFS, RUBY_SYMBOLS } from '~/components/cabinet/ruby-of-gargoyle/art'
+import { paintCathedral } from '~/components/cabinet/ruby-of-gargoyle/scene'
 import { lg, mir, range, rg, shadow } from '~/components/cabinet/svg'
 import { STORM_KING, VAULT_DEFS, VAULT_SYMBOLS } from '~/components/cabinet/thunder-vault/art'
 import { paintBank } from '~/components/cabinet/thunder-vault/scene'
@@ -63,13 +65,6 @@ const bars = (fill: string): string => [18, 42, 66].map(y =>
   `<rect x="10" y="${y}" width="80" height="20" rx="5" fill="${fill}" stroke="#1a0a2a" stroke-width="2.500"/><path d="M26 ${y + 10}h48" stroke="#fff" stroke-width="5" stroke-dasharray="12 6"/>`).join('')
 const gem = (fill: string, edge: string): string =>
   `<path d="M28 16h44l22 24-44 50L6 40z" fill="${fill}" stroke="${edge}" stroke-width="3" stroke-linejoin="round"/><path d="M6 40h88M28 16l8 24 14 50 14-50 8-24M36 40l14-24 14 24" fill="none" stroke="#fff" stroke-width="1.600" opacity=".75"/><path d="M28 16h22L36 40H6z" fill="#fff" opacity=".35"/>`
-const GARGOYLE = `
-${mir(`<path d="M60 52C76 40 74 16 98 4c-2 14 2 18 0 28-2 6 0 14-6 22-3 6-4 10-12 16-6 4-14 4-20-4z" fill="url(#stone)" stroke="#1e1444" stroke-width="1.500"/><path d="M64 54Q82 40 97 8M66 60q18-10 28-24M68 64q12-4 20-12" stroke="#1e1444" stroke-width="1.200" fill="none"/>
-<path d="M58 26C60 12 72 12 72 0c10 10 4 26-6 32z" fill="url(#stone)" stroke="#1e1444" stroke-width="1.300"/><path d="M70 40l18-8c0 10-8 16-17 17z" fill="url(#stone)" stroke="#1e1444" stroke-width="1.200"/>`)}
-<path d="M50 20c18 0 26 12 23 26-2 10-6 12-7 20-2 12-8 18-16 18s-14-6-16-18c-1-8-5-10-7-20-3-14 5-26 23-26z" fill="url(#stone)" stroke="#1e1444" stroke-width="1.600"/>
-${mir('<path d="M54 46q8-10 18-6-2 10-12 10z" fill="#ff2a4a" stroke="#1e1444"/><circle cx="63" cy="44.500" r="2.400" fill="#fff27a"/><path d="M52 40q10-10 22-4" stroke="#1e1444" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M60 66l-2 10-4-8z" fill="#fff"/>')}
-<path d="M44 54h12l-3 7h-6z" fill="#4a3e80"/><path d="M36 65q14 7 28 0" stroke="#1e1444" stroke-width="2.500" fill="none"/>
-<path d="M50 22l8 8-8 11-8-11z" fill="url(#ruby)" stroke="#ffd84a" stroke-width="1.800"/><path d="M50 80l13 9-13 13-13-13z" fill="url(#ruby)" stroke="#ffd84a" stroke-width="2.500"/>`
 const IDOL = `
 ${range(16).map(i => `<path d="M50 48L45-4h10z" fill="${i % 2 ? '#ff9a1a' : 'url(#gold)'}" stroke="#6a3000" stroke-width=".8" transform="rotate(${i * 22.5} 50 48)"/>`).join('')}
 <circle cx="50" cy="50" r="38" fill="url(#gold)" stroke="#6a3000" stroke-width="2"/>
@@ -89,9 +84,6 @@ const sky = (id: string, ...stops: [number, string][]): string => lg(id, stops)
 const fill = (id: string): string => `<rect width="320" height="200" fill="url(#${id})"/>`
 const rays = (n: number, color: string, y = 100): string =>
   range(n).map(i => `<path d="M160 ${y}L${150} -240h20z" fill="${color}" transform="rotate(${i * 360 / n} 160 ${y})"/>`).join('')
-const CATHEDRAL = view(sky('s', [0, '#1a0838'], [0.6, '#5a1a78'], [1, '#c02a5a']) + rg('m', [[0, '#fff4e0'], [0.5, '#ffc0a0'], [1, '#ff6a8a']]), `${fill('s')}
-<circle cx="160" cy="70" r="58" fill="url(#m)" opacity=".9"/>${[20, 70, 250, 300].map((x, i) => `<path d="M${x - 22} 200V${i % 2 ? 80 : 96}L${x} ${i % 2 ? 6 : 26}l22 ${i % 2 ? 74 : 70}V200z" fill="#1c0c3a"/><path d="M${x - 7} 150v-26q7-16 14 0v26z" fill="#ff8a3a"/><path d="M${x} ${i % 2 ? 6 : 26}v-12M${x - 5} ${i % 2 ? 0 : 20}h10" stroke="#ffd84a" stroke-width="2"/>`).join('')}
-<path d="M0 200v-26h320v26z" fill="#120626"/>${range(9).map(i => `<circle cx="${20 + i * 35}" cy="${176 - i % 2 * 4}" r="3" fill="#ffd84a"/>`).join('')}`)
 const JUNGLE = view(sky('s', [0, '#0a3a5a'], [0.5, '#e07a3a'], [1, '#ffd06a']), `${fill('s')}${rays(18, '#ffe89a33', 110)}
 ${range(6).map(i => `<path d="M${40 + i * 20} ${190 - i * 24}h${240 - i * 40}v26H${40 + i * 20}z" fill="${i % 2 ? '#a86a2a' : '#8a4e1c'}"/>`).join('')}<path d="M142 200V60h36v140z" fill="#d89a4a"/>
 ${[[0, 1], [320, -1]].map(([x, d]) => range(6).map(i => `<path d="M${x} ${200 - i * 34}q${50 * d!} ${-50} ${88 * d! - i * 8 * d!} ${-6 + i * 3}q${-44 * d!} -8 ${-88 * d! + i * 8 * d!} ${34}z" fill="${i % 2 ? '#0a6a3a' : '#0f8a4a'}"/>`).join('')).join('')}
@@ -126,8 +118,8 @@ export const FLOOR_ART: Record<string, FloorArt> = {
     scene: { paint: paintBank, x: -500, y: 40, w: 1160 }, logo: 'linear-gradient(#ffffff, #c8f2ff 45%, #7ac8ff 58%, #fff27a)', trim: '#7fc8ff', glow: '#3a9dff'
   },
   'ruby-of-gargoyle': {
-    era: 'modern', hero: own(GARGOYLE), sides: [own(gem('url(#ruby)', '#4a0018')), own(`<path d="M14 84L6 26l22 22L50 8l22 40 22-22-8 58z" fill="url(#gold)" stroke="#6a3000" stroke-width="2.500"/><path d="M14 74h72" stroke="#6a3000" stroke-width="2"/><circle cx="50" cy="62" r="7" fill="url(#ruby)"/><circle cx="26" cy="64" r="5" fill="url(#ruby)"/><circle cx="74" cy="64" r="5" fill="url(#ruby)"/>`)],
-    backdrop: CATHEDRAL, logo: 'linear-gradient(#ffffff, #ffc0cc 50%, #ff7a94)', trim: '#e84a70', glow: '#e0204a'
+    era: 'modern', hero: pic(RUBY_DEFS, RUBY_SYMBOLS.GA!), sides: [pic(RUBY_DEFS, RUBY_SYMBOLS.RU!), pic(RUBY_DEFS, RUBY_SYMBOLS.CR!)],
+    scene: { paint: paintCathedral, x: 60, y: -60, w: 1160 }, logo: 'linear-gradient(#ffffff, #ffc0cc 50%, #ff7a94)', trim: '#e84a70', glow: '#e0204a'
   },
   'temple-of-gold': {
     era: 'modern', hero: own(IDOL), sides: [own(gem('url(#jade)', '#04402c')), own(INGOT)],

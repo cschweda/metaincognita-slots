@@ -40,3 +40,17 @@ export interface VideoTheme {
 
 export const payOf = (def: VideoMachineDef, symbol: string, length = 5): string =>
   formatCredits(def.paytable.find(e => e.symbol === symbol && e.length === length)?.pay ?? 0)
+
+/** The four jackpots of a hold & spin machine; the Grand is its live meter. */
+export function jackpotSigns(def: VideoMachineDef, grand: number): Sign[] {
+  const prize = (label: string): string => {
+    const value = def.holdAndSpin?.orbValues.find(v => 'label' in v && v.label === label)
+    return formatCredits(value !== undefined && 'credits' in value ? value.credits : 0)
+  }
+  return [
+    { tone: 'red', label: 'Grand', value: formatCredits(grand) },
+    { tone: 'orange', label: 'Major', value: prize('major') },
+    { tone: 'violet', label: 'Minor', value: prize('minor') },
+    { tone: 'blue', label: 'Mini', value: prize('mini') }
+  ]
+}

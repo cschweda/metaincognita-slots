@@ -7,8 +7,8 @@ import { pluralize } from '~/utils/winLines'
 
 export type Board = (LockedCell | null)[]
 
-/** What the board is worth if the bonus ended now (the engine's own rule). */
-export function boardTotal(board: Board): number {
+/** What the board is worth if the bonus ended now, by the engine's own rule. */
+export function boardWorth(board: Board): { credits: number, mult: number, total: number } {
   let credits = 0
   let mult = 0
   for (const c of board) {
@@ -16,7 +16,8 @@ export function boardTotal(board: Board): number {
     if ('mult' in c) mult += c.mult
     else credits += c.credits
   }
-  return credits * Math.max(1, mult)
+  mult = Math.max(1, mult)
+  return { credits, mult, total: credits * mult }
 }
 
 /** The board after a respin's newly locked orbs, for when the bonus has ended. */

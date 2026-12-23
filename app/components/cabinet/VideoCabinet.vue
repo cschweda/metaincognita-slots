@@ -20,7 +20,7 @@ import { useSlotsStore } from '~/stores/slots'
 import { cabinetMessage } from '~/utils/cabinetMessage'
 import { formatCredits } from '~/utils/format'
 import { howItPays } from '~/utils/howItPays'
-import { boardTotal, orbMessage, startsOrbBonus } from '~/utils/orbBoard'
+import { boardWorth, orbMessage, startsOrbBonus } from '~/utils/orbBoard'
 import { Particles } from '~/utils/particles'
 import { sizedContext } from '~/utils/sizedContext'
 import { summariseWins } from '~/utils/winLines'
@@ -126,7 +126,10 @@ watch(lineWins, (lines) => {
 const shownWins = computed(() => solo.value === null ? wins.value : [lineWins.value[solo.value]!])
 const winNames = computed(() => {
   if (demoStep.value !== null) return ''
-  if (board.value !== null && tries.value !== null) return `Locked so far: ${formatCredits(boardTotal(board.value))} credits`
+  if (board.value !== null && tries.value !== null) {
+    const { credits, mult, total } = boardWorth(board.value)
+    return mult > 1 ? `Locked so far: ${formatCredits(credits)} × ${mult} = ${formatCredits(total)}` : `Locked so far: ${formatCredits(total)} credits`
+  }
   const named = (w: (typeof wins.value)[number]): string => `${w.count} ${w.count === 1 ? w.symbolName : w.pluralName}`
   const one = shownWins.value.length === 1 ? shownWins.value[0]! : null
   if (one !== null && one.lineNumber !== null) return `Line ${one.lineNumber}: ${named(one)} ${one.count === 1 ? 'pays' : 'pay'} ${formatCredits(one.payout)}`
