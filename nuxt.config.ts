@@ -17,6 +17,7 @@ export default defineNuxtConfig({
       // inline so the first paint is dark even before any stylesheet arrives
       bodyAttrs: { style: 'background-color: #0a0a0a' },
       title: 'Slots Simulator',
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
       meta: [
         { name: 'description', content: 'Educational slot machine simulator — play eleven authentic archetypes, run bankroll-risk simulations in the Sim Lab, and explore the math the floor never shows in the /learn section.' },
         { property: 'og:title', content: 'Slots Simulator' },

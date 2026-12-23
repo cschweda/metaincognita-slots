@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-23
+
+The first two machines get cabinets that look the part, and the Series E
+Multiplier gets its house edge back.
+
 ### Added
 - **Dragon's Hoard has a full cabinet of its own**, styled like a current video
   slot: a night valley with a moving dragon, glossy original symbols, coin
@@ -18,14 +23,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   beside it says what the equal-looking wedges hide: MEGA is 1 in 582 turns.
 - **How this pays**, a button that demonstrates how each of these machines pays on
   its own reels, without spinning or betting.
+- A test that every progressive on the floor keeps a house edge with its meter
+  growing, not just at reset.
+- PAR-sheet paytables list video scatters, free spins, orb values and the Grand.
+- A favicon.
 
 ### Changed
 - On these two machines the reels now fall from the top.
+- **Series E Multiplier's jackpot meter grows more slowly**: 1 credit per 50
+  coins up to 8,000, then 1 per 100 (was 1 per 4, then 1 per 8). At the old
+  rate the machine returned about 101% over the long run. It now returns
+  90.87%. The 89.13% figure with the meter at reset is unchanged.
+- The PAR sheet's break-even box states the long-run RTP with a growing meter
+  and how often the meter is above break-even, instead of "briefly".
 
 ### Fixed
 - Pages open at the top. A machine picked from low on the floor used to open
   scrolled past its own title.
 - Wonder Wheel's prize fanfare plays when the wheel stops; it had gone silent.
+- History keeps its expected-vs-actual line after a Wonder Wheel bonus.
+- The X-ray compares the session to the exact RTP at the current bet.
+- PAR sheet: Wonder Wheel's strips are described as virtual reels, and the
+  Series E jackpots show their meters instead of a placeholder pay.
+- `pnpm smoke` listens on this computer only and survives a malformed URL.
+
+### Security
+- `@nuxt/devtools` 3.4.5 (GHSA-279x-mwfv-vcqv: a web page could run commands on
+  a developer's machine while the dev server was up). Development only.
 
 ## [0.17.1] - 2026-12-18
 

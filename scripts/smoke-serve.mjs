@@ -83,7 +83,13 @@ const TYPES = {
 }
 
 function resolveFile(urlPath) {
-  const clean = path.posix.normalize(decodeURIComponent(urlPath)).replace(/^(\.\.\/?)+/, '')
+  let decoded
+  try {
+    decoded = decodeURIComponent(urlPath)
+  } catch {
+    return null // malformed %-escape: a 404, not a crash
+  }
+  const clean = path.posix.normalize(decoded).replace(/^(\.\.\/?)+/, '')
   let file = path.join(DIST, clean)
   if (!file.startsWith(DIST)) return null // traversal guard
   if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, 'index.html')
@@ -107,7 +113,7 @@ createServer((req, res) => {
   res.statusCode = file === null ? 404 : 200
   res.setHeader('Content-Type', TYPES[path.extname(target)] ?? 'application/octet-stream')
   res.end(readFileSync(target))
-}).listen(PORT, () => {
+}).listen(PORT, '127.0.0.1', () => { // loopback only: never expose it to the LAN
   console.log(`Smoke server (Netlify _headers applied): http://localhost:${PORT}`)
   console.log(`${loadRules().length} header rule(s) in dist/_headers (re-read per request) — Ctrl+C to stop.`)
 })

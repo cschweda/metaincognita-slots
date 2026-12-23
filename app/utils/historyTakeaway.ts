@@ -18,10 +18,17 @@ export function edgeKey(machineId: string, coins: number): string {
   return `${machineId}:${coins}`
 }
 
+/** Zero-coin rows (the Wonder Wheel topper) are not a bet level and have no edge of their own. */
+export function isFreeBonus(r: Pick<SpinRecord, 'coins'>): boolean {
+  return r.coins === 0
+}
+
 export function takeawaySums(rows: SpinRecord[], edgeByKey: Map<string, number>): TakeawaySums {
   const s: TakeawaySums = { wageredCents: 0, expectedNetCents: 0, actualNetCents: 0, coveredRows: 0, excludedRows: 0 }
   for (const r of rows) {
-    const edge = edgeByKey.get(edgeKey(r.machineId, r.coins))
+    // A wheel topper is a bonus the base spin already paid for: it stakes
+    // nothing, so it adds no expected loss, only its payout.
+    const edge = isFreeBonus(r) ? 0 : edgeByKey.get(edgeKey(r.machineId, r.coins))
     if (edge === undefined) {
       s.excludedRows++
       continue

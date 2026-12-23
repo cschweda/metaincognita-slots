@@ -8,6 +8,8 @@ import type { BallyEmMachineDef } from '../engine/types'
  * Frozen exact math (plan calibration): RTP 89.126400% per coin at 3 coins
  * (= 13926/15625 with meter at reset 6000); 85.030400% at 1-2 coins —
  * the 4.1-point gap IS the "always max-coin on progressives" lesson.
+ * With the meter LIVE (1 credit per 50 coins to 8000, then 1 per 100) the
+ * long-run RTP is 90.87%: see liveMeterStats in engine/breakEven.ts.
  * HF 14.255872% (= 55687/390625), P(4xS7) = 16/25^4 = 1/24,414.
  */
 export const SERIES_E_MULTIPLIER: BallyEmMachineDef = {
@@ -51,7 +53,7 @@ export const SERIES_E_MULTIPLIER: BallyEmMachineDef = {
   ],
   progressive: {
     kind: 'single',
-    meter: { reset: 6000, max: 25000, rate1: { coinsPer: 4, amount: 1 }, rate1Limit: 8000, rate2: { coinsPer: 8, amount: 1 } }
+    meter: { reset: 6000, max: 25000, rate1: { coinsPer: 50, amount: 1 }, rate1Limit: 8000, rate2: { coinsPer: 100, amount: 1 } }
   },
   history: 'Replica of the 1979 Bally Series E Model E-1203 dollar multiplier (per Bally Parts Catalog 7050). '
     + 'Four reels of 25 uniform stops, "Play One to Three Dollars" — pays multiply with coins, '

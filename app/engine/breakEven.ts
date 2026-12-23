@@ -4,6 +4,7 @@
 // grows), so two exact evaluations pin the line: rtp(0) and rtp(reset).
 import type { MachineDef } from './types'
 import { exactRtp } from './exactRtp'
+import { feedProgressive, initProgressiveState } from './progressive'
 
 export interface BreakEvenMeter {
   /** meter value (credits) where max-coin RTP = 100% */
@@ -49,5 +50,46 @@ export function breakEvenMeter(def: MachineDef): BreakEvenMeter | null {
     maxCredits: max,
     rtpAtMax: rtp0 + slope * max,
     reachable: meterCredits <= max
+  }
+}
+
+export interface LiveMeterStats {
+  /** max-coin RTP over endless play with the meter growing and resetting */
+  longRunRtp: number
+  /** share of max-coin spins made with the meter at or above break-even */
+  shareAboveBreakEven: number
+}
+
+/**
+ * What the machine returns when its meter is LIVE, not frozen at reset (the
+ * exact report's convention). Between hits the meter is a deterministic
+ * function of the spin count, so the average jackpot is a plain sum over
+ * "still not hit after n spins", walked with the real feed controller.
+ * Null for machines without one max-coin meter (the dual Bally alternates two).
+ */
+export function liveMeterStats(def: MachineDef): LiveMeterStats | null {
+  if (def.progressive === null || def.progressive.kind === 'dual') return null
+  const reset = def.progressive.kind === 'single' ? def.progressive.meter.reset : def.progressive.reset
+  const coins = def.maxCoins
+  const base = exactRtp(def, { coins })
+  const top = base.breakdown.find(b => b.entryId === def.topAwardEntryId)
+  if (top === undefined || !(top.probability > 0)) return null
+  const p = top.probability
+  const breakEven = reset + (1 - base.rtpPerCoin) * coins / p
+  const state = initProgressiveState(def.progressive)
+  let alive = 1
+  let avgJackpot = 0
+  let above = 0
+  while (alive > 1e-10) {
+    feedProgressive(def, state, 'before', coins)
+    const meter = state.kind === 'dual' ? 0 : state.value
+    avgJackpot += alive * p * meter
+    if (meter >= breakEven) above += alive * p
+    feedProgressive(def, state, 'after', coins)
+    alive *= 1 - p
+  }
+  return {
+    longRunRtp: base.rtpPerCoin + (avgJackpot - reset) * p / coins,
+    shareAboveBreakEven: above
   }
 }
