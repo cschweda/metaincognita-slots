@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.25.0] - Unreleased
+## [0.25.0] - 2026-12-23
 
 ### Added
 - A **Stats** button beside X-ray and PAR sheet on every machine. It lists every
@@ -11,7 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   top. A pay smaller than the bet counts as lost, and it tells you how many of
   those there were. Temple of Gold's free spins are counted too.
 
-## [0.24.1] - Unreleased
+## [0.24.1] - 2026-12-23
 
 ### Changed
 - Every machine now grows to fill a big screen, not only the newest ones.
