@@ -4,7 +4,7 @@
 export const MAX_PARTICLES = 320
 
 interface Particle {
-  kind: 'coin' | 'ember' | 'fire'
+  kind: 'coin' | 'ember' | 'fire' | 'spark'
   x: number
   y: number
   vx: number
@@ -13,6 +13,7 @@ interface Particle {
   life: number
   decay: number
   size: number
+  color?: string
 }
 
 export class Particles {
@@ -43,6 +44,15 @@ export class Particles {
     }
   }
 
+  /** One firework: a ring of sparks that hang, fall and fade. */
+  firework(x: number, y: number, color: string, n = 34): void {
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2
+      const v = (i % 2 ? 4.6 : 2.8) + Math.random() * 0.8
+      this.add({ kind: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, gravity: 0.05, life: 1, decay: 0.014, size: 2.4, color })
+    }
+  }
+
   step(dt: number, floor: number): void {
     for (const p of this.pool) {
       p.x += p.vx * dt
@@ -70,7 +80,7 @@ export class Particles {
       } else {
         c.globalCompositeOperation = 'lighter'
         const r = p.kind === 'fire' ? p.size * (1.4 - p.life * 0.6) : p.size
-        disc(p.x, p.y, r, r, p.kind === 'ember' ? '#ffb347' : p.life > 0.6 ? '#ffcf3f' : '#ff4a1f')
+        disc(p.x, p.y, r, r, p.color ?? (p.kind === 'ember' ? '#ffb347' : p.life > 0.6 ? '#ffcf3f' : '#ff4a1f'))
         c.globalCompositeOperation = 'source-over'
       }
     }

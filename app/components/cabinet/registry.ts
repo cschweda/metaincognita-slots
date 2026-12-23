@@ -13,6 +13,10 @@ const CABINETS: Record<string, CabinetEntry> = {
   'dragons-hoard': {
     component: defineAsyncComponent(() => import('./dragons-hoard/DragonsHoardCabinet.vue')),
     backdrop: 'linear-gradient(#1a0a5e, #14053a 900px)'
+  },
+  'wonder-wheel': {
+    component: defineAsyncComponent(() => import('./wonder-wheel/WonderWheelCabinet.vue')),
+    backdrop: 'linear-gradient(#0a0638, #14052e 900px)'
   }
 }
 

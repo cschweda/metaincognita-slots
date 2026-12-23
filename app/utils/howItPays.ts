@@ -15,5 +15,11 @@ export function howItPays(def: MachineDef): HowItPays | null {
       paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]
     }
   }
+  if (def.family === 'wheel') {
+    return {
+      sentence: `Only the center line counts. At ${def.maxCoins} coins, a WHEEL there on the last reel wins one free turn of the big wheel, for the prize it stops on.`,
+      paths: [[1, 1, 1], [1, 1, 1]]
+    }
+  }
   return null
 }

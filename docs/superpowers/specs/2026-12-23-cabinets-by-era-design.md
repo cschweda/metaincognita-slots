@@ -104,12 +104,19 @@ shows still pictures. The sentence is announced to screen readers.
 
 ## Order
 
-1. The kit and Dragon's Hoard.
-2. Series E 3-Line, then the Multiplier.
-3. Floor cards: each shows its machine's own art.
-4. Canal Royale, Thunder Vault, Ruby of Gargoyle (with the new board).
-5. Wonder Wheel, Temple of Gold.
-6. Diamond Doubler, Sevens Ablaze, Stock Rush.
+Changed by the owner on 2026-12-23: the modern machines come first ("I want the
+look to feel like you're walking into a casino and seeing all the weird,
+brightly lit, flashy slots"), and vintage stays vintage.
+
+1. The kit and Dragon's Hoard. Built.
+2. Wonder Wheel: a neon fairground at night, with the big wheel always on show.
+3. Canal Royale, Thunder Vault, Ruby of Gargoyle (with the new hold & spin board).
+4. Temple of Gold.
+5. The floor: a walk into the casino, each machine lit up in its own art.
+6. Three new machines, each with its own design and exact math first: collection
+   pots, a building game, a giant character.
+7. Diamond Doubler, Sevens Ablaze, Stock Rush.
+8. Series E 3-Line, Series E Multiplier (vintage).
 
 One PR into `staging` per step. The owner sees each on its free preview.
 `main` moves only on "ship".

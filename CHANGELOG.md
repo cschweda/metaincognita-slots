@@ -12,11 +12,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   spin at least returns its cost, and always says what a spin did: "Paid 2 on a
   25 bet. You're down 23." First of the cabinets redrawn to look like their era;
   no odds or pays changed.
-- **How this pays**, a button that demonstrates 243 ways on the reels without
-  spinning or betting.
+- **Wonder Wheel has a full cabinet too**: a fairground at night with a turning
+  Ferris wheel, a running roller coaster and fireworks. The 24-wedge wheel is
+  always on show, and swings to center stage when a spin wins a turn. A line
+  beside it says what the equal-looking wedges hide: MEGA is 1 in 582 turns.
+- **How this pays**, a button that demonstrates how each of these machines pays on
+  its own reels, without spinning or betting.
 
 ### Changed
-- On Dragon's Hoard the reels now fall from the top, as on a real video slot.
+- On these two machines the reels now fall from the top.
+
+### Fixed
+- Wonder Wheel's prize fanfare plays when the wheel stops; it had gone silent.
 
 ## [0.17.1] - 2026-12-18
 

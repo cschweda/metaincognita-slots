@@ -3,9 +3,11 @@
      wins all come from the store and engine. -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import CabinetDeck from '~/components/cabinet/CabinetDeck.vue'
 import CabinetReel from '~/components/cabinet/CabinetReel.vue'
 import CabinetStage from '~/components/cabinet/CabinetStage.vue'
 import { useHeldOutcome } from '~/composables/useHeldOutcome'
+import { usePayDemo } from '~/composables/usePayDemo'
 import { useReelSpin } from '~/composables/useReelSpin'
 import { useReelSymbols } from '~/composables/useReelSymbols'
 import { useSpinControls } from '~/composables/useSpinControls'
@@ -13,9 +15,10 @@ import { useStageLoop } from '~/composables/useStageLoop'
 import type { SpinOutcome, VideoMachineDef } from '~/engine'
 import { useSlotsStore } from '~/stores/slots'
 import { cabinetMessage } from '~/utils/cabinetMessage'
-import { formatCents, formatCredits } from '~/utils/format'
+import { formatCredits } from '~/utils/format'
 import { howItPays } from '~/utils/howItPays'
 import { Particles } from '~/utils/particles'
+import { sizedContext } from '~/utils/sizedContext'
 import { summariseWins } from '~/utils/winLines'
 import { DRAGON_DEFS, DRAGON_FACE, DRAGON_SYMBOLS } from './art'
 import { dragonHeadAt, drawDragonBody } from './dragon'
@@ -31,7 +34,7 @@ const REELS = 5
 const store = useSlotsStore()
 const def = computed(() => store.currentDef as VideoMachineDef | null)
 const { labelFor } = useReelSymbols(def)
-const { canSpin, inFeature, spin } = useSpinControls()
+const { canSpin, inFeature } = useSpinControls()
 
 // ── reels ──
 const grid = computed<string[][]>(() => {
@@ -110,7 +113,7 @@ const signs = computed(() => {
 
 // ── How this pays: a demonstration that never touches the game ──
 const how = computed(() => def.value === null ? null : howItPays(def.value))
-const demoStep = ref<number | null>(null)
+const { step: demoStep, toggle: toggleDemo } = usePayDemo(() => how.value?.paths.length ?? 0)
 const demoPath = computed(() => demoStep.value === null ? null : how.value?.paths[demoStep.value] ?? null)
 /** The demo stands dragons on its path, so what lights up really does match. */
 const shownStrips = computed(() => {
@@ -118,27 +121,8 @@ const shownStrips = computed(() => {
   if (path === null) return strips.value
   return strips.value.map((strip, reel) => strip.map((sym, row) => path[reel] === row ? 'DR' : sym === 'DR' || sym === 'WD' ? 'TT' : sym))
 })
-let demoTimer: ReturnType<typeof setInterval> | undefined
-function stopDemo(): void {
-  clearInterval(demoTimer)
-  demoStep.value = null
-}
-function toggleDemo(): void {
-  if (demoStep.value !== null) return stopDemo()
-  if (store.spinning || how.value === null) return
-  demoStep.value = 0
-  if (reduced.value) return // a still picture until it is closed
-  demoTimer = setInterval(() => {
-    const next = (demoStep.value ?? 0) + 1
-    if (next >= (how.value?.paths.length ?? 0) * 2) stopDemo()
-    else demoStep.value = next % how.value!.paths.length
-  }, 1500)
-}
 watch(() => store.spinning, (s) => {
-  if (s) {
-    stopDemo()
-    big.value = null
-  }
+  if (s) big.value = null
 })
 const demoLine = computed(() => demoPath.value?.map((row, reel) => `${reel * 175.4 + 84},${row * CELL + CELL / 2}`).join(' ') ?? '')
 
@@ -148,22 +132,9 @@ const backEl = ref<HTMLCanvasElement | null>(null)
 const frontEl = ref<HTMLCanvasElement | null>(null)
 let head: HTMLImageElement | null = null
 
-/** Sharp on dense screens without quadrupling the work. */
-function sized(el: HTMLCanvasElement | null, w: number, h: number): CanvasRenderingContext2D | null {
-  const c = el?.getContext('2d') ?? null
-  if (el === null || c === null) return null
-  const k = Math.min(1.5, window.devicePixelRatio || 1)
-  if (el.width !== w * k) {
-    el.width = w * k
-    el.height = h * k
-  }
-  c.setTransform(k, 0, 0, k, 0, 0)
-  return c
-}
-
 const { reduced, redraw } = useStageLoop(frontEl, (t, dt) => {
-  const back = sized(backEl.value, WIDE.w, WIDE.h + 60)
-  const front = sized(frontEl.value, FRONT.w, FRONT.h)
+  const back = sizedContext(backEl.value, WIDE.w, WIDE.h + 60)
+  const front = sizedContext(frontEl.value, FRONT.w, FRONT.h)
   if (back === null || front === null) return
   back.clearRect(0, 0, WIDE.w, WIDE.h + 60)
   drawDragonBody(back, t)
@@ -191,7 +162,7 @@ const { reduced, redraw } = useStageLoop(frontEl, (t, dt) => {
 })
 
 onMounted(() => {
-  const scene = sized(sceneEl.value, SCENE.w, SCENE.h)
+  const scene = sizedContext(sceneEl.value, SCENE.w, SCENE.h)
   if (scene !== null) {
     scene.translate(-SCENE.x, -SCENE.y)
     paintScene(scene)
@@ -203,7 +174,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearTimeout(bigTimer)
-  clearInterval(demoTimer)
   particles.clear()
 })
 </script>
@@ -297,51 +267,17 @@ onBeforeUnmount(() => {
         <span>{{ big }}</span>
       </div>
 
-      <div class="dh-deck">
-        <div class="dh-lcd is-credits">
-          <small>Credits · 1¢ each</small>
-          <b>{{ formatCredits(store.shownCreditBalance) }}</b>
-          <i>{{ formatCents(store.shownBankrollCents) }}</i>
-        </div>
-        <div class="dh-lcd is-bet">
-          <small>Bet</small>
-          <b>{{ inFeature && !store.spinning ? 'FREE' : store.currentBet }}</b>
-        </div>
-        <div class="dh-say">
-          <p data-test="message">
-            {{ message }}
-          </p>
-          <p
-            v-if="winNames"
-            class="dh-names"
-          >
-            {{ winNames }}
-          </p>
-          <button
-            type="button"
-            class="dh-how"
-            :aria-pressed="demoStep !== null"
-            :disabled="store.spinning"
-            data-test="how"
-            @click="toggleDemo"
-          >
-            {{ demoStep === null ? 'How this pays' : 'Got it' }}
-          </button>
-        </div>
-        <div class="dh-lcd is-paid">
-          <small>Paid</small>
-          <b data-test="paid">{{ paid }}</b>
-        </div>
-        <button
-          type="button"
-          class="dh-spin"
-          :disabled="!canSpin"
-          data-test="spin"
-          @click="spin"
-        >
-          {{ inFeature && !store.spinning ? 'FREE SPIN' : 'SPIN' }}
-        </button>
-      </div>
+      <CabinetDeck
+        class="dh-deck"
+        :compact="compact"
+        :message="message"
+        :names="winNames"
+        :paid="paid"
+        :free="inFeature && !store.spinning"
+        :spin-label="inFeature && !store.spinning ? 'FREE SPIN' : 'SPIN'"
+        :demo-open="demoStep !== null"
+        @how="toggleDemo"
+      />
       <div
         class="dh-explain"
         role="status"
@@ -389,20 +325,7 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: no-preference) { .dh-big { animation: dh-big 2.4s both; } }
 @keyframes dh-big { 0% { opacity: 0; transform: scale(.2); } 18% { opacity: 1; transform: scale(1.15); } 28%, 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.2); } }
 
-.dh-deck { position: absolute; left: 150px; right: 150px; bottom: 12px; height: 112px; z-index: 7; display: flex; align-items: center; gap: 14px; padding: 0 24px; border: 3px solid #ffcf5a; border-radius: 26px 26px 40px 40px; background: linear-gradient(#5b2a9c, #2a0c58 55%, #15042f); box-shadow: inset 0 3px 0 #fff6, 0 0 40px #a13cff99; }
-.dh-lcd { min-width: 104px; padding: 7px 14px; border: 2px solid #b37bff; border-radius: 12px; background: #0b0220; box-shadow: inset 0 0 14px #a13cff88; white-space: nowrap; }
-.dh-lcd small { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #d9c4ff; }
-.dh-lcd b { display: block; font: 24px/1.15 Bungee, sans-serif; color: #ffe45c; }
-.dh-lcd i { display: block; font: 12px/1.2 system-ui, sans-serif; color: #d9c4ff; }
-.dh-say { flex: 1; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-.dh-names { font-size: 13px; font-weight: 600; color: #ffe45c; }
-.dh-how { margin-top: 4px; padding: 2px 14px; border: 1px solid #ffcf5a; border-radius: 99px; background: #2a0c58; color: #ffe9b0; font-size: 13px; font-weight: 600; }
-.dh-spin { flex: none; width: 124px; height: 124px; margin-top: -34px; border: 6px solid #fff0a0; border-radius: 50%; font: 25px/1 Bungee, sans-serif; color: #fff; text-shadow: 0 2px 0 #5a0012; background: radial-gradient(circle at 38% 8%, #ff9a7a, #cf1a25 28%, #90001a 80%); box-shadow: 0 8px 0 #5a0012, 0 0 34px #ff4a2f, inset 0 5px 10px #fff9; }
-.dh-spin:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 #5a0012; }
-.dh-spin:disabled { filter: saturate(.45) brightness(.8); }
-.dh button { cursor: pointer; }
-.dh button:disabled { cursor: default; }
-.dh button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.dh-deck { position: absolute; left: 150px; right: 150px; bottom: 12px; z-index: 7; }
 .dh-explain { position: absolute; left: 190px; right: 190px; top: 80px; z-index: 6; }
 .dh-explain p { padding: 12px 20px; border: 2px solid #ffcf5a; border-radius: 14px; background: #15042f; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 
@@ -415,12 +338,6 @@ onBeforeUnmount(() => {
 .is-compact .dh-layer { left: -93px; top: 116px; transform: scale(.52); transform-origin: 0 0; }
 .is-compact .dh-front { left: -217.8px; } /* -93 - 240 x .52 */
 .is-compact .dh-big { top: 290px; font-size: 62px; }
-.is-compact .dh-deck { left: 6px; right: 6px; bottom: 8px; height: 270px; display: grid; grid-template-columns: 1fr .8fr 1fr; grid-template-rows: auto 1fr auto; gap: 8px; padding: 12px; border-radius: 22px; }
-.is-compact .dh-lcd { min-width: 0; padding: 6px 10px; }
-.is-compact .dh-lcd small, .is-compact .dh-lcd i { font-size: 13px; letter-spacing: 0; }
-.is-compact .dh-say { grid-column: 1 / 3; grid-row: 2 / 4; align-self: center; font-size: 19px; }
-.is-compact .dh-names, .is-compact .dh-how { font-size: 16px; }
-.is-compact .dh-how { margin-top: 8px; padding: 8px 18px; }
-.is-compact .dh-spin { grid-column: 3; grid-row: 2 / 4; justify-self: center; align-self: center; margin: 0; width: 132px; height: 132px; }
+.is-compact .dh-deck { left: 6px; right: 6px; bottom: 8px; height: 270px; }
 .is-compact .dh-explain { left: 10px; right: 10px; top: 62px; }
 </style>
