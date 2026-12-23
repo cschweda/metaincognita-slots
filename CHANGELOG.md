@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.25.1] - Unreleased
+## [0.25.1] - 2026-12-23
 
 ### Security
 - Every dependency moved to its newest release within the same major version
