@@ -55,5 +55,5 @@ export const WHEEL_SYMBOLS: Record<string, string> = {
     + range(12).map(i => `<circle cx="${polar(42, i * 30 + 15, 50, 47).split(' ')[0]}" cy="${polar(42, i * 30 + 15, 50, 47).split(' ')[1]}" r="1.800" fill="#fffbe0"/>`).join('')
     + '<circle cx="50" cy="47" r="39" fill="url(#ww-shine)"/>'
     + '<path d="M2 62h96l-6 13 6 13H2l6-13z" fill="url(#ww-red)" stroke="#fff3a0" stroke-width="2.500"/><text x="50" y="82.500" text-anchor="middle" font-family="Bungee" font-size="20" fill="#fff" textLength="74" lengthAdjust="spacingAndGlyphs">WHEEL</text>'),
-  BL: '<path d="M50 42l8 8-8 8-8-8z" fill="#b9a3e0" opacity=".55"/>'
+  BL: '<text x="50" y="76" text-anchor="middle" font-family="Bungee" font-size="12" fill="#7d6ba6">NO PRIZE</text>'
 }

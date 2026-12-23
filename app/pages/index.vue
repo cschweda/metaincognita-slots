@@ -4,6 +4,8 @@ import { useSlotsStore } from '~/stores/slots'
 import { FEATURED_ID, FLOOR } from '~/machines'
 import { formatCents } from '~/utils/format'
 import { isFreePlay } from '~/utils/freePlay'
+import CasinoRoom from '~/components/floor/CasinoRoom.vue'
+import { FLOOR_ART, type Era } from '~/components/floor/floorArt'
 
 const store = useSlotsStore()
 
@@ -18,29 +20,26 @@ function endSession() {
   store.resetSession()
 }
 
-const FAMILY_ORDER = ['wheel', 'cascade', 'video', 'stepper', 'bally-em', 'pachislo'] as const
-const FAMILY_HEADING: Record<string, string> = {
-  'wheel': 'Wheel bonus (1996 lineage)',
-  'cascade': 'Cascade (tumble)',
-  'video': 'Video slots',
-  'stepper': 'Telnaes steppers (1984)',
-  'bally-em': 'Vintage Bally Series E (1979)',
-  'pachislo': 'Pachislo skill-stop'
-}
+// The floor is laid out by look, the way a casino mixes them: big bright
+// screens first, polished classics next, the old-timers in their own corner.
+const ZONES: { era: Era, heading: string, about: string }[] = [
+  { era: 'modern', heading: 'The bright lights', about: 'Today\'s video slots: big screens, big characters, bonus rounds.' },
+  { era: 'classic', heading: 'Classics with a shine', about: 'Spinning reels, sevens and bars, from the 1980s on.' },
+  { era: 'vintage', heading: 'The vintage corner', about: '1979 machines, faded and scratched.' }
+]
 
 // The revolving Featured headliner (curated in machines/index.ts). The grid
 // lists everything EXCEPT the current headliner — a resting former headliner
-// (e.g. Temple) rejoins the grid under its family group.
+// (e.g. Temple) rejoins the grid in its zone.
 //
 // BOTH render whether or not a session is open: the whole floor is a showroom
 // you can walk cold. The bankroll is dialed on the way INTO a betting cabinet
 // (store.enterMachine), not at the door — so nothing hides behind the gate.
 const featured = computed(() => FLOOR.find(def => def.id === FEATURED_ID) ?? null)
-const groups = computed(() => FAMILY_ORDER.map(family => ({
-  family,
-  heading: FAMILY_HEADING[family]!,
-  machines: FLOOR.filter(def => def.family === family && def.id !== FEATURED_ID)
-})).filter(group => group.machines.length > 0))
+const zones = computed(() => ZONES.map(zone => ({
+  ...zone,
+  machines: FLOOR.filter(def => def.id !== FEATURED_ID && (FLOOR_ART[def.id]?.era ?? 'classic') === zone.era)
+})).filter(zone => zone.machines.length > 0))
 
 // The walk-up machine — named in the free-play pointer so the copy can't drift
 // from whichever machine is actually free.
@@ -48,13 +47,14 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
 </script>
 
 <template>
-  <div class="floor-page min-h-screen">
-    <div class="px-4 py-8 max-w-[1100px] mx-auto space-y-8">
-      <div class="text-center space-y-2">
-        <h1 class="floor-title text-5xl font-bold tracking-tight">
+  <div class="floor-page">
+    <CasinoRoom />
+    <div class="relative px-4 py-8 max-w-[1240px] mx-auto space-y-8">
+      <div class="sign">
+        <h1 class="sign-title">
           SLOTS SIMULATOR
         </h1>
-        <p class="text-neutral-400 text-sm">
+        <p>
           Eleven machines — ten you bet, one you can't lose. Every number computed, never asserted — flip the X-ray on and see the guts.
         </p>
       </div>
@@ -89,7 +89,7 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
       <!-- Seated player: the running session bar -->
       <div
         v-else
-        class="flex items-center justify-between rounded-xl bg-neutral-900/70 border border-neutral-800 px-4 py-2.5"
+        class="session"
       >
         <div class="text-sm">
           <span class="text-neutral-400">Bankroll </span>
@@ -156,7 +156,7 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
       />
 
       <template v-if="store.phase === 'floor' && freePlayTrainer">
-        <p class="text-center text-sm text-neutral-400">
+        <p class="floor-note">
           {{ freePlayTrainer.name }} is <span class="text-amber-300">free play</span> — walk up, no bankroll needed.
           New to slots? Start with the
           <NuxtLink
@@ -167,27 +167,29 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
         <FloorBankrollSetup />
       </template>
 
-      <h2 class="floor-title text-2xl font-bold tracking-widest pt-2">
-        CHOOSE YOUR MACHINE
+      <h2 class="neon text-center">
+        Choose your machine
       </h2>
       <p
         v-if="store.phase === 'floor'"
-        class="text-center text-sm text-neutral-400 -mt-4"
+        class="floor-note"
       >
         Every machine is open. Walking into a betting cabinet starts your session at the bankroll set above.
       </p>
 
       <section
-        v-for="group in groups"
-        :key="group.family"
-        class="space-y-3"
+        v-for="zone in zones"
+        :key="zone.era"
+        class="zone"
+        :class="`is-${zone.era}`"
       >
-        <h3 class="text-xs uppercase tracking-widest text-neutral-400">
-          {{ group.heading }}
-        </h3>
+        <div class="zone-sign">
+          <h3>{{ zone.heading }}</h3>
+          <p>{{ zone.about }}</p>
+        </div>
         <div class="floor-grid">
           <FloorMachineCard
-            v-for="def in group.machines"
+            v-for="def in zone.machines"
             :key="def.id"
             :def="def"
           />
@@ -198,38 +200,30 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
 </template>
 
 <style scoped>
-/* ── Vegas-kitsch floor backdrop + neon header ── */
-.floor-page {
-  background:
-    radial-gradient(900px 500px at 15% -10%, rgba(255, 124, 74, .12), transparent 60%),
-    radial-gradient(900px 500px at 85% -10%, rgba(56, 232, 255, .12), transparent 60%),
-    linear-gradient(180deg, #0a0f1c, #05070d);
+.floor-page { position: relative; min-height: 100%; background: #1a0838; }
+.sign { width: fit-content; max-width: 100%; margin-inline: auto; padding: 22px 38px 18px; text-align: center; color: #fff; border: 7px dotted #ffe9a0; border-radius: 30px; background: radial-gradient(circle at 50% 0, #a0186a, #2a0a48 75%); box-shadow: 0 0 0 7px #ff3a9a, 0 0 70px #ff3a9a; }
+.sign-title { font: clamp(34px, 6.4vw, 76px)/1 Bungee, sans-serif; background: linear-gradient(#fffde0, #ffd23f 42%, #ff9a3a 60%, #fff0a0 78%, #ff8ac8); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #4a0030) drop-shadow(0 0 20px #ff5a9a); }
+.sign p { max-width: 62ch; margin: 10px auto 0; font-size: 15px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+.session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px; border: 3px solid #ffd24a; border-radius: 20px; background: #12062eee; box-shadow: 0 0 26px #ffd23f55; }
+.floor-note { width: fit-content; max-width: 100%; margin-inline: auto; padding: 9px 20px; border-radius: 20px; background: #12062ee6; color: #f0e6ff; font-size: 14px; text-align: center; }
+.neon { font: clamp(26px, 4vw, 44px)/1.1 Bungee, sans-serif; color: #fff; text-transform: uppercase; text-shadow: 0 0 6px #ff5ab4, 0 0 18px #ff3a9a, 0 0 42px #ff3a9a, 0 3px 0 #4a0030; }
+.zone { padding-top: 10px; }
+.zone-sign { width: fit-content; max-width: 100%; margin: 0 auto 26px; padding: 11px 30px 10px; text-align: center; color: #fff; border: 4px solid var(--tube); border-radius: 18px; background: #12062eee; box-shadow: 0 0 24px var(--tube), inset 0 0 18px color-mix(in srgb, var(--tube) 60%, transparent); }
+.zone-sign h3 { font: 25px/1.1 Bungee, sans-serif; text-transform: uppercase; text-shadow: 0 0 14px var(--tube); }
+.zone-sign p { margin-top: 4px; font-size: 14px; }
+.is-modern { --tube: #29e0ff; }
+.is-classic { --tube: #ff7a2a; }
+.is-vintage { --tube: #a8895a; }
+.is-vintage .zone-sign { background: #2a1c12; box-shadow: none; }
+.is-vintage .zone-sign h3 { color: #ecdcb0; text-shadow: none; }
+.floor-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 28px; }
+.floor-grid > * { flex: 0 1 370px; }
+@media (max-width: 640px) {
+  .sign { padding: 16px 14px 14px; border-width: 5px; }
+  .floor-grid > * { flex-basis: 100%; }
 }
-
-.floor-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+@media (prefers-reduced-motion: no-preference) {
+  .sign { animation: sign-chase 1.1s steps(2, jump-none) infinite alternate; }
 }
-@media (min-width: 640px) { .floor-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 980px) { .floor-grid { grid-template-columns: repeat(3, 1fr); } }
-
-.floor-title {
-  font-family: 'Bungee', sans-serif;
-  text-align: center;
-  letter-spacing: 2px;
-  background: linear-gradient(180deg, #fff6c8, #ffd24a 45%, #b8860b);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 16px rgba(255, 210, 74, .5));
-  animation: floor-glow 2.4s ease-in-out infinite alternate;
-}
-@keyframes floor-glow {
-  from { filter: drop-shadow(0 0 8px rgba(255, 210, 74, .35)); }
-  to   { filter: drop-shadow(0 0 22px rgba(255, 210, 74, .8)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .floor-title { animation: none; }
-}
+@keyframes sign-chase { from { border-color: #ffe9a0; } to { border-color: #8af0ff; } }
 </style>
