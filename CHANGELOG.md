@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.24.1] - Unreleased
+
+### Changed
+- Every machine now grows to fill a big screen, not only the newest ones.
+- On computers and tablets, every machine leaves a margin, so its background
+  always shows around it. The two 1979 Ballys no longer run off the bottom.
+
 ## [0.24.0] - 2026-12-23
 
 ### Added

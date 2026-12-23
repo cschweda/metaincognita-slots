@@ -175,7 +175,6 @@ onBeforeUnmount(() => {
     v-slot="{ compact }"
     :wide="WIDE"
     :compact="COMPACT"
-    :max-scale="1.6"
   >
     <div
       class="by"
@@ -391,7 +390,7 @@ onBeforeUnmount(() => {
 .by-front { left: calc(50% - 880px); top: 0; width: 1760px; height: 860px; z-index: 9; pointer-events: none; }
 
 /* the cabinet itself: wood cheeks, chrome rails */
-.by-body { position: absolute; left: 216px; width: 848px; top: 72px; bottom: -40px; border-radius: 46px 46px 6px 6px; border: 13px solid; border-image: none; border-color: #d8cfb9 #6d6554 #6d6554 #e9e1cb; background: linear-gradient(90deg, #0009, #0000 7%, #fff2 12%, #0000 18%, #0000 80%, #0007), var(--body); box-shadow: 0 30px 80px #000d, inset 0 0 60px #000a; }
+.by-body { position: absolute; left: 216px; width: 848px; top: 72px; bottom: -24px; border-radius: 46px 46px 6px 6px; border: 13px solid; border-image: none; border-color: #d8cfb9 #6d6554 #6d6554 #e9e1cb; background: linear-gradient(90deg, #0009, #0000 7%, #fff2 12%, #0000 18%, #0000 80%, #0007), var(--body); box-shadow: 0 30px 80px #000d, inset 0 0 60px #000a; }
 .by-lamp { position: absolute; left: 600px; top: -22px; width: 80px; height: 52px; border-radius: 26px 26px 4px 4px; background: linear-gradient(90deg, #fff5, #0000 30%, #0004), linear-gradient(#8a2a1a, #4d120a); box-shadow: 0 8px 0 #8d8471; }
 .is-ahead .by-lamp { background: linear-gradient(90deg, #fff8, #0000 40%), linear-gradient(#ffe08a, #ff6a2a); box-shadow: 0 8px 0 #8d8471, 0 0 70px 26px #ff8a2acc; }
 

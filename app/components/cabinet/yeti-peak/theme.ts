@@ -9,7 +9,6 @@ export const YETI_PEAK_THEME: VideoTheme = {
   name: 'Yeti Peak',
   defs: YETI_DEFS,
   symbols: YETI_SYMBOLS,
-  maxScale: 1.6,
   demo: { star: 'PE', plain: 'JJ', clear: ['WD', 'SG'] },
   signs: def => [
     { tone: 'blue', label: 'Giant symbol, 3 × 3', value: `1 IN ${(def.giant?.denom ?? 0) / (def.giant?.numer ?? 1)}` },
