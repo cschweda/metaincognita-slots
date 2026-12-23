@@ -20,7 +20,9 @@ const FLOOR_MUTE_KEY = 'slots-floor-muted'
 // Machine sounds and the casino floor each have their own volume, and share one
 // limiter: loud, like standing in front of the real thing, without distorting.
 const MACHINE_GAIN = 4.6
-const FLOOR_GAIN = 0.7
+// The machine in front of you sits a little above the crowd. Every sound was
+// measured against the recording at these two levels.
+const FLOOR_GAIN = 0.55
 let machineBus: GainNode | null = null
 let floorBus: GainNode | null = null
 /** where the sound being made right now goes; see playInto */
@@ -329,13 +331,14 @@ const PENT = [523.25, 587.33, 698.46, 783.99, 880, 1046.5, 1318.5, 1760]
 
 /** Reels spin up. */
 export function sfxWhirr(): void {
-  tone(140, 0.18, 0.05, 'sawtooth')
-  tone(210, 0.5, 0.04, 'sawtooth')
+  tone(140, 0.18, 0.1, 'sawtooth')
+  tone(210, 0.5, 0.08, 'sawtooth')
 }
 
 /** A reel stops / a UI click. */
 export function sfxClick(): void {
-  noiseBurst(0.05, 0.18, 'bandpass', 2200, 6)
+  noiseBurst(0.05, 0.6, 'bandpass', 2200, 2)
+  tone(1400, 0.05, 0.3, 'triangle')
 }
 
 /** A win at the given 1-based chain level — pentatonic chime + coin clink. */
@@ -353,8 +356,8 @@ export function sfxShatter(): void {
 
 /** New symbols drop in. */
 export function sfxDrop(): void {
-  tone(90, 0.12, 0.12, 'triangle')
-  noiseBurst(0.06, 0.08, 'lowpass', 600, 1, 0.02)
+  tone(90, 0.12, 0.3, 'triangle')
+  noiseBurst(0.06, 0.25, 'lowpass', 600, 1, 0.02)
 }
 
 /** The Grand fanfare — an ascending pentatonic run, shortened under reduced-motion. */

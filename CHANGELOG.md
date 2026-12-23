@@ -12,6 +12,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Content-Security-Policy allows one inline script fewer: Nuxt UI no longer
   adds one while the page starts.
 
+### Changed
+- The machine is a little louder than the casino crowd, as it is when you stand in
+  front of one: the crowd drops slightly, and the reels turning and stopping and
+  Temple of Gold's falling symbols are louder. Reel stops on the modern machines
+  could barely be heard before.
+
 ### Fixed
 - The CSP smoke test fails when the site has no policy header. It used to pass,
   because with no policy there was nothing to break.
