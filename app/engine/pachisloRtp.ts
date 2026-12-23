@@ -63,6 +63,23 @@ export function pachisloBonusValues(def: PachisloMachineDef): PachisloBonusValue
   }
 }
 
+/**
+ * Average tokens a PAID game costs. A normal game takes the full bet, but the
+ * bonus games inside a REG or BIG take one token each, so counting every paid
+ * game at the full bet overstates what a session wagers.
+ */
+export function pachisloTokensPerPaidGame(def: PachisloMachineDef, oddsLevel = def.defaultOddsLevel): number {
+  const rates = def.oddsLevels[oddsLevel - 1]!
+  const b = pachisloBonusValues(def)
+  const normal = 1 - def.baseRates.replay / 16384 // a replay hands you the next game free
+  const pReg = rates.reg / 16384
+  const pBig = rates.big / 16384
+  const jacGames = def.jac.perRound
+  const bigGames = def.bigRounds * jacGames + (def.bigRounds - 1) * interludeMoments(def).eGames
+  return (normal * def.maxCoins + pReg * b.regIn + pBig * b.bigIn)
+    / (normal + pReg * jacGames + pBig * bigGames)
+}
+
 export function pachisloExactRtp(def: PachisloMachineDef, opts: ExactRtpOptions = {}): ExactRtpReport {
   const tokens = opts.coins ?? def.maxCoins
   if (tokens !== def.maxCoins) {

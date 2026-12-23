@@ -91,18 +91,18 @@ onMounted(async () => {
       </template>
     </LearnSection>
 
-    <LearnSection title="Almost is engineered">
+    <LearnSection title="Almost can be engineered">
       <template #intuition>
         <p>
           Jackpot, jackpot, one row off. The near miss fires the same reward
           circuitry as a win — brain scans say almost-winning <em>feels</em> like
-          winning — and on weighted reels it is a placement choice, manufactured far
-          more often than chance while your odds never move. This floor detects and
-          announces its own near misses in the X-ray panel the moment they happen;
+          winning — and on weighted reels it can be a placement choice, made to show up
+          more often than chance while your odds never move. The X-ray panel calls out
+          near misses the moment they happen;
           <NuxtLink
             to="/learn/ldw-near-miss"
             class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >the LDW page counts them live</NuxtLink>, and
+          >the LDW page counts them live and shows which machines here do it</NuxtLink>, and
           <NuxtLink
             to="/learn/myths"
             class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
@@ -133,11 +133,11 @@ onMounted(async () => {
           <NuxtLink
             to="/learn/pachislo"
             class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >Stock Rush</NuxtLink> — you stop all three reels yourself, and it changes
-          nothing: a hidden flag lottery decided the game before your first press,
-          and the machine quietly slides your stop up to four symbols to enforce it.
-          Feeling in control keeps people playing; being in control was never on
-          offer. Flip the X-ray on any machine and watch the RNG draw happen —
+          >Stock Rush</NuxtLink> — you stop all three reels yourself, and no press can
+          win a prize the hidden flag lottery didn't draw before your first press; the
+          machine quietly slides your stop up to four symbols to enforce it. All your
+          aim decides is how soon a prize already drawn gets paid. Feeling in control
+          keeps people playing. Flip the X-ray on any machine and watch the RNG draw happen —
           before the reels finish moving.
         </p>
       </template>

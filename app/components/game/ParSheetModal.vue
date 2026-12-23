@@ -6,6 +6,7 @@ import { crashOdds } from '~/engine/blackjackReelRtp'
 import { bonusEv, bonusOdds } from '~/engine/lockReelRtp'
 import { pachisloBonusValues } from '~/engine/pachisloRtp'
 import { breakEvenMeter, liveMeterStats } from '~/engine/breakEven'
+import type { LiveMeterStats } from '~/engine/breakEven'
 import { formatCredits, formatOdds, formatPercent } from '~/utils/format'
 import type { ExactRtpReport, MachineDef } from '~/engine'
 import type { BallyEmMachineDef, VideoMachineDef } from '~/engine/types'
@@ -32,6 +33,7 @@ watch([() => props.open, def, tab], async ([open, d, t]) => {
   const token = ++reportToken
   if (!open || d === null || t !== 'math') return
   report.value = null
+  liveStats.value = null
   computing.value = true
   // Report hit frequency/volatility at the active line count for 'lines'
   // machines (currentBet); RTP/coin is unaffected. Pachislo is keyed by level.
@@ -42,11 +44,15 @@ watch([() => props.open, def, tab], async ([open, d, t]) => {
   if (token !== reportToken) return // tab/machine changed mid-compute
   report.value = result
   computing.value = false
+  if (d.progressive === null) return
+  const atMax = store.currentBet === d.maxCoins ? result : await exactRtpAsync(d, { coins: d.maxCoins })
+  if (token === reportToken) liveStats.value = liveMeterStats(d, atMax)
 }, { immediate: true })
 
 // Break-even meter (single-meter progressives): where max-coin play turns +EV.
 const breakEven = computed(() => def.value === null ? null : breakEvenMeter(def.value))
-const liveStats = computed(() => def.value === null || breakEven.value === null ? null : liveMeterStats(def.value))
+// Long-run stats with the meter growing, for every progressive on the floor.
+const liveStats = ref<LiveMeterStats | null>(null)
 const liveMeter = computed<number | null>(() => {
   const p = store.currentState?.progressive
   return p !== null && p !== undefined && (p.kind === 'percent' || p.kind === 'single') ? Math.floor(p.value) : null
@@ -558,21 +564,22 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
                 ({{ formatPercent(breakEven.rtpAtMax, 1) }} there): this machine never turns in the player's favor.
               </p>
               <p
-                v-if="liveStats"
-                data-test="long-run"
-              >
-                Long-run RTP at max coins, with the meter growing between hits:
-                <span class="font-mono text-amber-300">{{ formatPercent(liveStats.longRunRtp, 2) }}</span>.
-              </p>
-              <p
                 v-if="liveMeter !== null"
                 class="text-neutral-400"
               >
                 Meter now: <span class="font-mono text-neutral-200">{{ formatCredits(liveMeter) }}</span>
                 — {{ liveMeter >= breakEven.meterCredits ? 'above break-even' : `${formatCredits(Math.ceil(breakEven.meterCredits) - liveMeter)} short of break-even` }}.
-                The exact figures above use the reset value.
               </p>
             </div>
+            <p
+              v-if="liveStats"
+              data-test="long-run"
+              class="text-[11px] text-neutral-300"
+            >
+              The figures above freeze the jackpot at its starting value. Over endless play at max
+              coins, with the jackpot growing between hits, the RTP is
+              <span class="font-mono text-amber-300">{{ formatPercent(liveStats.longRunRtp, 2) }}</span>.
+            </p>
             <table class="w-full text-xs font-mono">
               <thead>
                 <tr class="text-neutral-400 text-left">

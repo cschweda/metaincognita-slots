@@ -35,12 +35,23 @@ const symbolRows = computed(() => Object.keys(def.paytable).map((sym) => {
 // The Grand trigger: 6+ Golden Idols on the initial 20-cell drop — exact.
 const idolP = computed(() => def.weights[def.idolSymbol]! / totalWeight)
 const grandOdds = computed(() => binomTail(cells, idolP.value, def.grandTrigger))
-const anyFirstDropPay = computed(() =>
-  // P(at least one symbol pays on the first drop) — union bound is close enough
-  // to show scale, but we can be honest: sum minus nothing (events are near-
-  // disjoint at minMatch 8 of 20 cells; at most two symbols can hold 8+ cells).
-  symbolRows.value.reduce((a, r) => a + r.hit8, 0)
-)
+/** Exact P(X >= k and Y >= k) for two symbols' counts among n cells. */
+function bothTail(n: number, p: number, q: number, k: number): number {
+  let sum = 0
+  for (let i = k; i <= n - k; i++) {
+    let c = 1
+    for (let j = 0; j < i; j++) c = c * (n - j) / (j + 1)
+    sum += c * p ** i * (1 - p) ** (n - i) * binomTail(n - i, q / (1 - p), k)
+  }
+  return sum
+}
+// P(at least one symbol pays on the first drop), exact: add the symbols up, then
+// take off the drops where two pay at once (three can't: 3 × 8 > 20 cells).
+const anyFirstDropPay = computed(() => {
+  const rows = symbolRows.value
+  return rows.reduce((a, r, i) =>
+    a + r.hit8 - rows.slice(i + 1).reduce((b, s) => b + bothTail(cells, r.p, s.p, def.minMatch), 0), 0)
+})
 </script>
 
 <template>
@@ -119,10 +130,11 @@ const anyFirstDropPay = computed(() =>
         <p class="text-neutral-400">
           Each cell draws independently with weight ÷ {{ totalWeight }}, so a symbol's
           first-drop count is <code>Binomial(n = {{ cells }}, p = weight/{{ totalWeight }})</code>
-          and the figures above are exact tail sums, computed at render time. Roughly
-          {{ formatOdds(anyFirstDropPay) }} first drops pays <em>something</em> before any
-          tumble — the tumbles (and the {{ formatPercent(0.355, 1) }}-ish overall hit rate
-          the PAR sheet reports) come from the chain.
+          and the figures above are exact tail sums, computed at render time. Together,
+          {{ formatPercent(anyFirstDropPay, 1) }} of first drops pay <em>something</em>. That
+          is also the machine's whole hit rate on the PAR sheet: a tumble can only follow a
+          drop that already paid. The chain doesn't make wins more frequent, it makes some of
+          them bigger.
         </p>
       </LearnDisclosure>
     </LearnSection>
@@ -159,7 +171,7 @@ const anyFirstDropPay = computed(() =>
           honest <strong>House Ledger</strong>: what a $1/spin player <em>would</em> have
           fed, won, and netted, in real dollars, settling toward the true RTP. A
           per-spin <strong>trick-exposer</strong> then names each result for what it is —
-          a genuine win, a loss disguised as a win, an engineered near miss, or a clean
+          a genuine win, a loss disguised as a win, a near miss (chance, here), or a clean
           loss. The spectacle stays; the loss is only ever a stated fact.
         </p>
       </template>

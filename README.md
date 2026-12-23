@@ -5,7 +5,7 @@
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.20.0-d4a847)
-![tests](https://img.shields.io/badge/tests-791%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-809%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -15,7 +15,7 @@ An educational slot machine simulator — part of the
 [Metaincognita](https://metaincognita.com) casino family (blackjack, hold'em,
 craps, roulette, video poker, pachinko, flameout and the PAO speed trainer). Play authentic
 machine archetypes, then see exactly what the casino never shows you: the
-reel strips, the Telnaes virtual-reel weights, the engineered near-misses,
+reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
 **Status: v0.20.0.** Eleven machines, X-ray mode, PAR sheets (each machine's
@@ -128,7 +128,7 @@ pnpm dev        # open http://localhost:3000
    Telnaes virtual-reel mechanics, hold-and-spin as an absorbing Markov chain,
    the Gargoyle's Eye additive multiplier, cascade/tumble math (Temple of
    Gold's branching process), the pachislo flag lottery + operator key
-   (exact RTP at all six settings), losses-disguised-as-wins and engineered
+   (exact RTP at all six settings), losses-disguised-as-wins and
    near misses (a 10,000-spin experiment run live in your browser), slot
    **myths** — due jackpots, hot and cold streaks — refuted by a 250,000-spin
    seeded experiment with streak-conditioned hit rates, the **psychology of
@@ -229,9 +229,10 @@ percentage-fed progressive.
 
 ## Pachislo (skill-stop)
 
-The lottery decides, the reels obey: flags stock and are never lost, control
-slips ≤ 4 stops, and an exhaustive 21³ check proves no win can land without a
-flag — so your timing changes *when*, never *how much*. Six operator odds
+The lottery decides, the reels obey: flags stock and wait, control slips ≤ 4
+stops, and an exhaustive 21³ check proves no win can land without a flag. In the
+long run your timing changes *when*, not *how much*; on a short visit, bonuses
+still waiting when you walk away are lost to you. Six operator odds
 levels straight from the manual's bands (65–67% up to 115–125%).
 
 ## Wheel (the 1996 topper)

@@ -6,7 +6,8 @@ describe('runLdwExperiment', () => {
     const r = runLdwExperiment()
     // Deterministic (mulberry32(20260703)): same numbers every run, every visit.
     expect(r.ldwShareOfWins).toBeCloseTo(0.6334, 3)
-    expect(r.wins).toBe(r.trueWins + r.ldw)
+    expect(r.wins).toBe(r.trueWins + r.evens + r.ldw)
+    expect(r.evens).toBeGreaterThan(0) // a pay of exactly the bet is not a profit
     expect(r.hitPct).toBeCloseTo(r.wins / LDW_PAID_SPINS, 10)
     expect(r.nearMissLosses).toBeGreaterThan(0)
     const again = runLdwExperiment()

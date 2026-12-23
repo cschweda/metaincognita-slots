@@ -47,6 +47,17 @@ describe('casino floor', () => {
     expect(says.map(d => d.id)).toEqual(['temple-of-gold'])
   })
 
+  it('Stock Rush is read at the operator setting its cabinet is turned to', () => {
+    const def = FLOOR.find(d => d.id === 'stock-rush')!
+    const store = useSlotsStore()
+    store.settings.xray = true
+    store.selectMachine('stock-rush')
+    const shown = () => mount(MachineCard, { props: { def } }).text()
+    expect(shown()).toContain('91.5013%')
+    store.setOddsLevel(1)
+    expect(shown()).toContain('66.0012%')
+  })
+
   it('draws the room with valid numbers', () => {
     const f = fakeContext()
     paintRoom(f.c)

@@ -3,9 +3,10 @@ import type { PachisloMachineDef } from '../engine/types'
 /**
  * 4th-generation pachislo archetype with a stock system (Pachislo How-To
  * Manual, 2006). The lottery — not the reels — decides every game; drawn
- * flags queue ("stock") and are NEVER lost: control slips reels up to 4 stops
+ * flags queue ("stock") and are never lost while you keep playing: control slips reels up to 4 stops
  * to land the front flag when the player's timing allows, and provably avoids
- * every win when no flag is pending. Player timing moves wins around in time;
+ * every win when no flag is pending. Player timing moves wins around in time
+ * (so a short visit can walk away from stocked ones);
  * the six operator odds levels move the RTP: L1 66.0012% .. L6 120.0028%,
  * every level inside the manual's published band (p.11).
  *
@@ -64,7 +65,7 @@ export const STOCK_RUSH: PachisloMachineDef = {
     + 'but a lottery decided the game before they spun. Flagged wins slip onto the line when your '
     + 'timing allows; missed flags stock and come back; unflagged reels provably cannot pay. The '
     + 'operator key switches six odds levels straight from the service manual: 66% robbery up to a '
-    + '120% loss-leader. Your fingers control WHEN — never HOW MUCH. Like all stock-era machines, '
+    + '120% loss-leader. Your fingers control WHEN, not HOW MUCH, if you stay to collect. Like all stock-era machines, '
     + 'the full 3-token bet is required: bonus flags are gated by max bet, which is why parlor '
     + 'practice never plays short.'
 }
