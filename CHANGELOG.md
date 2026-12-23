@@ -5,6 +5,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Temple of Gold has a full cabinet**: a jungle temple at sunset, with torches,
+  macaws and golden idols. Winning treasures shatter, the rest really fall, and a
+  stone tablet says what happened in plain words. It has its own **How this pays**.
+- Screenshots in the README.
+
+### Changed
+- The picture shown when someone shares a link is now the real casino floor.
+  `scripts/og-image.mjs` builds it from the site's own art.
+
+### Fixed
+- Temple of Gold no longer gives the result away: what a spin paid back shows
+  after the last piece lands, not when you press Spin.
+- Its near-miss message no longer says they are engineered. Here they are chance.
+- The Gold Bar is gold.
+
 ## [0.20.0] - 2026-12-23
 
 ### Added
