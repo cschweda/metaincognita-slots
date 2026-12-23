@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.25.0] - Unreleased
+
+### Added
+- A **Stats** button beside X-ray and PAR sheet on every machine. It lists every
+  spin: what hit, the bet, what it paid, and what you won or lost, with totals on
+  top. A pay smaller than the bet counts as lost, and it tells you how many of
+  those there were. Temple of Gold's free spins are counted too.
+
 ## [0.24.1] - Unreleased
 
 ### Changed
