@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FLOOR } from '../app/machines'
 import * as audio from '../app/utils/audio'
-import { callOut, celebrate, insertCoins, startReels, startSpinTune, stopReel, stopTune, TUNES } from '../app/utils/machineMusic'
+import { callOut, celebrate, insertCoins, OWN_REELS, startReels, startSpinTune, stopReel, stopTune, TUNES } from '../app/utils/machineMusic'
 
 vi.mock('../app/utils/audio', () => ({
   tone: vi.fn(),
@@ -71,7 +71,7 @@ describe('machine music', () => {
     callOut('series-e-3line')
     expect(notes()).toBe(0)
     celebrate('series-e-3line', 'medium', 6)
-    expect(vi.mocked(audio.bell)).toHaveBeenCalled()
+    expect(vi.mocked(audio.rustyBell)).toHaveBeenCalled()
   })
 
   it('drops a coin in the tray for every credit paid, on every machine', () => {
@@ -120,6 +120,21 @@ describe('machine music', () => {
       return vi.mocked(audio.startReelNoise).mock.calls[0]![0]
     }
     expect(new Set([used('bally-em'), used('stepper'), used('video'), used('pachislo')]).size).toBe(4)
+  })
+
+  it('wears every vintage machine down in its own way, and no modern one', () => {
+    const reel = vi.mocked(audio.startReelNoise)
+    const used = (id: string, family: Parameters<typeof startReels>[0]) => {
+      reel.mockClear()
+      startReels(family, 1, id)
+      return reel.mock.calls[0]![0]
+    }
+    for (const m of FLOOR) expect(used(m.id, m.family).worn !== undefined, m.id).toBe(VINTAGE.includes(m.id))
+    expect(new Set(VINTAGE.map(id => JSON.stringify(used(id, 'bally-em').worn))).size).toBe(3)
+    // a typo here would quietly give a machine the family sound
+    expect(FLOOR.map(m => m.id)).toEqual(expect.arrayContaining(Object.keys(OWN_REELS)))
+    // whole numbers, or the one-second loop would click
+    for (const r of Object.values(OWN_REELS)) expect([r.clicks, r.hum].every(Number.isInteger)).toBe(true)
   })
 
   it('never calls out over its own music', () => {

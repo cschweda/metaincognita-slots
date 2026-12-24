@@ -69,26 +69,42 @@ function bar(t: Tune, at: number, lift = 0): void {
 
 // ── the reels themselves ──
 // Every reel has its own noise, so the racket thins out as they stop one by one.
-const REELS: Record<'giant' | 'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
-  // eight drums the size of car tires, half a century old: a loose wooden clatter, a
-  // grinding motor, and a bearing that wants oil
-  giant: { clicks: 11, pitch: 235, dry: 42, hum: 37, humVol: 0.2, vol: 0.06, worn: true },
-  // a big wooden ratchet and a tired motor
-  vintage: { clicks: 21, pitch: 950, dry: 130, hum: 58, humVol: 0.16, vol: 0.055 },
+const REELS: Record<'stepper' | 'video' | 'arcade', ReelNoise> = {
   // stepper motors: a tight metallic purr
   stepper: { clicks: 36, pitch: 1700, dry: 260, hum: 120, humVol: 0.1, vol: 0.052 },
   // video reels: the flutter the real ones play through a speaker
   video: { clicks: 28, pitch: 2600, dry: 330, hum: 196, humVol: 0.05, vol: 0.06 },
   arcade: { clicks: 32, pitch: 2100, dry: 280, hum: 147, humVol: 0.09, vol: 0.055 }
 }
-const reelsFor = (family: MachineDef['family'], count: number): ReelNoise =>
-  count > 5 ? REELS.giant : family === 'bally-em' ? REELS.vintage : family === 'stepper' ? REELS.stepper : family === 'pachislo' ? REELS.arcade : REELS.video
+/** The reels of the machines that do not sound like the rest of their family. */
+export const OWN_REELS = {
+  // eight drums the size of car tires, half a century old: a loose wooden clatter, a
+  // grinding motor, and a bearing that wants oil
+  'big-lulu': { clicks: 11, pitch: 235, dry: 42, hum: 37, humVol: 0.2, vol: 0.06, worn: { uneven: 0.42, loose: 0.35, grit: 1.1, squeaks: [[0.3, 0.22, 880, 240, 0.2]] } },
+  // five loose tin reels: a fast rattle, a panel that buzzes, and a chirp that comes in twos
+  'series-e-3line': { clicks: 19, pitch: 820, dry: 105, hum: 58, humVol: 0.15, vol: 0.056, worn: { uneven: 0.6, loose: 0.6, grit: 0.7, squeaks: [[0.18, 0.07, 1480, 320, 0.17], [0.29, 0.09, 1360, 380, 0.2]], panel: 29 } },
+  // a heavier machine whose belt slips: slow knocks, a growl, and a long groan
+  'series-e-multiplier': { clicks: 14, pitch: 460, dry: 64, hum: 46, humVol: 0.24, vol: 0.062, worn: { uneven: 0.5, loose: 0.22, grit: 1.7, squeaks: [[0.36, 0.5, 390, -130, 0.24]] } },
+  // hooves on hard ground
+  'thunderhoof': { clicks: 14, pitch: 240, bend: -1500, noise: 0.4, dry: 55, hum: 73, humVol: 0.06, vol: 0.075 },
+  // ice in a glass
+  'yeti-peak': { clicks: 22, pitch: 3900, noise: 0.12, dry: 120, hum: 220, humVol: 0.03, vol: 0.05 },
+  // a live wire
+  'thunder-vault': { clicks: 50, pitch: 1300, noise: 0.7, dry: 210, hum: 120, humVol: 0.26, vol: 0.058 },
+  // bubbles in a sweet shop
+  'sugar-town': { clicks: 17, pitch: 700, bend: 26000, noise: 0.03, dry: 75, hum: 262, humVol: 0.03, vol: 0.058 },
+  // cards against a thumb
+  'high-roller-row': { clicks: 24, pitch: 1150, noise: 0.9, dry: 190, hum: 98, humVol: 0.05, vol: 0.075 }
+} satisfies Record<string, ReelNoise>
+const own = (id: string | undefined): ReelNoise | undefined => (OWN_REELS as Record<string, ReelNoise>)[id ?? '']
+const reelsFor = (family: MachineDef['family'], machineId?: string): ReelNoise =>
+  own(machineId) ?? (family === 'bally-em' ? OWN_REELS['series-e-3line'] : family === 'stepper' ? REELS.stepper : family === 'pachislo' ? REELS.arcade : REELS.video)
 const turning = new Map<number, () => void>()
 
-export function startReels(family: MachineDef['family'], count: number): void {
+export function startReels(family: MachineDef['family'], count: number, machineId?: string): void {
   stopReels()
   for (let r = 0; r < count; r++) {
-    const stop = startReelNoise(reelsFor(family, count), r)
+    const stop = startReelNoise(reelsFor(family, machineId), r)
     if (stop !== null) turning.set(r, stop)
   }
 }
@@ -154,6 +170,13 @@ function pourCoins(machineId: string | undefined, paid: number, len: number): vo
   }
 }
 
+/** The vintage payout bells: two notes it wavers between, and the seconds between strikes. */
+const BELLS: Record<string, readonly [number, number, number]> = {
+  'big-lulu': [900, 835, 0.12],
+  'series-e-3line': [1290, 1235, 0.095],
+  'series-e-multiplier': [760, 735, 0.16]
+}
+
 /** The count-up: `paid` coins pouring, the tune climbing, and a crash at the end. It
  *  runs for "wins" smaller than the bet as well, just as the real ones do. */
 export function celebrate(machineId: string | undefined, tier: Tier, paid: number): void {
@@ -165,12 +188,9 @@ export function celebrate(machineId: string | undefined, tier: Tier, paid: numbe
   const t = TUNES[machineId ?? '']
   playInto(mine, () => {
     pourCoins(machineId, paid, len)
-    if (machineId === 'big-lulu') { // hers is cracked, and the clapper keeps missing its beat
-      for (let at = 0; at < len; at += 0.12 + Math.random() * 0.07) rustyBell(at % 1.2 < 0.6 ? 900 : 835, 0.16, at)
-      return
-    }
-    if (t === undefined) {
-      for (let at = 0; at < len; at += 0.13) bell(1318, 0.35, 0.13, at) // the bell on top of the cabinet
+    if (t === undefined) { // no music: the old bell on top, whose clapper keeps missing its beat
+      const [high, low, gap] = BELLS[machineId ?? ''] ?? BELLS['series-e-3line']!
+      for (let at = 0; at < len; at += gap * (1 + Math.random() * 0.55)) rustyBell(at % 1.2 < 0.6 ? high : low, 0.16, at)
       return
     }
     const steps = Math.floor(len / t.step)
