@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.25.1] - 2026-12-23
+
+### Security
+- Every dependency moved to its newest release within the same major version
+  (happy-dom, used only by the tests, went to 21). Vite is now 8.4.5. Known issues
+  in the dependency tree fell from 142 to 28, none critical.
+- The Content-Security-Policy allows one inline script fewer: Nuxt UI no longer
+  adds one while the page starts.
+
+### Changed
+- The machine is a little louder than the casino crowd, as it is when you stand in
+  front of one: the crowd drops slightly, and the reels turning and stopping and
+  Temple of Gold's falling symbols are louder. Reel stops on the modern machines
+  could barely be heard before.
+
+### Fixed
+- The CSP smoke test fails when the site has no policy header. It used to pass,
+  because with no policy there was nothing to break.
+
 ## [0.25.0] - 2026-12-23
 
 ### Added

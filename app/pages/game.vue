@@ -96,12 +96,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- ── Temple of Gold: free play, so no bankroll, bet or session panels ── -->
   <div
     v-if="store.currentDef && cabinet && store.currentDef.family === 'cascade'"
     class="own-cab"
     :style="{ background: cabinet.backdrop }"
   >
+    <!-- ── Temple of Gold: free play, so no bankroll, bet or session panels ── -->
     <div class="own-cab-bar">
       <GameCabinetToolbar />
     </div>
@@ -117,11 +117,11 @@ onUnmounted(() => {
     </div>
   </div>
 
-  <!-- ── Stop & Lock 777 (lock-reel): the "big daddy" cash-collect cabinet ── -->
   <div
     v-else-if="store.currentDef && store.currentDef.family === 'lock-reel'"
     class="cab-page cab-page--sl"
   >
+    <!-- ── Stop & Lock 777 (lock-reel): the "big daddy" cash-collect cabinet ── -->
     <div class="cab-page-grid">
       <div class="cab-page-main">
         <LazyGameReelLockReel :key="store.currentMachineId ?? ''" />
@@ -134,11 +134,11 @@ onUnmounted(() => {
     </div>
   </div>
 
-  <!-- ── Flameout 21 (blackjack-reel): dedicated demo-faithful crash page ── -->
   <div
     v-else-if="store.currentDef && store.currentDef.family === 'blackjack-reel'"
     class="cab-page cab-page--l21"
   >
+    <!-- ── Flameout 21 (blackjack-reel): dedicated demo-faithful crash page ── -->
     <LazyGameChromeFlameoutChrome side="left" />
     <LazyGameChromeFlameoutChrome side="right" />
     <div class="cab-page-grid">
@@ -153,12 +153,12 @@ onUnmounted(() => {
     </div>
   </div>
 
-  <!-- ── Machines with a cabinet of their own (see components/cabinet) ── -->
   <div
     v-else-if="store.currentDef && cabinet"
     class="own-cab"
     :style="{ background: cabinet.backdrop }"
   >
+    <!-- ── Machines with a cabinet of their own (see components/cabinet) ── -->
     <div class="own-cab-bar">
       <GameCabinetToolbar />
     </div>
@@ -177,11 +177,11 @@ onUnmounted(() => {
     </div>
   </div>
 
-  <!-- ── All other machines: the standard simulator shell ── -->
   <div
     v-else-if="store.currentDef"
     class="px-4 py-4 max-w-[1100px] mx-auto space-y-3"
   >
+    <!-- ── All other machines: the standard simulator shell ── -->
     <GameMachineMarquee />
     <div class="flex flex-wrap items-center justify-between gap-2">
       <GameSoundSwitches />

@@ -67,12 +67,12 @@ function bar(t: Tune, at: number, lift = 0): void {
 // Every reel has its own noise, so the racket thins out as they stop one by one.
 const REELS: Record<'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
   // a big wooden ratchet and a tired motor
-  vintage: { clicks: 21, pitch: 950, dry: 130, hum: 58, humVol: 0.16, vol: 0.04 },
+  vintage: { clicks: 21, pitch: 950, dry: 130, hum: 58, humVol: 0.16, vol: 0.055 },
   // stepper motors: a tight metallic purr
-  stepper: { clicks: 36, pitch: 1700, dry: 260, hum: 120, humVol: 0.1, vol: 0.035 },
+  stepper: { clicks: 36, pitch: 1700, dry: 260, hum: 120, humVol: 0.1, vol: 0.052 },
   // video reels: the flutter the real ones play through a speaker
-  video: { clicks: 28, pitch: 2600, dry: 330, hum: 196, humVol: 0.05, vol: 0.03 },
-  arcade: { clicks: 32, pitch: 2100, dry: 280, hum: 147, humVol: 0.09, vol: 0.04 }
+  video: { clicks: 28, pitch: 2600, dry: 330, hum: 196, humVol: 0.05, vol: 0.06 },
+  arcade: { clicks: 32, pitch: 2100, dry: 280, hum: 147, humVol: 0.09, vol: 0.055 }
 }
 const reelsFor = (family: MachineDef['family']): ReelNoise =>
   family === 'bally-em' ? REELS.vintage : family === 'stepper' ? REELS.stepper : family === 'pachislo' ? REELS.arcade : REELS.video
