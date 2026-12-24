@@ -41,6 +41,14 @@ export function howItPays(def: MachineDef): HowItPays | null {
         paths
       }
     }
+    const d = def.boardBonus
+    if (d !== undefined) {
+      const least = Math.min(...Object.keys(d.rolls).map(Number))
+      return {
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${least} dice anywhere: they buy ${d.rolls[least]} rolls around the board, and doubles roll again. The dice remember nothing.`,
+        paths
+      }
+    }
     if (def.giant !== undefined) {
       return {
         sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. A giant symbol fills nine boxes, but it is one draw, and it pays only if the first reel matches it.`,

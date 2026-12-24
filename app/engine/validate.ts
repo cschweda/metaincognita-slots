@@ -222,6 +222,24 @@ export function validateMachineDef(def: MachineDef): void {
         }
         if (!def.fixedBet) errors.push('buildBonus machines must be fixed bet')
       }
+      if (def.boardBonus !== undefined) {
+        const b = def.boardBonus
+        const whole = (n: number, min: number): boolean => Number.isInteger(n) && n >= min
+        for (const s of [b.symbol, b.emptySymbol]) {
+          checkSymbol(s, 'boardBonus')
+          special.add(s)
+        }
+        if (def.strips.some(strip => strip.includes(b.emptySymbol))) errors.push(`boardBonus: ${b.emptySymbol} must not appear on strips`)
+        const buys = Object.entries(b.rolls)
+        if (buys.length === 0 || buys.some(([dice, rolls]) => !whole(Number(dice), 1) || !whole(rolls, 1))) errors.push('boardBonus.rolls need whole numbers')
+        if (b.spaces.length < 13) errors.push('boardBonus needs 13 spaces or more: one roll must not lap the board')
+        if (b.spaces[0]?.credits !== 0) errors.push('boardBonus: the start pays passCredits only')
+        if (!whole(b.passCredits, 0) || b.spaces.some(s => !whole(s.credits, 0))) errors.push('boardBonus prizes must be whole credits')
+        if (def.freeSpins !== null || def.holdAndSpin !== null || def.potBonus !== undefined || def.buildBonus !== undefined) {
+          errors.push('boardBonus cannot be combined with another bonus')
+        }
+        if (!def.fixedBet) errors.push('boardBonus machines must be fixed bet')
+      }
       if (def.giant !== undefined) {
         const g = def.giant
         if (def.betMode.kind !== 'lines') errors.push('giant symbols need paylines')
@@ -238,7 +256,7 @@ export function validateMachineDef(def: MachineDef): void {
         if (def.freeSpins?.retrigger) errors.push('giant free games cannot retrigger: no scatter can land')
         if (def.scatter?.triggerCount != null && def.scatter.triggerCount < 3) errors.push('giant machines need 3 scatters: a giant leaves 2 reels')
         if (def.scatter !== null && Object.keys(def.scatter.pays).some(k => Number(k) < 3)) errors.push('giant machines pay scatters from 3 up')
-        if (def.holdAndSpin !== null || def.potBonus !== undefined || def.buildBonus !== undefined) errors.push('giant cannot be combined with a lock bonus')
+        if (def.holdAndSpin !== null || def.potBonus !== undefined || def.buildBonus !== undefined || def.boardBonus !== undefined) errors.push('giant cannot be combined with a lock bonus')
       }
       if (def.freeSpins !== null) {
         if (def.scatter === null || def.scatter.triggerCount === null) {

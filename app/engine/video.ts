@@ -3,6 +3,7 @@ import type {
   SpinOutcome, SymbolId, VideoFeatureState, VideoMachineDef
 } from './types'
 import type { RandomFn } from './rng'
+import { boardRoll, startBoard } from './boardBonus'
 import { buildTry, startBuilding } from './buildBonus'
 import { potBonusTry, rollPots } from './potBonus'
 import { cellAt, evalLine, evalWays, orbCells } from './videoAwards'
@@ -171,6 +172,9 @@ function videoBaseSpin(
   if (def.buildBonus !== undefined) {
     const hammers = ev.grid.flat().flatMap((s, i) => s === def.buildBonus!.symbol ? [i] : [])
     featureEvents.push(...startBuilding(def, state, hammers, coins))
+  }
+  if (def.boardBonus !== undefined) {
+    featureEvents.push(...startBoard(def, state, ev.grid.flat().filter(s => s === def.boardBonus!.symbol).length, coins))
   }
   featureEvents.push(...rollPots(def, state, ev.grid, coins, rand, ev.draws))
 
@@ -341,6 +345,7 @@ export function spinVideo(
   if (feature !== null) {
     if (feature.kind === 'freeSpins') return freeSpinSpin(def, state, feature, rand)
     if (feature.kind === 'potBonus') return potBonusTry(def, state, feature, rand)
+    if (feature.kind === 'board') return boardRoll(def, state, feature, rand)
     if (feature.kind === 'build') return buildTry(def, state, feature, rand)
     return holdAndSpinRespin(def, state, feature, rand)
   }

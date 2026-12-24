@@ -215,6 +215,13 @@ function videoFeatureRows(d: VideoMachineDef): { id: string, text: string, pay: 
       x.prizes.forEach((v, i) => rows.push({ id: `${x.symbol}-${i}`, text: `${name(x.symbol)} prize · weight ${v.weight} of ${total}`, pay: `${formatCredits(v.credits)} cr` }))
     }
   }
+  const t = d.boardBonus
+  if (t !== undefined) {
+    for (const [dice, rolls] of Object.entries(t.rolls)) {
+      rows.push({ id: `board-${dice}`, text: `${dice} ${name(t.symbol)} anywhere: ${rolls} rolls of two fair dice; doubles roll again`, pay: 'sum of spaces' })
+    }
+    t.spaces.forEach((s, i) => rows.push({ id: `space-${i}`, text: `Space ${i}: ${s.name}${i === 0 ? ', each time you pass or land' : ''}`, pay: `${formatCredits(i === 0 ? t.passCredits : s.credits)} cr` }))
+  }
   const g = d.giant
   if (g !== undefined) {
     const total = g.symbols.reduce((s, v) => s + v.weight, 0)

@@ -37,6 +37,11 @@ export const MACHINE_STORIES: Readonly<Record<string, MachineStory>> = {
     roots: 'It comes from the building games led by Huff N\' Puff, where a wolf and three little pigs turn straw houses into sticks and then bricks.',
     changed: 'These games gave players something to look after. A half-built street makes it hard to walk away, even though the next spin has no idea the street is there.'
   },
+  'high-roller-row': {
+    era: 'features',
+    roots: 'It comes from the board-game slots that began in the late 1990s, when WMS put Monopoly on the slot floor. Big, tall versions with dice to roll are still among the busiest seats in Las Vegas.',
+    changed: 'A bonus became a place to travel through instead of a prize to be handed. You can see the best square coming, and that makes just missing it feel personal. The dice have no idea where you are.'
+  },
   'yeti-peak': {
     era: 'features',
     roots: 'It comes from the giant-symbol games of the 2010s, where several reels lock together and turn as one enormous reel.',

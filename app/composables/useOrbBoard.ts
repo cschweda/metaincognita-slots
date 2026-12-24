@@ -5,10 +5,14 @@
 import { ref, shallowRef, watch } from 'vue'
 import type { BuildLevel, PotEffect, VideoMachineDef } from '~/engine'
 import { useSlotsStore } from '~/stores/slots'
+import { diceRoll, type DiceRoll } from '~/utils/boardBonus'
 import { withNewOrbs, type Board } from '~/utils/orbBoard'
 
 /** The building bonus: every lot, and what each building paid once they open. */
 export interface Street { levels: BuildLevel[], prizes: number[] | null }
+
+/** The dice bonus: where you are, what you have collected, and the roll that got you there. */
+export interface Trip { position: number, won: number, roll: DiceRoll | null }
 
 export function useOrbBoard() {
   const store = useSlotsStore()
@@ -19,6 +23,7 @@ export function useOrbBoard() {
   /** pots that boiled, for as long as their board is up */
   const boiled = shallowRef<PotEffect[]>([])
   const street = shallowRef<Street | null>(null)
+  const trip = shallowRef<Trip | null>(null)
   /** the Grand meter, also held until the reels stop */
   const grand = ref(0)
 
@@ -26,7 +31,7 @@ export function useOrbBoard() {
     const out = store.lastOutcome
     if (store.spinning) {
       if (out?.gameKind !== 'respin') {
-        board.value = street.value = tries.value = null
+        board.value = street.value = trip.value = tries.value = null
         boiled.value = []
         rows.value = 3
       }
@@ -46,6 +51,13 @@ export function useOrbBoard() {
     } else if (feature?.kind === 'build') {
       street.value = { levels: [...feature.lots], prizes: null }
       tries.value = feature.tries
+    } else if (feature?.kind === 'board') {
+      trip.value = { position: feature.position, won: feature.won, roll: diceRoll(out) }
+      tries.value = feature.rolls
+    } else if (trip.value !== null && diceRoll(out) !== null) {
+      const roll = diceRoll(out)!
+      trip.value = { position: roll.to, won: roll.won, roll }
+      tries.value = null
     } else if (street.value !== null && out?.gameKind === 'respin') {
       const opened = out.featureEvents.find(e => e.type === 'build-opened')
       if (opened?.type === 'build-opened') street.value = { levels: opened.levels, prizes: opened.prizes }
@@ -56,5 +68,5 @@ export function useOrbBoard() {
     }
   }
   watch([() => store.spinning, () => store.lastOutcome, () => store.currentState?.videoFeature], sync, { immediate: true })
-  return { board, street, tries, grand, rows, boiled }
+  return { board, street, trip, tries, grand, rows, boiled }
 }

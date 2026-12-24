@@ -12,7 +12,7 @@ import type { MachineDef, SpinOutcome, StepperMachineDef, SymbolId, WheelMachine
 export type NearMissKind
   = 'weighted-tease' | 'two-of-three' | 'uniform-truth'
     | 'one-scatter-short' | 'one-orb-short' | 'one-row-off' | 'pot-coins-quiet' | 'flag-stocked'
-    | 'giant-missed' | 'one-hammer-short'
+    | 'giant-missed' | 'one-hammer-short' | 'one-die-short'
 
 export interface NearMissCallout {
   kind: NearMissKind
@@ -144,6 +144,16 @@ function videoCallouts(def: MachineDef & { family: 'video' }, out: SpinOutcome):
       calls.push({
         kind: 'one-hammer-short',
         message: `${n} hammers, one short of the building bonus. The next spin has the same odds as every other; the PAR sheet shows them.`
+      })
+    }
+  }
+  if (def.boardBonus !== undefined && out.gameKind === 'base') {
+    const least = Math.min(...Object.keys(def.boardBonus.rolls).map(Number))
+    const n = out.grid.flat().filter(s => s === def.boardBonus!.symbol).length
+    if (n === least - 1) {
+      calls.push({
+        kind: 'one-die-short',
+        message: `${n} dice, one short of the board. The next spin has the same odds as every other; the PAR sheet shows them.`
       })
     }
   }
