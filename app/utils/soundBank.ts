@@ -167,8 +167,8 @@ const stepperVoice: CabinetVoice = {
     tone(165, 0.9, 0.04, 'sawtooth')
   },
   reelStop(reel) {
-    noiseBurst(0.09, 0.3, 'lowpass', 300)
-    tone([65, 60, 55][Math.min(reel, 2)]!, 0.09, 0.25, 'sine') // heavier per reel
+    noiseBurst(0.09, 0.42, 'lowpass', 300)
+    tone([65, 60, 55][Math.min(reel, 2)]!, 0.09, 0.44, 'sine') // heavier per reel
   },
   reveal(_def, out) {
     playReveal(stepperFanfares, out)
@@ -228,8 +228,8 @@ const ballyVoice: CabinetVoice = {
     noiseBurst(0.04, 0.12, 'bandpass', 1500, 4) // relay click
   },
   reelStop() {
-    noiseBurst(0.1, 0.3, 'lowpass', 250)
-    tone(80, 0.1, 0.26, 'sine')
+    noiseBurst(0.1, 0.38, 'lowpass', 250)
+    tone(80, 0.1, 0.33, 'sine')
     noiseBurst(0.03, 0.08, 'bandpass', 1500, 4, 0.02) // relay tick
   },
   reveal(_def, out) {
@@ -296,10 +296,11 @@ const videoFanfares: Fanfares = {
 
 const videoVoice: CabinetVoice = {
   spinStart() {
-    tone(300, 0.4, 0.05, 'sine', 0, 900) // soft rising whoosh
+    tone(300, 0.4, 0.07, 'sine', 0, 900) // soft rising whoosh
   },
   reelStop(reel) {
-    noiseBurst(0.04, 0.14, 'bandpass', 2600 + reel * 150, 6) // ticks form a tiny scale
+    noiseBurst(0.04, 0.5, 'bandpass', 2600 + reel * 150, 2) // ticks form a tiny scale
+    tone(1300 + reel * 75, 0.05, 0.34, 'triangle')
   },
   reveal(_def, out) {
     playReveal(videoFanfares, out)
@@ -349,7 +350,7 @@ const pachisloVoice: CabinetVoice = {
     tone(220, 0.18, 0.07, 'triangle', 0.05, 440) // rising arm blip
   },
   reelStop(reel) {
-    tone([880, 990, 1175][Math.min(reel, 2)]!, 0.07, 0.12, 'square') // rising press beeps
+    tone([880, 990, 1175][Math.min(reel, 2)]!, 0.07, 0.17, 'square') // rising press beeps
     noiseBurst(0.03, 0.1, 'bandpass', 3000, 6)
   },
   reveal(_def, out) {
@@ -408,11 +409,11 @@ const wheelFanfares: Fanfares = {
 
 const wheelVoice: CabinetVoice = {
   spinStart() {
-    tone(340, 0.3, 0.05, 'triangle', 0, 760) // bright modern whoosh
+    tone(340, 0.3, 0.08, 'triangle', 0, 760) // bright modern whoosh
   },
   reelStop(reel) {
     noiseBurst(0.04, 0.13, 'bandpass', 2200 + reel * 260, 6)
-    tone(660 + reel * 120, 0.05, 0.07, 'square')
+    tone(660 + reel * 120, 0.06, 0.18, 'square')
   },
   reveal(_def, out) {
     if (out.featureEvents.some(e => e.type === 'wheel-armed')) {
