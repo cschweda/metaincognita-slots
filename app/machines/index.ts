@@ -1,7 +1,9 @@
 import type { MachineDef } from '../engine/types'
+import { BIG_LULU } from './big-lulu'
 import { CANAL_ROYALE } from './canal-royale'
 import { DRAGONS_HOARD } from './dragons-hoard'
 import { THUNDER_VAULT } from './thunder-vault'
+import { HIGH_ROLLER_ROW } from './high-roller-row'
 import { POTION_PARTY } from './potion-party'
 import { RUBY_OF_GARGOYLE } from './ruby-of-gargoyle'
 import { DIAMOND_DOUBLER } from './diamond-doubler'
@@ -14,21 +16,16 @@ import { STOP_AND_LOCK_777 } from './stop-and-lock-777'
 import { TEMPLE_OF_GOLD } from './temple-of-gold'
 import { SUGAR_TOWN } from './sugar-town'
 import { YETI_PEAK } from './yeti-peak'
+import { THUNDERHOOF } from './thunderhoof'
 import { WONDER_WHEEL } from './wonder-wheel'
-
-/**
- * The FEATURED headliner — the big card above the selection grid. CURATED on
- * purpose (not date-rotated): revolving the spotlight is a one-line change
- * here plus a copy entry in components/floor/featuredCopy.ts. Past headliners
- * keep their copy so they can return.
- */
-export const FEATURED_ID = 'wonder-wheel'
 
 // The floor — the machines shown on the selection screen (and the ones the Sim Lab
 // lists and `verify` checks).
 export const FLOOR: MachineDef[] = [
-  WONDER_WHEEL, // ★ Featured — the 1996 wheel archetype, wedge weights on the glass
-  TEMPLE_OF_GOLD, // former Featured — the free-play cascade trainer
+  WONDER_WHEEL, // the 1996 wheel archetype, wedge weights on the glass
+  TEMPLE_OF_GOLD, // the free-play cascade trainer
+  THUNDERHOOF,
+  HIGH_ROLLER_ROW,
   SUGAR_TOWN,
   YETI_PEAK,
   POTION_PARTY,
@@ -40,6 +37,7 @@ export const FLOOR: MachineDef[] = [
   SEVENS_ABLAZE,
   SERIES_E_3LINE,
   SERIES_E_MULTIPLIER,
+  BIG_LULU, // the costly giant by the door
   STOCK_RUSH
 ]
 

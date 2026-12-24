@@ -1,7 +1,6 @@
 // app/utils/entryLabel.ts
-// Plain-English names for what the History table records as raw ids. Display
-// only — the export log keeps raw ids (the machine-readable surface). Never
-// throws: unknown ids and unresolvable machines fall back to the raw string,
+// Plain-English names for what the History table records as raw ids, shown on
+// screen and in the saved session file. Never throws: unknown ids and unresolvable machines fall back to the raw string,
 // because old histories can hold retired machines' rows.
 import type { MachineDef } from '~/engine'
 import { ALL_MACHINES } from '~/machines'
@@ -31,6 +30,7 @@ const UNIVERSAL: Record<string, string> = {
   'hold-and-spin': 'Hold & Spin',
   'pot-bonus': 'Coin bonus',
   'build-bonus': 'Building bonus',
+  'board-bonus': 'Dice bonus',
   'tumble': 'Tumble chain'
 }
 
@@ -64,7 +64,7 @@ type AnyPayEntry
     | { id: string, kind: 'allSame', symbol: string }
     | { id: string, kind: 'anyOf', symbols: string[] }
     | { id: string, kind: 'count', symbol: string, n: number }
-    | { id: string, kind: 'run', symbol: string, length: number }
+    | { id: string, kind: 'run', symbol: string, length: number, orMore?: true }
     | { id: string, kind: 'allOf', symbol: string }
     | { id: string, symbol: string, length: number }
 
@@ -100,7 +100,7 @@ export function entryLabel(def: MachineDef | null, entryId: string): string {
     case 'allSame': return `3× ${sym(entry.symbol)}`
     case 'anyOf': return `Any ${entry.symbols.map(sym).join(' / ')}`
     case 'count': return `${entry.n}× ${sym(entry.symbol)}`
-    case 'run': return `${entry.length}× ${sym(entry.symbol)}`
-    case 'allOf': return `3× ${sym(entry.symbol)}`
+    case 'run': return `${entry.length}${entry.orMore === true ? ' or more' : ''}× ${sym(entry.symbol)}`
+    case 'allOf': return `${def.family === 'bally-em' ? def.strips.length : 3}× ${sym(entry.symbol)}`
   }
 }

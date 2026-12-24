@@ -2,6 +2,9 @@
 // The "How this pays" demonstration: one plain sentence, plus example paths to
 // draw on the reels (row per reel, from the left). Null = no demo written yet.
 import type { MachineDef } from '~/engine'
+import { topWildMult } from '~/engine/wildMults'
+import { formatCredits } from '~/utils/format'
+import { waysIn } from '~/utils/payTag'
 import { pluralize } from '~/utils/winLines'
 
 export interface HowItPays {
@@ -16,6 +19,12 @@ export function howItPays(def: MachineDef): HowItPays | null {
       return {
         sentence: `Three or more matching symbols on neighboring reels, starting from the left, pay at any height. Each pot coin that lands has the same 1 in ${pots.boilDenom} chance to boil its pot and start the bonus, however full the pot looks.`,
         paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]
+      }
+    }
+    if (def.freeSpins?.wildMults !== undefined) {
+      return {
+        sentence: `Three or more matching symbols on neighboring reels, starting from the left, pay at any height: ${formatCredits(waysIn(def))} ways. In free games every sunset wild multiplies the ways through it, and wilds on different reels multiply each other, up to ×${topWildMult(def)!.mult}.`,
+        paths: [[1, 1, 1], [0, 3, 2], [3, 1, 0, 2], [2, 0, 3, 1, 2]]
       }
     }
     return {
@@ -38,6 +47,14 @@ export function howItPays(def: MachineDef): HowItPays | null {
     if (b !== undefined) {
       return {
         sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${b.triggerCount} hammers anywhere to start building. Every lot has the same ${b.landNumer} in ${b.landDenom} chance on every try, whatever stands around it.`,
+        paths
+      }
+    }
+    const d = def.boardBonus
+    if (d !== undefined) {
+      const least = Math.min(...Object.keys(d.rolls).map(Number))
+      return {
+        sentence: `Three or more matching symbols pay on any of ${lines.length} zigzag lines, starting from the left. Or land ${least} dice anywhere: they buy ${d.rolls[least]} rolls around the board, and doubles roll again. The dice remember nothing.`,
         paths
       }
     }
@@ -70,6 +87,13 @@ export function howItPays(def: MachineDef): HowItPays | null {
       return {
         sentence: `Three or more matching symbols on a lit line, starting from the left, pay. Bars need all ${all}; cherries pay from just one. Each coin lights one more line: middle, then top, then bottom.`,
         paths: [[1, 1, 1], [0, 0, 0], [2, 2, 2]]
+      }
+    }
+    if (def.maxCoins === 1) {
+      const top = def.paytable[0]!
+      return {
+        sentence: `Only the middle row counts. Three or more matching symbols, starting from the left, pay, and cherries pay from just one. The million needs ${pluralize(def.symbols[top.symbol]!.label)} on all ${def.strips.length} reels.`,
+        paths: [[1, 1, 1], [1, 1, 1, 1, 1], [1]]
       }
     }
     return {

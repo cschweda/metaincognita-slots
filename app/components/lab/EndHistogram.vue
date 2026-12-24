@@ -4,7 +4,9 @@ import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
 import { FLOOR } from '~/machines'
 import { formatCents } from '~/utils/format'
+import { chartHelp, runMoney } from '~/utils/chartHelp'
 import ChartFrame from './ChartFrame.vue'
+import MoneyAxis from './MoneyAxis.vue'
 
 const props = defineProps<{ result: SimLabResult, expectedEndCredits?: number | null }>()
 const X0 = 34
@@ -54,6 +56,7 @@ const summary = computed(() =>
   <ChartFrame
     title="Ending bankroll"
     :summary="summary"
+    :help="chartHelp('ending', result)"
   >
     <line
       :x1="X0"
@@ -83,9 +86,18 @@ const summary = computed(() =>
       :height="b.bustH"
       fill="#fb7185"
     />
+    <MoneyAxis
+      :x0="X0"
+      :x1="X1"
+      :y="Y1"
+      :max="hiCredits"
+      :start="result.startCredits"
+      :money="runMoney(result)"
+    />
     <text
-      :x="X0"
-      :y="Y1 + 12"
+      :x="X1"
+      y="38"
+      text-anchor="end"
       font-size="8"
       fill="#fb7185"
     >
@@ -118,7 +130,7 @@ const summary = computed(() =>
         font-size="8"
         fill="#fbbf24"
       >
-        ⋯ expected
+        ⋯ average the math predicts
       </text>
       <text
         :x="X1"
@@ -127,7 +139,7 @@ const summary = computed(() =>
         font-size="8"
         fill="#a3a3a3"
       >
-        — mean (measured)
+        — average that happened
       </text>
     </template>
   </ChartFrame>

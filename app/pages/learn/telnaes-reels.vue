@@ -73,7 +73,7 @@ const headline = computed(() => `${formatOdds(virtJackpot.value)} virtual vs ${f
     >
       <template #intuition>
         <p>
-          In 1984, Inge Telnaes filed US patent 4,448,419 — the idea that a slot machine's RNG
+          In 1984, Inge Telnaes was granted US patent 4,448,419 — the idea that a slot machine's RNG
           doesn't need to pick directly from physical reel stops. Instead, it picks from a much
           larger set of <strong>virtual stops</strong>, each mapped onto a physical stop.
           A jackpot symbol with 1 physical stop can be given only 2–3 virtual stops out of 72,

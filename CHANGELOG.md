@@ -3,6 +3,51 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.26.0] - 2026-12-24
+
+### Added
+- Big Lulu, the fifteenth machine: the 1970s giant by the casino door. Eight reels,
+  $10 a pull, and $1,000,000 for eight Lulus, at the honest odds of 1 in 25.6 billion.
+  It pays back 86.1671%, and about one pull in five pays something.
+- High Roller Row, the sixteenth machine: three dice on the reels send you round a neon
+  Strip in a pink convertible, collecting from the Lucky Motel to the Penthouse. Doubles
+  roll again. The dice are fair, the X-ray shows how many of the 36 throws reach the
+  Penthouse next, and it pays back 91.0518%.
+- Thunderhoof, the seventeenth machine: four rows, 1,024 ways, and a herd of bison at
+  sundown. In its free games every wild carries ×2 or ×3, and wilds on different reels
+  multiply each other, up to ×27. The X-ray shows how rare that is: 1 free game in
+  13,824. It pays back 91.5491%.
+- Big Lulu looks and sounds like nothing else on the floor: a $1,000,000 sign in lights, a
+  chorus line, brass trim, passers-by a quarter of her height, a card as wide as the row,
+  and her own crank, siren, booms and fire bell.
+- Start over, on every page: clears the bankroll, records and machines for a completely
+  new session. It always asks first, and offers a copy of the old session to keep.
+- Saved sessions are spreadsheet files (CSV) with totals, each machine and every spin.
+- A Story button on every machine: the real machines behind it, what they changed, and
+  a short history of slots from the 1890s to today.
+- The featured machine changes on every page load and every new session. All eleven modern
+  machines take a turn.
+- Every Sim Lab graph has a "How do I read this?" button: what the graph asks, what
+  each direction means, your own run in plain words, and the easiest way to misread it.
+- The Sim Lab says how many spins a run really played, and why sessions stop short of the
+  spin cap.
+- Dollar amounts under the Ending bankroll and Max drawdown graphs, with a mark at the
+  money you started with.
+
+### Fixed
+- The Sim Lab keeps your settings after a reload or a visit to another page. They used to
+  go back to Wonder Wheel and 500 spins.
+- Running the Sim Lab again with the same settings gives a new result. It used to repeat
+  the last one to the cent.
+- The Story and X-ray pop-ups can be scrolled with the keyboard alone.
+- So can the row of winning lines under the reels, when it is wider than the screen.
+- History calls five Bars on a five-reel Bally "5× Bar", not "3× Bar".
+- The Telnaes patent was granted in 1984, not filed then.
+- Temple of Gold pays are exact cents. Some carried a stray sliver of a cent from
+  floating-point arithmetic, which also made a test fail now and then.
+- A test that failed whenever Temple of Gold was the featured machine, about 1 run in 11.
+- The faintest small print in the Sim Lab is larger and easier to read.
+
 ## [0.25.2] - 2026-12-24
 
 ### Added

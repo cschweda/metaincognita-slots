@@ -3,9 +3,10 @@ import type {
   SpinOutcome, SymbolId, VideoFeatureState, VideoMachineDef
 } from './types'
 import type { RandomFn } from './rng'
+import { boardRoll, startBoard } from './boardBonus'
 import { buildTry, startBuilding } from './buildBonus'
 import { potBonusTry, rollPots } from './potBonus'
-import { cellAt, evalLine, evalWays, orbCells } from './videoAwards'
+import { cellAt, evalLine, orbCells, rowsOf, waysOnGrid } from './videoAwards'
 
 interface DrawnOrb {
   cell: number
@@ -90,7 +91,19 @@ function evaluateVideoSpin(
     return value
   })
   const grid = def.strips.map((strip, r) =>
-    [0, 1, 2].map(row => giant !== null && r > 0 && r < 4 ? giant : cellAt(strip, stops[r]!, row)))
+    rowsOf(def).map(row => giant !== null && r > 0 && r < 4 ? giant : cellAt(strip, stops[r]!, row)))
+  const mults = kind === 'free' ? def.freeSpins?.wildMults : undefined
+  if (mults !== undefined) {
+    const range = mults.reduce((s, w) => s + w.weight, 0)
+    grid.forEach((col, r) => col.forEach((sym, row) => {
+      if (sym !== def.wildSymbol) return
+      const raw = rand()
+      const value = Math.floor(raw * range)
+      draws.push({ label: `reel${r + 1}-row${row + 1}-wild`, raw, value, range })
+      let left = value
+      col[row] = mults.find(w => (left -= w.weight) < 0)!.symbol
+    }))
+  }
 
   const wins: LineWin[] = []
   if (def.betMode.kind === 'lines') {
@@ -106,7 +119,7 @@ function evaluateVideoSpin(
       }
     }
   } else {
-    for (const w of evalWays(def, stops)) {
+    for (const w of waysOnGrid(def, grid)) {
       wins.push({
         line: `ways-x${w.ways}`, entryId: w.entry.id,
         symbols: new Array<SymbolId>(w.entry.length).fill(w.entry.symbol),
@@ -171,6 +184,9 @@ function videoBaseSpin(
   if (def.buildBonus !== undefined) {
     const hammers = ev.grid.flat().flatMap((s, i) => s === def.buildBonus!.symbol ? [i] : [])
     featureEvents.push(...startBuilding(def, state, hammers, coins))
+  }
+  if (def.boardBonus !== undefined) {
+    featureEvents.push(...startBoard(def, state, ev.grid.flat().filter(s => s === def.boardBonus!.symbol).length, coins))
   }
   featureEvents.push(...rollPots(def, state, ev.grid, coins, rand, ev.draws))
 
@@ -341,6 +357,7 @@ export function spinVideo(
   if (feature !== null) {
     if (feature.kind === 'freeSpins') return freeSpinSpin(def, state, feature, rand)
     if (feature.kind === 'potBonus') return potBonusTry(def, state, feature, rand)
+    if (feature.kind === 'board') return boardRoll(def, state, feature, rand)
     if (feature.kind === 'build') return buildTry(def, state, feature, rand)
     return holdAndSpinRespin(def, state, feature, rand)
   }

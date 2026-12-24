@@ -99,6 +99,11 @@ const navItems = [
                sr-only, not hidden — the status stays in the a11y tree. -->
           <span class="text-[10px] text-neutral-400 max-sm:sr-only">Session active</span>
         </div>
+        <!-- the floor and History show their own, with more room -->
+        <AppStartOver
+          v-if="!onFloor && route.path !== '/history'"
+          compact
+        />
       </div>
     </nav>
 

@@ -170,6 +170,9 @@ function videoFeatureRows(d: VideoMachineDef): { id: string, text: string, pay: 
         text: `${d.scatter.triggerCount}+ ${name(d.scatter.symbol)}: ${d.freeSpins.count} free spins${d.freeSpins.retrigger ? ', can retrigger' : ''}`,
         pay: `wins ×${d.freeSpins.multiplier}`
       })
+      const mults = d.freeSpins.wildMults ?? []
+      const total = mults.reduce((s, w) => s + w.weight, 0)
+      for (const w of mults) rows.push({ id: `wild-${w.symbol}`, text: `Free game wild ×${w.mult} · weight ${w.weight} of ${total}; wilds on different reels multiply each other`, pay: `×${w.mult} a way` })
     }
   }
   const h = d.holdAndSpin
@@ -214,6 +217,13 @@ function videoFeatureRows(d: VideoMachineDef): { id: string, text: string, pay: 
       const total = x.prizes.reduce((s, v) => s + v.weight, 0)
       x.prizes.forEach((v, i) => rows.push({ id: `${x.symbol}-${i}`, text: `${name(x.symbol)} prize · weight ${v.weight} of ${total}`, pay: `${formatCredits(v.credits)} cr` }))
     }
+  }
+  const t = d.boardBonus
+  if (t !== undefined) {
+    for (const [dice, rolls] of Object.entries(t.rolls)) {
+      rows.push({ id: `board-${dice}`, text: `${dice} ${name(t.symbol)} anywhere: ${rolls} rolls of two fair dice; doubles roll again`, pay: 'sum of spaces' })
+    }
+    t.spaces.forEach((s, i) => rows.push({ id: `space-${i}`, text: `Space ${i}: ${s.name}${i === 0 ? ', each time you pass or land' : ''}`, pay: `${formatCredits(i === 0 ? t.passCredits : s.credits)} cr` }))
   }
   const g = d.giant
   if (g !== undefined) {
@@ -271,7 +281,7 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
       return d.paytable.map(e => ({
         id: e.id,
         text: e.kind === 'run'
-          ? `${e.length} × ${d.symbols[e.symbol]?.label ?? e.symbol}${e.progressive === 'live' ? ' (PROGRESSIVE, whichever meter is live)' : e.progressive === 'maxCoins' ? ' (PROGRESSIVE @ max coins)' : ''}`
+          ? `${e.length}${e.orMore ? ' or more' : ''} × ${d.symbols[e.symbol]?.label ?? e.symbol}${e.progressive === 'live' ? ' (PROGRESSIVE, whichever meter is live)' : e.progressive === 'maxCoins' ? ' (PROGRESSIVE @ max coins)' : ''}`
           : `All ${d.symbols[e.symbol]?.label ?? e.symbol}`,
         pay: ballyPay(d, e)
       }))

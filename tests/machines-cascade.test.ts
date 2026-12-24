@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { validateMachineDef } from '../app/engine/validate'
 import { cascadeExactRtp } from '../app/engine/cascadeRtp'
+import { spinCascade } from '../app/engine/cascade'
+import { initMachineState } from '../app/engine'
+import { mulberry32 } from '../app/engine/rng'
 import { TEMPLE_OF_GOLD } from '../app/machines/temple-of-gold'
 
 /**
@@ -32,5 +35,16 @@ describe('Temple of Gold (cascade)', () => {
     expect(tumble?.contribution).toBeGreaterThan(0.5) // the "down, down, down" payoff
     const grand = e.breakdown.find(b => b.entryId === 'grand')
     expect(grand?.probability).toBeLessThan(1e-4) // a rare carrot
+  })
+})
+
+describe('Temple of Gold money', () => {
+  it('pays exact whole credits, so sums of spins never drift', () => {
+    const state = initMachineState(TEMPLE_OF_GOLD)
+    const rand = mulberry32(5)
+    for (let i = 0; i < 20_000; i++) {
+      const out = spinCascade(TEMPLE_OF_GOLD, state, TEMPLE_OF_GOLD.maxCoins, rand)
+      if (!Number.isInteger(out.totalPayout)) expect.fail(`spin ${i} paid ${out.totalPayout}`)
+    }
   })
 })

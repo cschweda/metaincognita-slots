@@ -103,10 +103,10 @@ function playReveal(f: Fanfares, out: SpinOutcome): void {
   const tier = winTier(out)
   if (tier !== 'none') f.win(tier)
   celebrate(out.machineId, tier, out.totalPayout)
-  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled' || e.type === 'build-started')) {
+  if (out.featureEvents.some(e => e.type === 'free-spins-triggered' || e.type === 'free-spins-retriggered' || e.type === 'pots-boiled' || e.type === 'build-started' || e.type === 'board-started')) {
     if (!playSampleNow(nextBonusSting(), BONUS_VOL)) f.stinger('feature')
   }
-  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || e.type === 'hammers-landed' || (e.type === 'giant-landed' && out.totalPayout > 0) || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
+  if (out.featureEvents.some(e => e.type === 'orbs-locked' || e.type === 'mult-orbs-locked' || e.type === 'hammers-landed' || (e.type === 'dice-rolled' && e.doubles) || (e.type === 'giant-landed' && out.totalPayout > 0) || (e.type === 'pot-coins-locked' && out.gameKind === 'respin'))) f.stinger('lock')
   if (out.featureEvents.some(e => e.type === 'bonus-ended')) f.stinger('bonusEnd')
   if (out.featureEvents.some(e => e.type === 'replay-granted')) f.stinger('replay')
   // 'flag-stocked' is deliberately soundless: stock-era machines HIDE the
@@ -234,6 +234,66 @@ const ballyVoice: CabinetVoice = {
   },
   reveal(_def, out) {
     playReveal(ballyFanfares, out)
+  }
+}
+
+// ── The giant: Big Lulu's own voice, bigger and slower than any other ───────
+
+/** one note per reel, climbing a whole octave across the eight */
+const LANDINGS = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25]
+
+/** A fire bell: one clapper going as fast as it can. */
+function alarm(rings: number, delay = 0): void {
+  for (let i = 0; i < rings; i++) bell(i % 2 === 0 ? 740 : 698, 0.3, 0.15, delay + i * 0.085)
+}
+/** A gong for the whole room. */
+function gong(delay = 0): void {
+  bell(98, 2.2, 0.26, delay)
+  noiseBurst(0.5, 0.12, 'lowpass', 700, 1, delay)
+}
+
+const giantFanfares: Fanfares = {
+  win(tier) {
+    if (tier === 'huge') {
+      giantFanfares.jackpot()
+      return
+    }
+    gong()
+    if (tier === 'small') return
+    alarm(reducedMotion() ? 3 : tier === 'medium' ? 6 : 14, 0.12)
+    clunks(tier === 'medium' ? 4 : 8, 0.4)
+  },
+  jackpot() {
+    gong()
+    alarm(reducedMotion() ? 6 : 34, 0.15)
+    if (!reducedMotion()) {
+      gong(1.2)
+      gong(2.4)
+    }
+    clunks(reducedMotion() ? 6 : 16, 0.5)
+  },
+  bonusStart() {
+    giantFanfares.win('big')
+  },
+  stinger() {
+    gong()
+  }
+}
+
+const giantVoice: CabinetVoice = {
+  spinStart() {
+    for (let i = 0; i < 5; i++) noiseBurst(0.06, 0.34, 'bandpass', 420 + i * 70, 2, i * 0.055) // the crank winds
+    tone(52, 0.5, 0.42, 'sine', 0.3, 34) // and lets go
+    tone(58, 2.5, 0.06, 'sawtooth', 0.3, 175) // the motor climbs like a siren
+    tone(87, 2.5, 0.035, 'sawtooth', 0.3, 262)
+  },
+  reelStop(reel) {
+    tone(66, 0.3, 0.46, 'sine', 0, 38) // a drum the size of a tire, stopping dead
+    noiseBurst(0.13, 0.4, 'lowpass', 220)
+    bell(LANDINGS[Math.min(reel, LANDINGS.length - 1)]!, 0.55, 0.12)
+  },
+  reveal(_def, out) {
+    playReveal(giantFanfares, out)
   }
 }
 
@@ -499,6 +559,9 @@ function withMusic(family: MachineDef['family'], v: CabinetVoice): CabinetVoice 
 const MUSICAL = Object.fromEntries(Object.entries(VOICES).map(([family, v]) =>
   [family, v === SILENT ? v : withMusic(family as MachineDef['family'], v)])) as Record<MachineDef['family'], CabinetVoice>
 
-export function voiceFor(family: MachineDef['family']): CabinetVoice {
-  return MUSICAL[family]
+/** Machines with a voice of their own; everyone else speaks for their family. */
+const OWN: Record<string, CabinetVoice> = { 'big-lulu': withMusic('bally-em', giantVoice) }
+
+export function voiceFor(family: MachineDef['family'], machineId?: string | null): CabinetVoice {
+  return OWN[machineId ?? ''] ?? MUSICAL[family]
 }

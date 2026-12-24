@@ -1,5 +1,5 @@
 <!-- app/components/game/CabinetToolbar.vue -->
-<!-- The X-ray, PAR-sheet and Stats buttons, and their overlays, that every cabinet page shows.
+<!-- The X-ray, PAR-sheet, Stats and Story buttons, and their overlays, that every cabinet page shows.
      One component so the four family shells can't drift apart. -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
@@ -10,6 +10,7 @@ const store = useSlotsStore()
 const parOpen = ref(false)
 const xrayOpen = ref(false)
 const statsOpen = ref(false)
+const storyOpen = ref(false)
 const theater = useTheater()
 
 // The lock-reel and blackjack-reel pages (both PARKED families) render their
@@ -58,6 +59,17 @@ const onFloor = computed(() => {
       Stats
     </UButton>
     <UButton
+      color="neutral"
+      variant="outline"
+      size="xs"
+      icon="i-lucide-landmark"
+      aria-haspopup="dialog"
+      data-test="open-story"
+      @click="storyOpen = true"
+    >
+      Story
+    </UButton>
+    <UButton
       v-if="onFloor"
       color="neutral"
       variant="outline"
@@ -71,6 +83,7 @@ const onFloor = computed(() => {
     </UButton>
     <GameXrayModal v-model:open="xrayOpen" />
     <GameParSheetModal v-model:open="parOpen" />
+    <GameStoryModal v-model:open="storyOpen" />
     <GameStatsModal
       v-if="onFloor"
       v-model:open="statsOpen"

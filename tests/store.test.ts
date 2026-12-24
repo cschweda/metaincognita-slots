@@ -345,18 +345,6 @@ describe('spin orchestration', () => {
     expect(() => store.setOddsLevel(1)).toThrow(/idle/i)
   })
 
-  it('export produces a readable text log', async () => {
-    setLiveRand(mulberry32(7))
-    const store = freshStore()
-    store.startSession(100_000)
-    store.selectMachine('diamond-doubler')
-    store.spinOnce()
-    store.revealDone()
-    const text = store.exportHistory()
-    expect(text).toContain('diamond-doubler')
-    expect(text).toContain('Session totals')
-  })
-
   it('rejects malformed presses BEFORE any state moves', async () => {
     setLiveRand(mulberry32(55))
     const store = freshStore()

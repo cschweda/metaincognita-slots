@@ -8,13 +8,14 @@ import BallyCabinet from '../../app/components/cabinet/bally/BallyCabinet.vue'
 import { BALLY_THEMES } from '../../app/components/cabinet/bally/theme'
 import { cabinetFor } from '../../app/components/cabinet/registry'
 import { mulberry32 } from '../../app/engine'
+import { BIG_LULU } from '../../app/machines/big-lulu'
 import { SERIES_E_3LINE } from '../../app/machines/series-e-3line'
 import { SERIES_E_MULTIPLIER } from '../../app/machines/series-e-multiplier'
 import { useSlotsStore } from '../../app/stores/slots'
 import { howItPays } from '../../app/utils/howItPays'
 import { setLiveRand } from '../../app/utils/liveRand'
 
-const BOTH = [SERIES_E_3LINE, SERIES_E_MULTIPLIER]
+const ALL = [SERIES_E_3LINE, SERIES_E_MULTIPLIER, BIG_LULU]
 function setup(id: string, cents = 1_000_000) {
   const store = useSlotsStore()
   store.startSession(cents)
@@ -43,9 +44,9 @@ describe('the vintage Bally cabinet', () => {
     vi.useRealTimers()
   })
 
-  it('has a cabinet, art and photographs for both machines', () => {
+  it('has a cabinet, art and photographs for every vintage machine', () => {
     const credits = readFileSync('public/photos/CREDITS.md', 'utf8')
-    for (const d of BOTH) {
+    for (const d of ALL) {
       expect(cabinetFor(d.id), d.id).not.toBeNull()
       for (const id of Object.keys(d.symbols)) expect(BALLY_SYMBOLS[id], id).toBeTruthy()
       for (const p of BALLY_THEMES[d.id]!.prints) {
@@ -111,5 +112,22 @@ describe('the vintage Bally cabinet', () => {
     expect(at('truth').text()).toContain('1 in 24,414')
     await at('how').trigger('click')
     expect(at('how-text').text()).toContain('only with 3 coins')
+  })
+
+  it('the giant: eight reels, ten dollars a pull, and the true odds of the million', async () => {
+    const { store, w, at, wait } = setup(BIG_LULU.id)
+    expect(w.find('.by').classes()).toContain('is-giant')
+    expect(w.findAll('.by-reel')).toHaveLength(8)
+    expect(at('million').find('.sr-only').text()).toBe('1,000,000')
+    expect(at('meters').text()).toContain('1 in 25,600,000,000')
+    expect(at('meters').text()).toContain('about 811 years')
+    expect(at('truth').text()).toContain('8 Lulus on a line')
+    const before = store.shownBankrollCents
+    await at('handle').trigger('click')
+    expect(store.shownBankrollCents).toBe(before - 1000)
+    await wait(3500)
+    expect(store.spinning).toBe(false)
+    await at('how').trigger('click')
+    expect(at('how-text').text()).toContain('Lulus on all 8 reels')
   })
 })

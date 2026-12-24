@@ -31,6 +31,8 @@ describe('ResultBar', () => {
     expect(bar.text()).toContain('WIN +1,030')
     expect(bar.text()).toContain('Bankroll now')
     expect(bar.text()).toContain('Kings')
+    // the row can be wider than a phone, so the keyboard must be able to scroll it
+    expect(wrapper.find('.rb-chips').attributes('tabindex')).toBe('0')
   })
 
   it('shows "No win" for a zero-payout outcome', async () => {
@@ -39,6 +41,7 @@ describe('ResultBar', () => {
     store.lastOutcome = { machineId: 'canal-royale', grid: [], totalPayout: 0, coinsIn: 25, wins: [] } as never
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-test="result-bar"]').text()).toContain('No win')
+    expect(wrapper.find('.rb-chips').attributes('tabindex')).toBeUndefined()
   })
 
   it('loss-disguised-as-a-win: a sub-bet payout shows the gross WIN but a negative net in rose', async () => {

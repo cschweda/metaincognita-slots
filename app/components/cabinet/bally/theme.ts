@@ -29,6 +29,8 @@ export interface BallyTheme {
   glow: string
   /** examples for "How this pays": the symbol on each path */
   demo: string[]
+  /** the giant: wider than the others, and it stands at the casino door */
+  giant?: true
 }
 
 /** Two walls of prints, close enough to overlap, wide enough for any screen. */
@@ -46,6 +48,21 @@ const hang = (left: string[], right: string[], tall: [string, string]): Print[] 
 }
 
 export const BALLY_THEMES: Record<string, BallyTheme> = {
+  'big-lulu': {
+    giant: true,
+    wall: DIAMONDS,
+    wallSize: '120px 160px',
+    prints: [], // the photographs are the street outside: see LuluEntrance
+    body: wood(33, '#241008', '#8a4a2c'),
+    glass: 'radial-gradient(circle at 50% 115%, #ffdc9a, #e08a58 30%, #a83a34 58%, #23595c)',
+    rays: '#ffe2b0',
+    ink: '#a5302a',
+    edge: '#fbe8c0',
+    deck: 'linear-gradient(#2f6a6a, #1c4448 50%, #0c2226)',
+    wear: wear(57, 1120, 382),
+    glow: '#ffb45a',
+    demo: ['PL', 'OR', 'CH']
+  },
   'series-e-3line': {
     wall: wood(4, '#2a130a', '#7a4a28', 80),
     wallSize: '480px 800px',

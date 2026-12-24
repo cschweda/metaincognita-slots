@@ -13,6 +13,7 @@ const stubs = {
   UButton: { template: '<button v-bind="$attrs"><slot /></button>' },
   GameXrayModal: { props: ['open'], template: '<div data-test="xray-modal" :data-open="String(open)" />' },
   GameStatsModal: { props: ['open'], template: '<div data-test="stats-modal" :data-open="String(open)" />' },
+  GameStoryModal: { props: ['open'], template: '<div data-test="story-modal" :data-open="String(open)" />' },
   GameParSheetModal: { props: ['open'], template: '<div data-test="par-modal" :data-open="String(open)" />' }
 }
 
@@ -34,6 +35,13 @@ describe('CabinetToolbar', () => {
     expect(w.find('[data-test="stats-modal"]').attributes('data-open')).toBe('false')
     await w.find('[data-test="open-stats"]').trigger('click')
     expect(w.find('[data-test="stats-modal"]').attributes('data-open')).toBe('true')
+  })
+
+  it('opens the story of the machine', async () => {
+    const w = mount(CabinetToolbar, { global: { stubs } })
+    expect(w.find('[data-test="story-modal"]').attributes('data-open')).toBe('false')
+    await w.find('[data-test="open-story"]').trigger('click')
+    expect(w.find('[data-test="story-modal"]').attributes('data-open')).toBe('true')
   })
 
   it('opens the PAR sheet modal', async () => {

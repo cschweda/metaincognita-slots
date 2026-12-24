@@ -1,6 +1,6 @@
 # Photo credits
 
-The photographs behind the two vintage Series E machines. All eight were taken in
+The photographs behind the vintage machines. All eight were taken in
 Las Vegas in May 1972 by **Charles O'Rear** for the Environmental Protection
 Agency's DOCUMERICA project, and are held by the U.S. National Archives (NARA).
 Wikimedia Commons lists every one as **public domain**.

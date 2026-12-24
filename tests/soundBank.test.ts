@@ -52,6 +52,16 @@ describe('winTier', () => {
 })
 
 describe('voiceFor', () => {
+  it('gives the giant a voice of her own, and leaves the Ballys theirs', () => {
+    expect(voiceFor('bally-em', 'big-lulu')).not.toBe(voiceFor('bally-em'))
+    expect(voiceFor('bally-em', 'series-e-3line')).toBe(voiceFor('bally-em'))
+    expect(() => {
+      const v = voiceFor('bally-em', 'big-lulu')
+      v.spinStart('big-lulu', 8, 1)
+      for (let r = 0; r < 8; r++) v.reelStop(r, 8)
+    }).not.toThrow()
+  })
+
   it('gives the four betting families distinct voices and everyone else silence', () => {
     const sounding = (['stepper', 'bally-em', 'video', 'pachislo'] as const).map(f => voiceFor(f))
     expect(new Set(sounding).size).toBe(4)

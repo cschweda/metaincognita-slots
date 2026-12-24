@@ -6,6 +6,8 @@ import { useExactRtp } from '~/composables/useExactRtp'
 import { edgeOpts } from '~/utils/floorIntel'
 import { formatOdds, formatPercent } from '~/utils/format'
 import type { WheelMachineDef } from '~/engine/types'
+import { topWildMult } from '~/engine/wildMults'
+import { throwsTo } from '~/utils/boardBonus'
 
 const store = useSlotsStore()
 const def = computed(() => store.currentDef)
@@ -94,6 +96,17 @@ const internals = computed(() => {
   }
   if (f?.kind === 'build') rows.push({ k: 'building', v: `${[1, 2, 3].map(l => f.lots.filter(x => x === l).length).join('/')} huts/houses/castles, ${f.tries} tries` })
   if (d.family === 'video' && d.buildBonus !== undefined) rows.push({ k: 'hammer odds', v: `${d.buildBonus.landNumer} in ${d.buildBonus.landDenom} per lot, every try` })
+  if (d.family === 'video' && d.boardBonus !== undefined) {
+    const b = d.boardBonus
+    const best = b.spaces.reduce((top, s, i) => s.credits > b.spaces[top]!.credits ? i : top, 0)
+    if (f?.kind === 'board') {
+      rows.push({ k: 'board', v: `on ${b.spaces[f.position]!.name}, ${f.rolls} rolls left` })
+      rows.push({ k: `${b.spaces[best]!.name} next`, v: `${throwsTo(b, f.position, best)} of 36 throws` })
+    }
+    rows.push({ k: 'dice', v: 'fair and fresh: 7 is 6 in 36, every throw' })
+  }
+  const top = d.family === 'video' ? topWildMult(d) : null
+  if (top !== null) rows.push({ k: `wilds at ×${top.mult}`, v: `1 in ${Math.round(1 / top.chance).toLocaleString('en-US')} free games, before anything else has to line up` })
   if (d.family === 'video' && d.giant !== undefined) rows.push({ k: 'giant odds', v: `${d.giant.numer} in ${d.giant.denom} spins; one draw, not nine` })
   const p = s.pachislo
   if (p !== null) {
@@ -327,7 +340,12 @@ const wheelTruth = computed(() => {
       <p class="text-xs text-neutral-300">
         Drawn the instant you pressed Spin, each out of the number after the slash. The turning reels only reveal them.
       </p>
-      <div class="max-h-36 overflow-y-auto font-mono text-sm divide-y divide-neutral-800/50">
+      <div
+        class="max-h-36 overflow-y-auto font-mono text-sm divide-y divide-neutral-800/50"
+        tabindex="0"
+        role="region"
+        aria-label="The random numbers behind the last spin"
+      >
         <div
           v-for="(d, i) in draws"
           :key="i"

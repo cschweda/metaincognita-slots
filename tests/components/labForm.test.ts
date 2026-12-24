@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import LabForm from '../../app/components/lab/LabForm.vue'
 import { FLOOR } from '../../app/machines'
@@ -8,6 +8,7 @@ import type { SimRunParams } from '../../app/composables/useSimWorker'
 const stubs = { UButton: { template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' }, UIcon: true }
 
 describe('LabForm', () => {
+  beforeEach(() => localStorage.clear())
   it('emits a run payload with dollars converted to credits', async () => {
     // canal-royale denomination is 1 cent → $20 = 2000 credits; default bet = maxCoins
     const w = mount(LabForm, { props: { running: false }, global: { stubs } })
@@ -73,5 +74,45 @@ describe('LabForm', () => {
     const payload = w.emitted('run')![0]![0] as SimRunParams
     expect(payload.spinCap).toBe(1_000_000)
     expect(payload.sessions).toBe(1_000_000)
+  })
+
+  const open = () => mount(LabForm, { props: { running: false }, global: { stubs } })
+  const value = (w: ReturnType<typeof open>, field: string) => (w.find(`[data-test="${field}"]`).element as HTMLInputElement).value
+
+  it('remembers every setting the next time the Lab opens', async () => {
+    const w = open()
+    await w.find('[data-test="machine"]').setValue('sevens-ablaze')
+    await w.find('[data-test="bankroll"]').setValue('75')
+    await w.find('[data-test="bet"]').setValue('1')
+    await w.find('[data-test="cap"]').setValue('5000')
+    await w.find('[data-test="sessions"]').setValue('200')
+    await w.find('[data-test="run"]').trigger('click')
+    w.unmount()
+    const again = open()
+    expect(['machine', 'bankroll', 'bet', 'cap', 'sessions'].map(f => value(again, f)))
+      .toEqual(['sevens-ablaze', '75', '1', '5000', '200'])
+  })
+
+  it('falls back to the defaults when the saved settings make no sense', () => {
+    for (const bad of ['not json', '{"machineId":"no-such-machine"}', '{"machineId":"sevens-ablaze","spinCap":-5,"sessions":"x","bankrollDollars":null,"bet":99}']) {
+      localStorage.setItem('slots-sim-lab-settings', bad)
+      const w = open()
+      expect([value(w, 'bankroll'), value(w, 'cap'), value(w, 'sessions')], bad).toEqual(['50', '500', '10000'])
+      expect(Number(value(w, 'bet')), bad).toBe(FLOOR.find(m => m.id === value(w, 'machine'))!.maxCoins)
+    }
+  })
+
+  it('draws fresh luck for every run, so repeating a run is a new experiment', async () => {
+    const w = open()
+    for (let i = 0; i < 3; i++) await w.find('[data-test="run"]').trigger('click')
+    const seeds = w.emitted('run')!.map(e => (e[0] as SimRunParams).seed)
+    expect(seeds.length).toBeGreaterThanOrEqual(3)
+    expect(new Set(seeds).size).toBe(seeds.length)
+  })
+
+  it('spells out sessions times spin cap', async () => {
+    const w = open()
+    await w.find('[data-test="cap"]').setValue('5000')
+    expect(w.get('[data-test="lab-cap-help"]').text().replace(/\s+/g, ' ')).toContain('10,000 sessions × up to 5,000 spins = at most 50,000,000 spins.')
   })
 })

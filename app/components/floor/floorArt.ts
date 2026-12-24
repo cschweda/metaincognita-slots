@@ -3,12 +3,17 @@
 // two of its symbols. Machines with a full cabinet lend their real art; the rest
 // have their own drawings here. Constant strings only, shown through <img>, so
 // gradient ids never clash between cards.
+import { BALLY_DEFS, BALLY_SYMBOLS, LULU } from '~/components/cabinet/bally/art'
 import { CANAL_DEFS, CANAL_SYMBOLS, MASK_FACE } from '~/components/cabinet/canal-royale/art'
 import { paintVenice } from '~/components/cabinet/canal-royale/scene'
 import { CLASSIC_DEFS, DIAMOND, DIAMOND_SYMBOLS, FLAMING_SEVEN, SEVENS_SYMBOLS, STOCK_SYMBOLS } from '~/components/cabinet/classic/art'
 import { drawBlaze, drawParlor, paintBlaze, paintDiamonds, paintParlor } from '~/components/cabinet/classic/scenes'
 import { DRAGON_DEFS, DRAGON_FACE, DRAGON_SYMBOLS } from '~/components/cabinet/dragons-hoard/art'
 import { paintScene } from '~/components/cabinet/dragons-hoard/scene'
+import { BISON, HERD_DEFS, HERD_SYMBOLS } from '~/components/cabinet/thunderhoof/art'
+import { paintPrairie } from '~/components/cabinet/thunderhoof/scene'
+import { CONVERTIBLE, dieFace, FLAMINGO, ROLLER_DEFS } from '~/components/cabinet/high-roller-row/art'
+import { paintStrip } from '~/components/cabinet/high-roller-row/scene'
 import { CAT_FACE, POTION_DEFS, POTION_SYMBOLS } from '~/components/cabinet/potion-party/art'
 import { paintShop } from '~/components/cabinet/potion-party/scene'
 import { RUBY_DEFS, RUBY_SYMBOLS } from '~/components/cabinet/ruby-of-gargoyle/art'
@@ -87,6 +92,14 @@ export const FLOOR_ART: Record<string, FloorArt> = {
     era: 'modern', hero: pic(POTION_DEFS, CAT_FACE), sides: [pic(POTION_DEFS, POTION_SYMBOLS.PO!), pic(POTION_DEFS, POTION_SYMBOLS.MU!)],
     scene: { paint: paintShop, x: 60, y: -20, w: 1160 }, logo: 'linear-gradient(#ffffff, #d8ff9a 50%, #8af08a)', trim: '#b06aff', glow: '#9a4aff'
   },
+  'thunderhoof': {
+    era: 'modern', hero: pic(HERD_DEFS, BISON), sides: [pic(HERD_DEFS, HERD_SYMBOLS.W3!), pic(HERD_DEFS, HERD_SYMBOLS.EA!)],
+    scene: { paint: paintPrairie, x: 60, y: 60, w: 1160 }, logo: 'linear-gradient(#fff8d0, #ffd23f 45%, #ff8a2a)', trim: '#ffb03a', glow: '#ff7a1a'
+  },
+  'high-roller-row': {
+    era: 'modern', hero: pic(ROLLER_DEFS, FLAMINGO), sides: [pic(ROLLER_DEFS, CONVERTIBLE), pic(ROLLER_DEFS, dieFace(6))],
+    scene: { paint: paintStrip, x: 60, y: -20, w: 1160 }, logo: 'linear-gradient(#ffffff, #fff27a 45%, #ff7ac0)', trim: '#ff5ab0', glow: '#ff3fa0'
+  },
   'sugar-town': {
     era: 'modern', hero: pic(SUGAR_DEFS, GINGERBREAD), sides: [pic(SUGAR_DEFS, SUGAR_SYMBOLS.LO!), pic(SUGAR_DEFS, SUGAR_SYMBOLS.CA!)],
     scene: { paint: paintCandyland, x: 60, y: 20, w: 1160 }, logo: 'linear-gradient(#ffffff, #ffd0ec 50%, #ff9ad0)', trim: '#ff8ac8', glow: '#ff5ab4'
@@ -122,6 +135,10 @@ export const FLOOR_ART: Record<string, FloorArt> = {
   'stock-rush': {
     era: 'classic', hero: pic(CLASSIC_DEFS, STOCK_SYMBOLS.R7!), sides: [pic(CLASSIC_DEFS, STOCK_SYMBOLS.WM!), pic(CLASSIC_DEFS, STOCK_SYMBOLS.BE!)],
     scene: { paint: both(paintParlor, drawParlor), x: 40, y: 60, w: 1200 }, logo: 'linear-gradient(#ffffff, #8af4ff 45%, #ff9ae0)', trim: '#ff5ac8', glow: '#ff3ab0'
+  },
+  'big-lulu': {
+    era: 'vintage', hero: pic(BALLY_DEFS, LULU), sides: [pic(BALLY_DEFS, BALLY_SYMBOLS.S7!), pic(BALLY_DEFS, BALLY_SYMBOLS.BE!)],
+    backdrop: '/photos/vegas-strip.webp', logo: 'linear-gradient(#fff0d0, #f0a884)', trim: '#c88a4a', glow: '#2f8a8c'
   },
   'series-e-3line': {
     era: 'vintage', hero: own(bell('url(#oldgold)')), sides: [own(cherries('url(#oldred)', '#5a7a4a')), own(seven('url(#oldred)', '#4a3020', '#e8d8b0'))],
