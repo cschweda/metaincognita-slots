@@ -197,7 +197,12 @@ const sparkLabel = computed(() => {
 
     <!-- The chips row is ALWAYS present and exactly one row tall: a big multi-line
          win used to grow the card and shove Spin down the page mid-rattle. -->
-    <div class="rb-chips flex items-center gap-2">
+    <div
+      class="rb-chips flex items-center gap-2"
+      role="group"
+      aria-label="What paid"
+      :tabindex="chips.length ? 0 : undefined"
+    >
       <span
         v-for="(c, i) in chips"
         :key="i"

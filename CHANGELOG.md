@@ -31,6 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - The Story and X-ray pop-ups can be scrolled with the keyboard alone.
+- So can the row of winning lines under the reels, when it is wider than the screen.
 - History calls five Bars on a five-reel Bally "5× Bar", not "3× Bar".
 - The Telnaes patent was granted in 1984, not filed then.
 - Temple of Gold pays are exact cents. Some carried a stray sliver of a cent from
