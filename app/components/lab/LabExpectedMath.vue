@@ -44,6 +44,7 @@ const reconcile = computed(() => {
   const expected = r.startCredits - r.houseEdge * r.avgCoinIn
   const gap = cents(r.meanEnd) - cents(expected)
   return {
+    machine: machine?.name ?? r.machineId,
     beyond: machine?.family === 'pachislo' ? '. Any shortfall beyond that is prizes left waiting in the machine.' : '.',
     sessions: r.sessions.toLocaleString('en-US'),
     bet: formatCentsExact(cents(r.avgCoinIn)),
@@ -94,7 +95,7 @@ const reconcile = computed(() => {
       data-test="lab-reconcile"
       class="text-xs text-neutral-400"
     >
-      Your run: a session bet
+      Your run on {{ reconcile.machine }}: a session bet
       <span class="font-mono text-neutral-200">{{ reconcile.bet }}</span> on average (going bust
       ends the betting early). At a {{ reconcile.edge }} edge that should leave
       <span class="font-mono text-amber-300">{{ reconcile.expected }}</span>. The measured average
