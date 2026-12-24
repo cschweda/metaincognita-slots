@@ -5,7 +5,7 @@
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.27.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1023%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-1026%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -116,6 +116,19 @@ Older releases are in the [changelog](CHANGELOG.md).
 <td colspan="2"><img src="docs/screenshots/big-lulu.webp" alt="Big Lulu: a giant eight-reel machine at a 1970s casino door, with passers-by for scale"><br><b>Big Lulu</b>: $10 a pull for $1,000,000, at 1 in 25.6 billion</td>
 </tr>
 </table>
+
+### The Sim Lab
+
+The same $1,000 on two machines, up to 500 spins each, 10,000 pretend visitors apiece:
+
+<img src="docs/screenshots/lab-compare.webp" alt="The Sim Lab comparing Big Lulu with Thunderhoof: a table of results, bars showing how visits ended, and a graph of who is still playing after each spin">
+
+Every graph shows its scale, and gives the exact values wherever you point. This is
+Thunderhoof with $50:
+
+<img src="docs/screenshots/lab-graphs.webp" alt="Four Sim Lab graphs: survival curve, ending bankroll, sample sessions with a readout of each player's money at spin 269, and max drawdown">
+
+### Credits for the pictures
 
 All the art is original and drawn in code, except the photographs behind the two
 1979 Ballys: public-domain pictures of Las Vegas in May 1972 by Charles O'Rear,

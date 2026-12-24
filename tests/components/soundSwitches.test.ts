@@ -12,7 +12,10 @@ function fakeAudio() {
       value: 0,
       setTargetAtTime(v: number) {
         p.value = v
-      }
+      },
+      setValueAtTime() {},
+      linearRampToValueAtTime() {},
+      exponentialRampToValueAtTime() {}
     }
     return p
   }
@@ -31,11 +34,17 @@ function fakeAudio() {
     }
 
     createBufferSource = () => {
-      const s = node({ loop: false, buffer: null, start: vi.fn() }) as never as (typeof sources)[number]
+      const s = node({ loop: false, buffer: null, playbackRate: param(), start: vi.fn(), stop: vi.fn() }) as never as (typeof sources)[number]
       sources.push(s)
       return s
     }
 
+    createBiquadFilter = () => node({ type: '', frequency: param(), Q: param() })
+    sampleRate = 8000
+    createOscillator = () => node({ type: '', frequency: param(), start: () => {}, stop: () => {} })
+    createBuffer = (_: number, length: number) => ({ getChannelData: () => new Float32Array(length) })
+    createStereoPanner = () => node({ pan: param() })
+    createDelay = () => node({ delayTime: param() })
     decodeAudioData = async () => ({ duration: 94 })
   }
   vi.stubGlobal('AudioContext', Ctx)
@@ -93,5 +102,59 @@ describe('sound switches', () => {
     audio.setOnFloor(false)
     expect(floor!.value).toBe(0)
     expect(sources).toHaveLength(1) // one crowd, however often it is toggled
+  })
+
+  it('the lobby is louder than the room around a machine, and the crowd switch rules all of it', async () => {
+    const { gains, sources } = fakeAudio()
+    const audio = await import('../../app/utils/audio')
+    audio.unlockAudio()
+    const [, floor, lobby] = gains
+    audio.setOnFloor(true, false)
+    await settle()
+    const atMachine = floor!.value
+    expect(lobby!.value).toBe(0)
+    audio.setOnFloor(true, true)
+    expect(floor!.value).toBeGreaterThan(atMachine)
+    expect(lobby!.value).toBeGreaterThan(0)
+    expect(sources.filter(s => s.loop)).toHaveLength(2) // a second, deeper crowd
+
+    audio.setMuted(true) // the machine switch leaves the room alone
+    expect(lobby!.value).toBeGreaterThan(0)
+    audio.setFloorMuted(true)
+    expect([floor!.value, lobby!.value]).toEqual([0, 0])
+    audio.setFloorMuted(false)
+    audio.setOnFloor(true, false) // sat down at a machine
+    expect([floor!.value, lobby!.value]).toEqual([atMachine, 0])
+  })
+
+  it('machines across the lobby play at their own times, and stop when you leave', async () => {
+    vi.useFakeTimers()
+    try {
+      const { gains } = fakeAudio()
+      const audio = await import('../../app/utils/audio')
+      audio.unlockAudio()
+      audio.setMuted(true) // still heard: they belong to the room
+      const before = gains.length
+      audio.setOnFloor(true, true)
+      await vi.advanceTimersByTimeAsync(6000)
+      const heard = gains.length
+      expect(heard).toBeGreaterThan(before + 4)
+      audio.setOnFloor(true, false)
+      await vi.advanceTimersByTimeAsync(6000)
+      expect(gains.length).toBe(heard)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a jackpot across the room is rare, and every sound fits its slot', async () => {
+    const { nextLobbySound } = await import('../../app/utils/lobbyMachines')
+    const jackpot = nextLobbySound(0.01).play
+    expect(nextLobbySound(0.5).play).not.toBe(jackpot)
+    for (const roll of [0, 0.1, 0.5, 0.7, 0.99]) {
+      const s = nextLobbySound(roll)
+      expect(s.wait).toBeGreaterThan(0.3)
+      expect(s.seconds).toBeGreaterThan(2)
+    }
   })
 })

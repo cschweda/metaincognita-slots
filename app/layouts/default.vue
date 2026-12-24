@@ -28,7 +28,7 @@ watch(() => store.liveAnnouncement, (msg) => {
 
 // The casino is around you on the floor and at every machine. Browsers allow
 // sound only after a first click or key, so that is when the room comes alive.
-watch(() => route.path, path => setOnFloor(path === '/' || path === '/game'), { immediate: true })
+watch(() => route.path, path => setOnFloor(path === '/' || path === '/game', path === '/'), { immediate: true })
 const onHide = (): void => setPageHidden(document.hidden)
 onMounted(() => {
   window.addEventListener('pointerdown', unlockAudio, { once: true })
