@@ -92,3 +92,33 @@ export function topWildMult(def: VideoMachineDef): { mult: number, chance: numbe
     }, 0), 1)
   }
 }
+
+/** Every multiplier the wilds can make together in one free game, taking the best
+ *  wild on each reel, with its chance. x1 means no wild landed at all. */
+export function wildLadder(def: VideoMachineDef): { mult: number, chance: number }[] {
+  const mults = def.freeSpins?.wildMults
+  if (mults === undefined) return []
+  const range = mults.reduce((s, w) => s + w.weight, 0)
+  let dist = new Map([[1, 1]])
+  for (const strip of def.strips.filter(s => s.includes(def.wildSymbol!))) {
+    const reel = new Map<number, number>()
+    strip.forEach((_, stop) => {
+      let best = new Map([[1, 1 / strip.length]])
+      for (const row of rowsOf(def)) {
+        if (cellAt(strip, stop, row) !== def.wildSymbol) continue
+        const next = new Map<number, number>()
+        for (const [m, p] of best) {
+          for (const w of mults) next.set(Math.max(m, w.mult), (next.get(Math.max(m, w.mult)) ?? 0) + p * w.weight / range)
+        }
+        best = next
+      }
+      for (const [m, p] of best) reel.set(m, (reel.get(m) ?? 0) + p)
+    })
+    const next = new Map<number, number>()
+    for (const [a, p] of dist) {
+      for (const [b, q] of reel) next.set(a * b, (next.get(a * b) ?? 0) + p * q)
+    }
+    dist = next
+  }
+  return [...dist].map(([mult, chance]) => ({ mult, chance })).sort((a, b) => a.mult - b.mult)
+}

@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.27.0] - 2026-12-24
+
+### Added
+- Compare two machines in the Sim Lab: pick a second one and the same bankroll, spin cap
+  and number of sessions run on both. The results come side by side in plain words, a
+  table, how the visits ended, and who is still playing after each spin.
+- Three lessons for the three newest machines, each linked from its machine:
+  - The million-dollar jackpot: what 1 in 25.6 billion means in years and dollars, and why
+    even a $1 billion prize would hardly change what Big Lulu pays back.
+  - Dice have no memory: all 36 throws, and 200,000 throws of High Roller Row's own dice
+    that show a seven is never due.
+  - What "up to ×27" means: every multiplier Thunderhoof's wilds can make, and how often.
+
+### Changed
+- The Sim Lab's math panel names its machine.
+
 ## [0.26.0] - 2026-12-24
 
 ### Added

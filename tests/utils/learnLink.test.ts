@@ -1,13 +1,12 @@
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { learnLink } from '../../app/utils/learnLink'
 import { ALL_MACHINES } from '../../app/machines'
 
-const LEARN_ROUTES = [
-  '/learn/house-edge', '/learn/telnaes-reels', '/learn/gargoyles-eye',
-  '/learn/hold-and-spin', '/learn/pachislo', '/learn/cascade-tumble',
-  '/learn/ldw-near-miss', '/learn/glossary',
-  '/learn/myths', '/learn/volatility', '/learn/psychology'
-]
+// read from the folder, so a link can only point at a page that is really there
+const LEARN_ROUTES = readdirSync('app/pages/learn')
+  .filter(f => f.endsWith('.vue') && f !== 'index.vue')
+  .map(f => `/learn/${f.replace('.vue', '')}`)
 
 describe('learnLink', () => {
   it('maps every machine (floor + parked) to an existing learn page', () => {
@@ -27,6 +26,9 @@ describe('learnLink', () => {
     expect(byId('stock-rush').to).toBe('/learn/pachislo')
     expect(byId('diamond-doubler').to).toBe('/learn/telnaes-reels')
     expect(byId('temple-of-gold').to).toBe('/learn/cascade-tumble')
+    expect(byId('big-lulu').to).toBe('/learn/big-jackpot')
+    expect(byId('high-roller-row').to).toBe('/learn/dice')
+    expect(byId('thunderhoof').to).toBe('/learn/up-to')
     expect(byId('canal-royale').to).toBe('/learn/ldw-near-miss')
   })
 })

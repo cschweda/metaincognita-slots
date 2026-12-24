@@ -66,6 +66,9 @@ export default defineNuxtConfig({
         '/learn/myths',
         '/learn/volatility',
         '/learn/psychology',
+        '/learn/big-jackpot',
+        '/learn/dice',
+        '/learn/up-to',
         '/history',
         '/learn/glossary'
       ]

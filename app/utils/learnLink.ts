@@ -9,6 +9,9 @@ export interface LearnLink { to: string, label: string }
 /** Machines whose own feature has a dedicated deep-dive page. */
 const BY_ID: Record<string, LearnLink> = {
   'ruby-of-gargoyle': { to: '/learn/gargoyles-eye', label: 'how the Gargoyle\'s Eye multiplier adds up' },
+  'big-lulu': { to: '/learn/big-jackpot', label: 'what a 1 in 25.6 billion jackpot is worth' },
+  'high-roller-row': { to: '/learn/dice', label: 'why dice have no memory' },
+  'thunderhoof': { to: '/learn/up-to', label: 'what “up to ×27” really means' },
   'thunder-vault': { to: '/learn/hold-and-spin', label: 'the hold & spin fill math' }
 }
 
