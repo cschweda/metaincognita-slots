@@ -17,12 +17,21 @@ const setup = computed(() => {
     + `betting ${n(r.bet)} ${r.bet === 1 ? 'coin' : 'coins'} (${formatCentsExact(toCents(r.bet))}) a spin, for up to ${n(r.spinCap)} spins`
 })
 
+// How many spins really happened, and why that is short of the cap.
+const played = computed(() => {
+  const r = props.result
+  const n = (x: number): string => Math.round(x).toLocaleString('en-US')
+  const total = `${n(r.avgSpins * r.sessions)} spins played in all.`
+  if (r.riskOfRuin === 0) return `${total} Every session reached the spin cap.`
+  return `${total} ${formatPercent(r.riskOfRuin)} of sessions ran out of money before the cap, so the average session lasted ${n(r.avgSpins)} of its ${n(r.spinCap)} spins. A bigger bankroll or a smaller bet lasts longer.`
+})
+
 const cards = computed(() => [
   { label: 'Risk of ruin', value: formatPercent(props.result.riskOfRuin), tone: 'rose', gloss: 'The share of simulated sessions that lost the whole bankroll before stopping' },
   { label: 'Ended ahead', value: formatPercent(props.result.pctAhead), tone: 'emerald', gloss: 'The share of sessions that walked away with more than they started' },
   { label: 'Median end', value: formatCents(toCents(props.result.medianEnd)), tone: 'neutral', gloss: 'Half the sessions ended with less than this, half with more' },
   { label: 'Mean end', value: formatCents(toCents(props.result.meanEnd)), tone: 'neutral', gloss: 'The average ending bankroll across all simulated sessions' },
-  { label: 'Avg session length', value: `${Math.round(props.result.avgSpins)} spins`, tone: 'neutral', gloss: 'Average paid spins before a session ended (bust or spin cap)' },
+  { label: 'Avg session length', value: `${Math.round(props.result.avgSpins).toLocaleString('en-US')} spins`, tone: 'neutral', gloss: 'Average paid spins before a session ended (bust or spin cap)' },
   { label: 'Avg max drawdown', value: formatCents(toCents(props.result.avgMaxDrawdown)), tone: 'amber', gloss: 'Average deepest dip below a session\'s best point — the stomach-drop number' },
   { label: 'Empirical RTP', value: formatPercent(props.result.empiricalRtp, 2), tone: 'neutral', gloss: 'What these simulated sessions actually paid back, as a share of all coin-in' },
   { label: 'House edge', value: formatPercent(props.result.houseEdge, 2), tone: 'amber', gloss: 'One minus RTP: the share of every wager the machine keeps, on average' }
@@ -40,6 +49,12 @@ const toneClass: Record<string, string> = {
       </h2>
       <p class="text-xs text-neutral-400">
         {{ setup }}
+      </p>
+      <p
+        data-test="lab-played"
+        class="mt-1 text-sm text-neutral-200"
+      >
+        {{ played }}
       </p>
       <p
         v-if="stale"
