@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import DefaultLayout from '../../app/layouts/default.vue'
 
@@ -17,6 +17,8 @@ function mountAt(path: string) {
   vi.stubGlobal('useRoute', () => ({ path }))
   return mount(DefaultLayout, { global: { stubs } })
 }
+
+enableAutoUnmount(afterEach) // a page left mounted keeps listening for clicks
 
 describe('default layout', () => {
   beforeEach(() => {
@@ -47,6 +49,35 @@ describe('default layout', () => {
 
   it('keeps hidden text inside the scrolling area, so the bottom bar stays put', () => {
     expect(mountAt('/sim-lab').get('main').classes()).toContain('relative')
+  })
+
+  it('keeps asking for sound until the browser allows it: a scroll on a phone is refused', () => {
+    let allowed = false
+    let asked = 0
+    const param = () => ({ value: 0, setTargetAtTime() {} })
+    const node = (extra = {}) => ({ connect: (n: unknown) => n, ...extra })
+    vi.stubGlobal('fetch', async () => ({ ok: false }))
+    vi.stubGlobal('AudioContext', class {
+      state = 'suspended'
+      currentTime = 0
+      destination = {}
+      createGain = () => node({ gain: param() })
+      createDynamicsCompressor = () => node({ threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() })
+      resume = () => {
+        asked++
+        if (allowed) this.state = 'running'
+      }
+    })
+    const w = mountAt('/learn')
+    window.dispatchEvent(new Event('pointerdown')) // a finger going down to scroll
+    expect(asked).toBe(1)
+    allowed = true
+    window.dispatchEvent(new Event('pointerup')) // a real tap
+    expect(asked).toBe(2)
+    window.dispatchEvent(new Event('click'))
+    window.dispatchEvent(new Event('click'))
+    expect(asked).toBe(2) // playing now, so it stops asking
+    w.unmount()
   })
 
   it('carries the version string and the play-money disclaimer in the bottom bar', async () => {

@@ -23,9 +23,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The lobby sounds bigger and louder than the room around a machine: a deeper second crowd,
   and other machines playing across the floor, with a jackpot bell now and then. The Crowd
   switch turns all of it off.
+- Big Lulu sounds her age: reels that clatter unevenly and squeak, a grinding motor, and a
+  cracked, rattling bell for every win.
 - The Sim Lab's math panel names its machine.
 
 ### Fixed
+- On a phone, sound starts at the first tap even if you scrolled first. It used to stay silent.
 - One lucky visit no longer squashes the Ending bankroll and Max drawdown graphs into a
   single bar. The last bar takes the rare big winners, and a note says how far they went.
 
