@@ -109,9 +109,11 @@ const navItems = [
       {{ announced }}
     </div>
 
+    <!-- relative: without it, hidden screen-reader text deep in a long page makes
+         the window itself scroll, and the bottom bar slides up with it -->
     <main
       ref="mainEl"
-      class="flex-1 min-h-0 overflow-y-auto"
+      class="relative flex-1 min-h-0 overflow-y-auto"
     >
       <slot />
     </main>

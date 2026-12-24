@@ -45,6 +45,10 @@ describe('default layout', () => {
     expect(mountAt('/game').text()).toMatch(/Floor/)
   })
 
+  it('keeps hidden text inside the scrolling area, so the bottom bar stays put', () => {
+    expect(mountAt('/sim-lab').get('main').classes()).toContain('relative')
+  })
+
   it('carries the version string and the play-money disclaimer in the bottom bar', async () => {
     const { version } = await import('../../package.json')
     const w = mountAt('/')
