@@ -1,12 +1,12 @@
 <!-- app/components/AppSoundToggle.vue -->
 <!-- A small sound switch for the top bar: the machines, or with `crowd` the
      casino around them. Shares its state with the big switches on each machine.
-     aria-pressed=true means SOUND ON. -->
+     `tight` leaves only the picture on a phone. aria-pressed=true means SOUND ON. -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { isFloorMuted, isMuted, setFloorMuted, setMuted, unlockAudio } from '~/utils/audio'
 
-const props = defineProps<{ crowd?: boolean }>()
+const props = defineProps<{ crowd?: boolean, tight?: boolean }>()
 const on = computed(() => props.crowd ? !isFloorMuted() : !isMuted())
 const name = computed(() => props.crowd ? 'Crowd' : 'Sound')
 function toggle(): void {
@@ -28,6 +28,6 @@ function toggle(): void {
       :name="crowd ? (on ? 'i-lucide-users' : 'i-lucide-user-x') : (on ? 'i-lucide-volume-2' : 'i-lucide-volume-x')"
       class="w-3.5 h-3.5"
     />
-    <span>{{ name }} {{ on ? 'on' : 'off' }}</span>
+    <span :class="{ 'max-sm:sr-only': tight }">{{ name }} {{ on ? 'on' : 'off' }}</span>
   </button>
 </template>
