@@ -34,6 +34,13 @@ export function buildMessage(out: SpinOutcome, def: VideoMachineDef): string | n
   return null
 }
 
+/** How to reach a bonus that nothing else on the machine explains. */
+export function bonusHint(def: VideoMachineDef): string | null {
+  if (def.buildBonus) return `${def.buildBonus.triggerCount} hammers in one spin start the building`
+  if (def.boardBonus) return `${Math.min(...Object.keys(def.boardBonus.rolls).map(Number))} dice in one spin start the board`
+  return null
+}
+
 export function giantOf(out: Pick<SpinOutcome, 'featureEvents'> | null): string | null {
   const e = out?.featureEvents.find(x => x.type === 'giant-landed')
   return e?.type === 'giant-landed' ? e.symbol : null
