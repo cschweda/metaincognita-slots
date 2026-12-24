@@ -81,7 +81,7 @@ export function summariseWins(def: MachineDef, outcome: SpinOutcome | null): Win
     // and the winning cells from the paytable entry: `count` (n anywhere, e.g.
     // cherries), `run` (left-anchored length), or a whole-line kind.
     const row = w.line === 'top' ? 0 : w.line === 'bottom' ? 2 : 1
-    const entry = (def as { paytable?: { id: string, kind: string, symbol?: string, n?: number, length?: number }[] })
+    const entry = (def as { paytable?: { id: string, kind: string, symbol?: string, n?: number, length?: number, orMore?: true }[] })
       .paytable?.find(e => e.id === w.entryId)
     const reels = w.symbols.length
     let winReels: number[]
@@ -94,7 +94,10 @@ export function summariseWins(def: MachineDef, outcome: SpinOutcome | null): Win
       winReels = w.symbols.flatMap((s, r) => s === entry.symbol ? [r] : [])
     } else if (entry?.kind === 'run' && entry.length !== undefined) {
       paySym = entry.symbol ?? symbolId
-      winReels = Array.from({ length: Math.min(entry.length, reels) }, (_, r) => r)
+      // "five or more": light every one that landed, not just the first five
+      const landed = w.symbols.findIndex(s => s !== paySym)
+      const run = entry.orMore === true ? (landed === -1 ? reels : landed) : entry.length
+      winReels = Array.from({ length: Math.min(run, reels) }, (_, r) => r)
     } else {
       paySym = entry?.symbol ?? symbolId
       winReels = Array.from({ length: reels }, (_, r) => r)

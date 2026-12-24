@@ -65,7 +65,9 @@ function bar(t: Tune, at: number, lift = 0): void {
 
 // ── the reels themselves ──
 // Every reel has its own noise, so the racket thins out as they stop one by one.
-const REELS: Record<'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
+const REELS: Record<'giant' | 'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
+  // eight drums the size of car tires, and the motor that shifts them
+  giant: { clicks: 14, pitch: 620, dry: 85, hum: 41, humVol: 0.17, vol: 0.05 },
   // a big wooden ratchet and a tired motor
   vintage: { clicks: 21, pitch: 950, dry: 130, hum: 58, humVol: 0.16, vol: 0.055 },
   // stepper motors: a tight metallic purr
@@ -74,14 +76,14 @@ const REELS: Record<'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
   video: { clicks: 28, pitch: 2600, dry: 330, hum: 196, humVol: 0.05, vol: 0.06 },
   arcade: { clicks: 32, pitch: 2100, dry: 280, hum: 147, humVol: 0.09, vol: 0.055 }
 }
-const reelsFor = (family: MachineDef['family']): ReelNoise =>
-  family === 'bally-em' ? REELS.vintage : family === 'stepper' ? REELS.stepper : family === 'pachislo' ? REELS.arcade : REELS.video
+const reelsFor = (family: MachineDef['family'], count: number): ReelNoise =>
+  count > 5 ? REELS.giant : family === 'bally-em' ? REELS.vintage : family === 'stepper' ? REELS.stepper : family === 'pachislo' ? REELS.arcade : REELS.video
 const turning = new Map<number, () => void>()
 
 export function startReels(family: MachineDef['family'], count: number): void {
   stopReels()
   for (let r = 0; r < count; r++) {
-    const stop = startReelNoise(reelsFor(family), r)
+    const stop = startReelNoise(reelsFor(family, count), r)
     if (stop !== null) turning.set(r, stop)
   }
 }
@@ -126,7 +128,7 @@ const SECONDS: Record<Tier, number> = { none: 0, small: 0.9, medium: 2, big: 4.5
 // ── coins ──
 /** Big dollar tokens ring low, a parlor's small medals ring high. */
 const COIN_PITCH: Record<string, number> = {
-  'series-e-3line': 0.78, 'series-e-multiplier': 0.78, 'diamond-doubler': 0.86, 'sevens-ablaze': 0.86, 'stock-rush': 1.22
+  'big-lulu': 0.62, 'series-e-3line': 0.78, 'series-e-multiplier': 0.78, 'diamond-doubler': 0.86, 'sevens-ablaze': 0.86, 'stock-rush': 1.22
 }
 const coinPitch = (machineId: string | undefined): number => COIN_PITCH[machineId ?? ''] ?? 1
 const MAX_COINS = 130

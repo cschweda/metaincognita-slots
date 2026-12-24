@@ -243,6 +243,19 @@ export function exactRtp(def: MachineDef, opts: ExactRtpOptions = {}): ExactRtpR
   const byEntry = new Map<string, { pNum: number, evNum: number }>()
 
   const recurse = (reel: number, weightProduct: number) => {
+    // A Bally award looks only at the run from the left, so once a reel breaks
+    // it the rest can't matter: fill them with the breaking symbol and count all
+    // their stops at once. (Eight reels would otherwise be millions of lines.)
+    if (def.family === 'bally-em' && reel > 1 && reel < reels && line[reel - 1] !== line[0]) {
+      const breaker = line[reel - 1]!
+      let rest = weightProduct
+      for (let r = reel; r < reels; r++) {
+        line[r] = breaker
+        rest *= totals[r]!
+      }
+      recurse(reels, rest)
+      return
+    }
     if (reel === reels) {
       const res = payPerCoin(line)
       if (res !== null && res.pay > 0) {

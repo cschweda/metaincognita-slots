@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/og-image.png" alt="Slots Simulator: a neon casino floor with five of its fourteen machines. All the math the casino hides." width="800">
+  <img src="public/og-image.png" alt="Slots Simulator: a neon casino floor with five of its machines. All the math the casino hides." width="800">
 </p>
 
 # Metaincognita Slots
@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.26.0.** Fourteen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.26.0.** Fifteen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
@@ -100,6 +100,9 @@ Older releases are in the [changelog](CHANGELOG.md).
 <tr>
 <td width="50%"><img src="docs/screenshots/sevens-ablaze.webp" alt="Sevens Ablaze: a wall of fire behind three reels"><br><b>Sevens Ablaze</b>: the jackpot needs both coins, and says so</td>
 <td width="50%"><img src="docs/screenshots/stock-rush.webp" alt="Stock Rush: a Tokyo parlor at night, with a stop button for each reel"><br><b>Stock Rush</b>: stop each reel yourself</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/big-lulu.webp" alt="Big Lulu: a giant eight-reel machine at a 1970s casino door, with passers-by for scale"><br><b>Big Lulu</b>: $10 a pull for $1,000,000, at 1 in 25.6 billion</td>
 </tr>
 </table>
 
@@ -199,6 +202,7 @@ pnpm dev        # open http://localhost:3000
 | Sevens Ablaze | Telnaes stepper | 3 reels, 2-coin, percent-fed progressive | 94.4881% @ reset + 1%/coin-in feed |
 | Series E 3-Line | Vintage Bally (E-1202 replica) | 5 reels x 22 uniform stops, 3 lines, dual toggling progressive | 89.0351% per line |
 | Series E Multiplier | Vintage Bally (E-1203 replica) | 4 reels x 25 uniform stops, 1-3 coin multiplier | 89.1264% @ 3 coins / 85.0304% @ 1 |
+| Big Lulu | Vintage giant (after Super Bertha, 1973) | 8 reels x 20 uniform stops, $10 a pull, $1,000,000 at 1 in 25.6 billion | 86.1671% |
 | Canal Royale | Video (lines) | 5 reels x 24 stops, 25-line, free spins | 92.4559% |
 | Dragon's Hoard | Video (ways) | 5 reels x 24 stops, 243-ways, free spins w/ retriggers | 93.9950% |
 | Sugar Town | Video (lines) | 5 reels x 24 stops, 25 lines, hammer bonus that builds huts into houses and castles | 91.0938% |
@@ -312,7 +316,7 @@ their parts:
 - five-reel video machines share `VideoCabinet` and each supply a theme;
   hold-and-spin machines also share `OrbBoard`, which keeps every locked orb in the
   box it landed in
-- the two 1979 Ballys share `BallyCabinet`, with its handle and photographs
+- the two 1979 Ballys and Big Lulu share `BallyCabinet`, with its handle and photographs
 - Diamond Doubler, Sevens Ablaze and Stock Rush share `ClassicShell`
 
 The floor's cards reuse the same art (`app/components/floor/floorArt.ts`). Scenes are
@@ -353,8 +357,8 @@ including proof that the `rtp.worker` loads and answers under `worker-src`.
 CI runs it on every push (`CSP_SMOKE_REQUIRE=1`); locally it skips loudly if
 no Chrome is found.
 
-`pnpm verify` covers all fourteen floor machines, each at every bet level
-that changes its math (21 rows: max-coin gates and multi-line play included),
+`pnpm verify` covers all fifteen floor machines, each at every bet level
+that changes its math (22 rows: max-coin gates and multi-line play included),
 and prints a jackpot-column
 footnote distinguishing progressive meter hits (the Bally meters, Sevens
 Ablaze, and the Thunder Vault / Ruby of Gargoyle / Temple of Gold Grands)

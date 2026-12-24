@@ -271,7 +271,7 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
       return d.paytable.map(e => ({
         id: e.id,
         text: e.kind === 'run'
-          ? `${e.length} × ${d.symbols[e.symbol]?.label ?? e.symbol}${e.progressive === 'live' ? ' (PROGRESSIVE, whichever meter is live)' : e.progressive === 'maxCoins' ? ' (PROGRESSIVE @ max coins)' : ''}`
+          ? `${e.length}${e.orMore ? ' or more' : ''} × ${d.symbols[e.symbol]?.label ?? e.symbol}${e.progressive === 'live' ? ' (PROGRESSIVE, whichever meter is live)' : e.progressive === 'maxCoins' ? ' (PROGRESSIVE @ max coins)' : ''}`
           : `All ${d.symbols[e.symbol]?.label ?? e.symbol}`,
         pay: ballyPay(d, e)
       }))

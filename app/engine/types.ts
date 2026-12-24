@@ -19,8 +19,9 @@ export type StepperAward
  * EXACT left-run length (list every length separately).
  */
 export type BallyAward
-  = | { id: string, kind: 'run', symbol: SymbolId, length: number, pay: number, progressive?: 'live' | 'maxCoins' }
+  = | { id: string, kind: 'run', symbol: SymbolId, length: number, orMore?: true, pay: number, progressive?: 'live' | 'maxCoins' }
     | { id: string, kind: 'allOf', symbol: SymbolId, pay: number }
+// orMore: this length or longer (otherwise the run must be exactly this long)
 // progressive: 'live'      → pays the live meter of the dual controller (any coin level)
 // progressive: 'maxCoins'  → pays the single meter at max coins, else pay × coins
 

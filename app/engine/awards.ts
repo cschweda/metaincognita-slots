@@ -9,11 +9,12 @@ export function leftRun(line: SymbolId[], symbol: SymbolId): number {
   return n
 }
 
-/** First matching entry wins. `run` matches EXACT left-run length. */
+/** First matching entry wins. `run` matches the EXACT left-run length, unless it says `orMore`. */
 export function ballyAwardForLine(line: SymbolId[], paytable: BallyAward[]): BallyAward | null {
   for (const entry of paytable) {
     if (entry.kind === 'run') {
-      if (leftRun(line, entry.symbol) === entry.length) return entry
+      const run = leftRun(line, entry.symbol)
+      if (run === entry.length || (entry.orMore === true && run > entry.length)) return entry
     } else {
       if (line.every(s => s === entry.symbol)) return entry
     }

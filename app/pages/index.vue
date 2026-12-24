@@ -20,7 +20,7 @@ onMounted(() => {
 const ZONES: { era: Era, heading: string, about: string }[] = [
   { era: 'modern', heading: 'The bright lights', about: 'Today\'s video slots: big screens, big characters, bonus rounds.' },
   { era: 'classic', heading: 'Classics with a shine', about: 'Spinning reels, sevens and bars, from the 1980s on.' },
-  { era: 'vintage', heading: 'The vintage corner', about: '1979 machines, faded and scratched.' }
+  { era: 'vintage', heading: 'The vintage corner', about: '1970s machines, faded and scratched.' }
 ]
 
 // The Featured headliner changes on every load and every new session. The grid
@@ -49,7 +49,7 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
           SLOTS SIMULATOR
         </h1>
         <p>
-          Fourteen machines — thirteen you bet, one you can't lose. Every number computed, never asserted — flip the X-ray on and see the guts.
+          Fifteen machines — fourteen you bet, one you can't lose. Every number computed, never asserted — flip the X-ray on and see the guts.
         </p>
       </div>
 

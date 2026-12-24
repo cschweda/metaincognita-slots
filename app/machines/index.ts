@@ -1,4 +1,5 @@
 import type { MachineDef } from '../engine/types'
+import { BIG_LULU } from './big-lulu'
 import { CANAL_ROYALE } from './canal-royale'
 import { DRAGONS_HOARD } from './dragons-hoard'
 import { THUNDER_VAULT } from './thunder-vault'
@@ -32,6 +33,7 @@ export const FLOOR: MachineDef[] = [
   SEVENS_ABLAZE,
   SERIES_E_3LINE,
   SERIES_E_MULTIPLIER,
+  BIG_LULU, // the costly giant by the door
   STOCK_RUSH
 ]
 

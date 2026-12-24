@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.26.0] - Unreleased
 
 ### Added
+- Big Lulu, the fifteenth machine: the 1970s giant by the casino door. Eight reels,
+  $10 a pull, and $1,000,000 for eight Lulus, at the honest odds of 1 in 25.6 billion.
+  It pays back 86.1671%, and about one pull in five pays something.
 - Start over, on every page: clears the bankroll, records and machines for a completely
   new session. It always asks first, and offers a copy of the old session to keep.
 - Saved sessions are spreadsheet files (CSV) with totals, each machine and every spin.
@@ -19,6 +22,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   money you started with.
 
 ### Fixed
+- The Story and X-ray pop-ups can be scrolled with the keyboard alone.
+- History calls five Bars on a five-reel Bally "5× Bar", not "3× Bar".
 - The Telnaes patent was granted in 1984, not filed then.
 - Temple of Gold pays are exact cents. Some carried a stray sliver of a cent from
   floating-point arithmetic, which also made a test fail now and then.
