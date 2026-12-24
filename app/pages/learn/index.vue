@@ -13,6 +13,9 @@ const topics = [
   { to: '/learn/myths', icon: 'i-lucide-flame', title: 'Myths: due, hot & cold', blurb: 'No machine is ever due and none of them run hot — a quarter-million live spins prove the reels have no memory.' },
   { to: '/learn/psychology', icon: 'i-lucide-brain', title: 'The psychology of the floor', blurb: 'LDW parties, the variable-ratio hook, credits-not-dollars, buttons that don\'t steer — every trick, running here with the receipts on.' },
   { to: '/learn/volatility', icon: 'i-lucide-activity', title: 'Volatility: same edge, different ride', blurb: 'Two machines can share an RTP while one starves you between jackpots — sd/coin and N₀ for the whole floor, live.' },
+  { to: '/learn/big-jackpot', icon: 'i-lucide-crown', title: 'The million-dollar jackpot', blurb: 'Big Lulu\'s prize is 1 in 25.6 billion. What that means in years and dollars, and why a bigger one wouldn\'t help you.' },
+  { to: '/learn/dice', icon: 'i-lucide-dice-5', title: 'Dice have no memory', blurb: 'High Roller Row\'s dice, thrown 200,000 times: the number you keep missing is never due.' },
+  { to: '/learn/up-to', icon: 'i-lucide-chevrons-up', title: 'What “up to ×27” means', blurb: 'Thunderhoof\'s biggest multiplier is real, and it comes in 1 free game in 13,824. How to read the words “up to”.' },
   { to: '/learn/glossary', icon: 'i-lucide-book-open', title: 'Glossary', blurb: 'Every term on this floor in plain English — RTP to ways, no jargon left standing.' }
 ]
 </script>

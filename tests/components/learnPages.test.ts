@@ -15,7 +15,14 @@ import Psychology from '../../app/pages/learn/psychology.vue'
 import Volatility from '../../app/pages/learn/volatility.vue'
 import { exactRtp } from '../../app/engine'
 import { TEMPLE_OF_GOLD } from '../../app/machines/temple-of-gold'
+import { topWildMult, wildLadder } from '../../app/engine/wildMults'
+import { HIGH_ROLLER_ROW } from '../../app/machines/high-roller-row'
+import { THUNDERHOOF } from '../../app/machines/thunderhoof'
+import { reachChance, waysToThrow } from '../../app/utils/diceLesson'
 import { formatPercent } from '../../app/utils/format'
+import BigJackpot from '../../app/pages/learn/big-jackpot.vue'
+import Dice from '../../app/pages/learn/dice.vue'
+import UpTo from '../../app/pages/learn/up-to.vue'
 import Glossary from '../../app/pages/learn/glossary.vue'
 
 const stubs = { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' }, UIcon: true }
@@ -194,6 +201,69 @@ describe('volatility', () => {
     expect(hrefs).toContain('/sim-lab')
     expect(hrefs).toContain('/learn/glossary#sd-per-coin')
     expect(hrefs).toContain('/learn/glossary#n0')
+  })
+})
+
+describe('the million-dollar jackpot', () => {
+  const words = (w: ReturnType<typeof mount>): string => w.text().replace(/\s+/g, ' ')
+
+  it('puts the odds in years and dollars, from the machine itself', () => {
+    const w = mount(BigJackpot, { global: { stubs } })
+    expect(words(w)).toContain('1 in 25,600,000,000')
+    expect(words(w)).toContain('about 811 years')
+    expect(words(w)).toContain('$256 billion')
+    expect(w.findAll('[data-test="where-from"] tbody tr').length).toBe(7)
+  })
+
+  it('the shares of each $10 add up to the payback', () => {
+    const w = mount(BigJackpot, { global: { stubs } })
+    const shares = w.findAll('[data-test="where-from"] tbody tr').map(r => Number(r.findAll('td')[2]!.text().slice(1)))
+    expect(shares.reduce((a, b) => a + b, 0)).toBeCloseTo(8.617, 1)
+  })
+
+  it('a prize a thousand times bigger adds under half a point', async () => {
+    const w = mount(BigJackpot, { global: { stubs: { ...stubs, UButton: { template: '<button v-bind="$attrs"><slot /></button>' } } } })
+    expect(words(w)).toContain('86.1')
+    await w.findAll('[data-test="prize"]').at(-1)!.trigger('click')
+    expect(words(w)).toContain('Payback with a prize of $1 billion')
+    expect(words(w)).toContain('86.5')
+  })
+})
+
+describe('dice', () => {
+  it('counts the 36 throws and how often a trip reaches the Penthouse', () => {
+    expect([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(waysToThrow)).toEqual([1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])
+    // checked outside this app by following every trip forward
+    expect(reachChance(HIGH_ROLLER_ROW.boardBonus!, 19, 5)).toBeCloseTo(0.2414719, 6)
+  })
+
+  it('every row of the experiment is inside what luck allows', async () => {
+    const w = mount(Dice, { global: { stubs } })
+    await nextTick()
+    const rows = w.findAll('[data-test="due"] tbody tr')
+    expect(rows.length).toBe(5)
+    for (const r of rows) {
+      const [seen, range] = [r.findAll('td')[2]!.text(), r.findAll('td')[3]!.text()]
+      const [low, high] = range.split(' to ').map(parseFloat)
+      expect(parseFloat(seen), r.text()).toBeGreaterThanOrEqual(low!)
+      expect(parseFloat(seen), r.text()).toBeLessThanOrEqual(high!)
+    }
+  })
+})
+
+describe('up to', () => {
+  it('lists every multiplier, and the chances add up to one', () => {
+    const ladder = wildLadder(THUNDERHOOF)
+    expect(ladder.map(r => r.mult)).toEqual([1, 2, 3, 4, 6, 8, 9, 12, 18, 27])
+    expect(ladder.reduce((s, r) => s + r.chance, 0)).toBeCloseTo(1, 12)
+    expect(ladder.at(-1)!.chance).toBeCloseTo(topWildMult(THUNDERHOOF)!.chance, 15)
+  })
+
+  it('says how long the best one takes', () => {
+    const t = mount(UpTo, { global: { stubs } }).text().replace(/\s+/g, ' ')
+    expect(t).toContain('1 in 13,824')
+    expect(t).toMatch(/about [\d,]+ spins/)
+    expect(t).toMatch(/about [\d,]+ hours/)
   })
 })
 

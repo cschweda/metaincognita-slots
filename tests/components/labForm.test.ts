@@ -115,4 +115,28 @@ describe('LabForm', () => {
     await w.find('[data-test="cap"]').setValue('5000')
     expect(w.get('[data-test="lab-cap-help"]').text().replace(/\s+/g, ' ')).toContain('10,000 sessions × up to 5,000 spins = at most 50,000,000 spins.')
   })
+
+  it('sends a second machine the same money and limits, and remembers it', async () => {
+    const w = open()
+    await w.find('[data-test="machine"]').setValue('big-lulu')
+    await w.find('[data-test="bankroll"]').setValue('1000')
+    expect(w.find('[data-test="compare-bet"]').exists()).toBe(false)
+    await w.find('[data-test="run"]').trigger('click')
+    expect(w.emitted('run')!.at(-1)![1]).toBeNull()
+
+    await w.find('[data-test="compare"]').setValue('thunderhoof')
+    expect(w.find('[data-test="compare-bet"]').attributes('disabled')).toBeDefined()
+    await w.find('[data-test="run"]').trigger('click')
+    const [a, b] = w.emitted('run')!.at(-1) as [SimRunParams, SimRunParams]
+    expect([a.machineId, a.startCredits, a.bet]).toEqual(['big-lulu', 100, 1]) // $10 coins
+    expect([b.machineId, b.startCredits, b.bet]).toEqual(['thunderhoof', 100_000, 40]) // penny coins
+    expect([b.spinCap, b.sessions]).toEqual([a.spinCap, a.sessions])
+    expect(a.seed).not.toBe(b.seed)
+    w.unmount()
+
+    const again = open()
+    expect([value(again, 'machine'), value(again, 'compare')]).toEqual(['big-lulu', 'thunderhoof'])
+    await again.find('[data-test="machine"]').setValue('thunderhoof') // now it would face itself
+    expect(value(again, 'compare')).toBe('')
+  })
 })
