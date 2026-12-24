@@ -68,7 +68,7 @@ const toneClass: Record<string, string> = {
         </div>
       </div>
     </div>
-    <p class="text-[10px] text-neutral-500">
+    <p class="text-xs text-neutral-400">
       Hover any card for a plain-English definition — or read the
       <NuxtLink
         to="/learn/glossary"

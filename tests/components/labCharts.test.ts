@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
+import type { Component } from 'vue'
 import { mount } from '@vue/test-utils'
 import ChartFrame from '../../app/components/lab/ChartFrame.vue'
 import LabStatCards from '../../app/components/lab/LabStatCards.vue'
@@ -7,6 +8,8 @@ import SurvivalCurve from '../../app/components/lab/SurvivalCurve.vue'
 import EndHistogram from '../../app/components/lab/EndHistogram.vue'
 import DrawdownHistogram from '../../app/components/lab/DrawdownHistogram.vue'
 import SampleCurves from '../../app/components/lab/SampleCurves.vue'
+import { chartHelp } from '../../app/utils/chartHelp'
+import type { ChartId } from '../../app/utils/chartHelp'
 import type { SimLabResult } from '../../app/engine/sessions'
 
 const result: SimLabResult = {
@@ -22,7 +25,7 @@ const result: SimLabResult = {
 describe('ChartFrame', () => {
   it('renders a titled, labelled svg', () => {
     const w = mount(ChartFrame, {
-      props: { title: 'Survival', summary: 'curve decays to 38%' },
+      props: { title: 'Survival', summary: 'curve decays to 38%', help: chartHelp('survival', result) },
       slots: { default: '<rect data-test="child" />' }
     })
     const svg = w.find('svg')
@@ -105,5 +108,46 @@ describe('SampleCurves', () => {
     // busted curves rose, survived curves emerald
     expect(lines.some(l => l.attributes('stroke') === '#fb7185')).toBe(true)
     expect(lines.some(l => l.attributes('stroke') === '#34d399')).toBe(true)
+  })
+})
+
+describe('How do I read this?', () => {
+  const stubs = {
+    UModal: { props: ['open', 'title', 'description'], template: '<div v-if="open"><h2>{{ title }}</h2><p>{{ description }}</p><slot name="body" /></div>' },
+    UButton: { template: '<button v-bind="$attrs"><slot /></button>' }
+  }
+  const charts: [ChartId, Component][] = [
+    ['survival', SurvivalCurve], ['ending', EndHistogram], ['samples', SampleCurves], ['drawdown', DrawdownHistogram]
+  ]
+  it.each(charts)('%s opens its own explanation', async (id, chart) => {
+    const w = mount(chart, { props: { result }, global: { stubs } })
+    expect(w.find('[data-test="chart-help-body"]').exists()).toBe(false)
+    await w.find('[data-test="chart-help"]').trigger('click')
+    const help = chartHelp(id, result)
+    expect(w.text()).toContain(help.question)
+    for (const t of [help.across, help.up, help.yourRun, help.mixUp]) expect(w.find('[data-test="chart-help-body"]').text()).toContain(t)
+  })
+
+  it('uses the numbers of the run', () => {
+    expect(chartHelp('ending', result).yourRun).toContain('620 of 1,000 pretend players went bust')
+    expect(chartHelp('survival', result).yourRun).toContain('38.0% of them made it to spin 500. The other 62.0% went bust')
+    expect(chartHelp('ending', result).mixUp).toContain('counted once')
+  })
+
+  it('mentions the bust pile on the drawdown graph only when somebody went bust', () => {
+    const none = { ...result, endHistogram: { ...result.endHistogram, bustCount: 0 } }
+    expect(chartHelp('drawdown', result).yourRun).toContain('without ever getting ahead')
+    expect(chartHelp('drawdown', none).yourRun).not.toContain('without ever getting ahead')
+  })
+})
+
+describe('Money labels under the bar graphs', () => {
+  it('marks the starting money, unless it is off the end of the graph', () => {
+    const w = mount(EndHistogram, { props: { result } })
+    expect(w.find('[data-test="axis-start"]').text()).toMatch(/^started with \$/)
+    expect(Number(w.find('[data-test="axis-start"]').attributes('x'))).toBeCloseTo(34 + (200 / 300) * 278, 3)
+    const off = mount(EndHistogram, { props: { result: { ...result, startCredits: 400 } } })
+    expect(off.find('[data-test="axis-start"]').exists()).toBe(false)
+    expect(off.find('[data-test="axis-max"]').exists()).toBe(true)
   })
 })

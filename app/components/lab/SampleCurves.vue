@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
+import { chartHelp } from '~/utils/chartHelp'
 import ChartFrame from './ChartFrame.vue'
 
 const props = defineProps<{ result: SimLabResult }>()
@@ -41,6 +42,7 @@ const summary = computed(() =>
   <ChartFrame
     title="Sample sessions"
     :summary="summary"
+    :help="chartHelp('samples', result)"
   >
     <line
       :x1="X0"

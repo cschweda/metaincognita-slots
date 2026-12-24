@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
 import { formatPercent } from '~/utils/format'
+import { chartHelp } from '~/utils/chartHelp'
 import ChartFrame from './ChartFrame.vue'
 
 const props = defineProps<{ result: SimLabResult }>()
@@ -31,6 +32,7 @@ const summary = computed(() =>
   <ChartFrame
     title="Survival curve"
     :summary="summary"
+    :help="chartHelp('survival', result)"
   >
     <line
       :x1="X0"
@@ -57,7 +59,7 @@ const summary = computed(() =>
     <text
       :x="X0"
       :y="Y0 - 2"
-      fill="#737373"
+      fill="#a3a3a3"
       font-size="8"
     >
       100%
@@ -65,7 +67,7 @@ const summary = computed(() =>
     <text
       :x="X0"
       :y="Y1 + 10"
-      fill="#737373"
+      fill="#a3a3a3"
       font-size="8"
     >
       0%
@@ -73,7 +75,7 @@ const summary = computed(() =>
     <text
       :x="X1"
       :y="Y1 + 12"
-      fill="#737373"
+      fill="#a3a3a3"
       font-size="8"
       text-anchor="end"
     >

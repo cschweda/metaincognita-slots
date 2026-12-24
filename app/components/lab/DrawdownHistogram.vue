@@ -2,7 +2,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
+import { chartHelp, runMoney } from '~/utils/chartHelp'
 import ChartFrame from './ChartFrame.vue'
+import MoneyAxis from './MoneyAxis.vue'
 
 const props = defineProps<{ result: SimLabResult }>()
 const X0 = 34
@@ -30,6 +32,7 @@ const summary = computed(() =>
   <ChartFrame
     title="Max drawdown"
     :summary="summary"
+    :help="chartHelp('drawdown', result)"
   >
     <line
       :x1="X0"
@@ -47,6 +50,14 @@ const summary = computed(() =>
       :width="b.w"
       :height="b.h"
       fill="#a78bfa"
+    />
+    <MoneyAxis
+      :x0="X0"
+      :x1="X1"
+      :y="Y1"
+      :max="result.drawdownHistogram.binEdges.at(-1) ?? 1"
+      :start="result.startCredits"
+      :money="runMoney(result)"
     />
   </ChartFrame>
 </template>

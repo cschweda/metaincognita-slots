@@ -105,7 +105,7 @@ const reconcile = computed(() => {
     </p>
     <p
       v-if="def !== null && def.family === 'pachislo'"
-      class="text-[10px] text-neutral-500"
+      class="text-xs text-neutral-400"
     >
       Volatility figure is the attribution model at the default operator setting. A stock machine
       also holds won bonuses back: a session that ends with flags still in stock walks away from
