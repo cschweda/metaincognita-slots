@@ -51,9 +51,10 @@ Older releases are in the [changelog](CHANGELOG.md).
 > published integer weights (MEGA 2,500 credits at 1-in-55,872 spins) — and
 > unlike any real cabinet, the X-ray prints the whole weight table. RTP
 > 92.4880% at max coins; 70.5271% below it (the authentic gating, with the
-> per-coin cliff on the PAR sheet). The Featured slot is now CURATED data
-> (`FEATURED_ID` + per-machine copy): rotating the spotlight is a one-line
-> change, and past headliners keep their copy for a return.
+> per-coin cliff on the PAR sheet).
+>
+> **The Featured spot** changes on every page load and every new session. The nine
+> modern machines take turns (`utils/featured.ts`, with words in `featuredCopy.ts`).
 >
 > **The free-play trainer: Temple of Gold** — the gaudy Aztec cascade is the one
 > machine you cannot lose money on: it runs the real exact math but never debits
@@ -128,6 +129,9 @@ pnpm dev        # open http://localhost:3000
    off. Hit **X-ray** to see, over the machine, how the last spin was decided: the
    random numbers behind it, near misses, what the machine pays back in the long
    run, and how your session compares.
+   Hit **Story** for the real machines behind each game and a short history of slots.
+   **Start over**, on every page, clears everything for a new session, and offers a
+   spreadsheet copy of the old one first.
    Hit **Stats** for every spin so far: what hit, the bet, what it paid, and what
    you won or lost.
 3. **PAR sheet** — click the spreadsheet icon for the full pay-table with

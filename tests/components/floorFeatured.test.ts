@@ -4,7 +4,11 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import FeaturedMachine from '../../app/components/floor/FeaturedMachine.vue'
 import { FEATURED_COPY } from '../../app/components/floor/featuredCopy'
-import { FEATURED_ID, FLOOR } from '../../app/machines'
+import { FLOOR_ART } from '../../app/components/floor/floorArt'
+import { FLOOR } from '../../app/machines'
+import { exactRtp } from '../../app/engine/exactRtp'
+import { labReportOpts } from '../../app/utils/floorIntel'
+import { featuredId, HEADLINERS, nextFeatured, pickFeatured } from '../../app/utils/featured'
 import { WONDER_WHEEL } from '../../app/machines/wonder-wheel'
 import { TEMPLE_OF_GOLD } from '../../app/machines/temple-of-gold'
 
@@ -16,10 +20,28 @@ describe('the revolving Featured slot', () => {
     localStorage.clear()
   })
 
-  it('the curated headliner is Wonder Wheel and has copy', () => {
-    expect(FEATURED_ID).toBe('wonder-wheel')
-    expect(FLOOR.some(d => d.id === FEATURED_ID)).toBe(true)
-    expect(FEATURED_COPY[FEATURED_ID]).toBeDefined()
+  it('every modern machine takes a turn, and no older one does', () => {
+    const modern = FLOOR.filter(d => FLOOR_ART[d.id]!.era === 'modern').map(d => d.id)
+    expect([...HEADLINERS].sort()).toEqual(modern.sort())
+    expect(HEADLINERS).toContain(featuredId.value)
+  })
+
+  it('never shows the same machine twice running, and can reach all the others', () => {
+    for (const last of HEADLINERS) {
+      const seen = new Set(Array.from({ length: 100 }, (_, i) => pickFeatured(last, () => i / 100)))
+      expect([...seen].sort()).toEqual(HEADLINERS.filter(id => id !== last).sort())
+    }
+    for (let i = 0; i < 20; i++) {
+      const before = featuredId.value
+      nextFeatured()
+      expect(featuredId.value).not.toBe(before)
+    }
+  })
+
+  it.each(FLOOR.filter(d => HEADLINERS.includes(d.id)).map(d => [d.id, d] as [string, typeof d]))('%s states its true payback', (id, def) => {
+    const said = FEATURED_COPY[id]!.facts.join(' ').match(/([\d.]+)%/)![1]!
+    const exact = exactRtp(def, labReportOpts(def, def.maxCoins)).rtpPerCoin * 100
+    expect(exact.toFixed(said.split('.')[1]?.length ?? 0)).toBe(said)
   })
 
   it('renders whichever def it is handed — the housing is data-driven', () => {
@@ -29,9 +51,5 @@ describe('the revolving Featured slot', () => {
     const temple = mount(FeaturedMachine, { props: { def: TEMPLE_OF_GOLD }, global: { stubs } })
     expect(temple.text()).toContain('TEMPLE OF GOLD')
     expect(temple.text().toLowerCase()).toContain('free play')
-  })
-
-  it('past headliners keep their copy so the spotlight can revolve back', () => {
-    expect(FEATURED_COPY['temple-of-gold']).toBeDefined()
   })
 })

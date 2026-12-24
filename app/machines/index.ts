@@ -16,19 +16,11 @@ import { SUGAR_TOWN } from './sugar-town'
 import { YETI_PEAK } from './yeti-peak'
 import { WONDER_WHEEL } from './wonder-wheel'
 
-/**
- * The FEATURED headliner — the big card above the selection grid. CURATED on
- * purpose (not date-rotated): revolving the spotlight is a one-line change
- * here plus a copy entry in components/floor/featuredCopy.ts. Past headliners
- * keep their copy so they can return.
- */
-export const FEATURED_ID = 'wonder-wheel'
-
 // The floor — the machines shown on the selection screen (and the ones the Sim Lab
 // lists and `verify` checks).
 export const FLOOR: MachineDef[] = [
-  WONDER_WHEEL, // ★ Featured — the 1996 wheel archetype, wedge weights on the glass
-  TEMPLE_OF_GOLD, // former Featured — the free-play cascade trainer
+  WONDER_WHEEL, // the 1996 wheel archetype, wedge weights on the glass
+  TEMPLE_OF_GOLD, // the free-play cascade trainer
   SUGAR_TOWN,
   YETI_PEAK,
   POTION_PARTY,

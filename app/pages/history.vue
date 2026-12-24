@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watchEffect } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { formatCents, formatSignedCents } from '~/utils/format'
+import { saveSessionFile } from '~/utils/sessionFile'
 import { ALL_MACHINES } from '~/machines'
 import { exactRtpAsync } from '~/utils/rtpClient'
 import { edgeOpts } from '~/utils/floorIntel'
@@ -47,16 +48,6 @@ const takeaway = computed(() => {
   return takeawaySums(store.history, edges.value)
 })
 const luckCents = computed(() => takeaway.value === null ? 0 : takeaway.value.actualNetCents - Math.round(takeaway.value.expectedNetCents))
-
-function exportLog() {
-  const blob = new Blob([store.exportHistory()], { type: 'text/plain' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `slots-session-${new Date().toISOString().slice(0, 10)}.txt`
-  a.click()
-  URL.revokeObjectURL(url)
-}
 </script>
 
 <template>
@@ -65,16 +56,20 @@ function exportLog() {
       <h1 class="text-lg font-bold text-neutral-100">
         Session history
       </h1>
-      <UButton
-        color="neutral"
-        variant="outline"
-        size="xs"
-        icon="i-lucide-download"
-        :disabled="store.history.length === 0"
-        @click="exportLog"
-      >
-        Export log
-      </UButton>
+      <div class="flex items-center gap-2">
+        <AppStartOver />
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="xs"
+          icon="i-lucide-download"
+          data-test="export-session"
+          :disabled="store.history.length === 0"
+          @click="saveSessionFile(store)"
+        >
+          Save a copy
+        </UButton>
+      </div>
     </div>
     <div class="rounded-xl bg-neutral-900/70 border border-neutral-800 px-4 py-2.5 font-mono text-sm flex gap-6">
       <span class="text-neutral-400">Games <span class="text-neutral-200">{{ store.stats.spins.toLocaleString() }}</span></span>
