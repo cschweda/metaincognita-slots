@@ -8,6 +8,7 @@ import { exactRtp } from '~/engine'
 import '~/engine/parked' // registers the parked families' exactRtp solvers
 import { runLdwExperiment } from '~/utils/ldwExperiment'
 import { runMythsExperiment } from '~/utils/mythsExperiment'
+import { runShortVisits } from '~/utils/shortVisits'
 import type { RtpWorkerIncoming, RtpWorkerOutgoing } from './rtp-worker-protocol'
 
 declare const self: DedicatedWorkerGlobalScope
@@ -25,10 +26,12 @@ self.onmessage = (e: MessageEvent<RtpWorkerIncoming>): void => {
       self.postMessage(out)
       return
     }
-    if (msg.type !== 'exactRtp') return
+    if (msg.type !== 'exactRtp' && msg.type !== 'visits') return
     const def = ALL_MACHINES.find(m => m.id === msg.machineId)
     if (!def) throw new Error(`unknown machine ${msg.machineId}`)
-    const out: RtpWorkerOutgoing = { type: 'result', reqId: msg.reqId, report: exactRtp(def, msg.opts) }
+    const out: RtpWorkerOutgoing = msg.type === 'visits'
+      ? { type: 'visitsResult', reqId: msg.reqId, result: runShortVisits(def, msg.opts) }
+      : { type: 'result', reqId: msg.reqId, report: exactRtp(def, msg.opts) }
     self.postMessage(out)
   } catch (err) {
     const out: RtpWorkerOutgoing = { type: 'error', reqId: msg.reqId, message: err instanceof Error ? err.message : String(err) }

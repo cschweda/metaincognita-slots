@@ -13,6 +13,8 @@ import type { LdwExperimentResult } from '~/utils/ldwExperiment'
 import { runMythsExperiment } from '~/utils/mythsExperiment'
 import type { MythsExperimentResult } from '~/utils/mythsExperiment'
 import type { FloorIntelOptions } from '~/utils/floorIntel'
+import { runShortVisits } from '~/utils/shortVisits'
+import type { ShortVisits } from '~/utils/shortVisits'
 import type { RtpWorkerIncoming, RtpWorkerOutgoing } from '~/workers/rtp-worker-protocol'
 
 const reports = new Map<string, ExactRtpReport>()
@@ -39,6 +41,7 @@ interface Waiter {
   resolveReport?: (r: ExactRtpReport) => void
   resolveLdw?: (r: LdwExperimentResult) => void
   resolveMyths?: (r: MythsExperimentResult) => void
+  resolveVisits?: (r: ShortVisits) => void
   reject: (e: Error) => void
 }
 
@@ -62,6 +65,7 @@ function getWorker(): Worker | null {
     if (msg.type === 'result') w.resolveReport?.(msg.report)
     else if (msg.type === 'ldwResult') w.resolveLdw?.(msg.result)
     else if (msg.type === 'mythsResult') w.resolveMyths?.(msg.result)
+    else if (msg.type === 'visitsResult') w.resolveVisits?.(msg.result)
     else w.reject(new Error(msg.message))
   }
   worker.onerror = () => {
@@ -186,4 +190,24 @@ export function mythsExperimentAsync(): Promise<MythsExperimentResult> {
       return result
     })
   return mythsPending
+}
+
+const visits = new Map<string, Promise<ShortVisits>>()
+
+/** Thousands of 25-spin visits to one machine at one bet, played off the main thread. */
+export function shortVisitsAsync(def: MachineDef, opts: FloorIntelOptions = {}): Promise<ShortVisits> {
+  const key = keyOf(def.id, opts)
+  const hit = visits.get(key)
+  if (hit !== undefined) return hit
+  const w = getWorker()
+  const reqId = nextReqId++
+  const p = w === null
+    ? Promise.resolve(runShortVisits(def, opts))
+    : new Promise<ShortVisits>((resolve, reject) => {
+        waiters.set(reqId, { resolveVisits: resolve, reject })
+        const msg: RtpWorkerIncoming = { type: 'visits', reqId, machineId: def.id, opts: toEngineOpts(opts) }
+        w.postMessage(msg)
+      }).catch(() => runShortVisits(def, opts))
+  visits.set(key, p)
+  return p
 }

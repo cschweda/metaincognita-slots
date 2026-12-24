@@ -2,6 +2,7 @@
 // A modern machine nobody is playing calls out now and then, as they do on a
 // real floor. Any spin, key or click puts it off.
 import { onBeforeUnmount, onMounted } from 'vue'
+import { autoRunning } from '~/composables/useAutoSpin'
 import { useSlotsStore } from '~/stores/slots'
 import { callOut, stopTune } from '~/utils/machineMusic'
 
@@ -14,7 +15,7 @@ export function useMachineCall(): void {
   function wait(ms: number): void {
     clearTimeout(timer)
     timer = setTimeout(() => {
-      if (!document.hidden && !store.spinning) callOut(store.currentMachineId ?? undefined)
+      if (!document.hidden && !store.spinning && !autoRunning.value) callOut(store.currentMachineId ?? undefined)
       wait(AGAIN_MS)
     }, ms)
   }
