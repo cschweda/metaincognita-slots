@@ -36,6 +36,18 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
     playLabel: 'Play Temple of Gold',
     meta: '$0.01/credit · free play · the honest machine'
   },
+  'thunderhoof': {
+    title: 'THUNDERHOOF',
+    tagline: 'A herd of bison thunders across the prairie at sundown, four rows tall, with a storm right behind it.',
+    facts: [
+      'Four rows on five reels: 1,024 ways to win',
+      'Three horseshoes start 8 free games: about 1 spin in 62',
+      'Free game wilds multiply each other, up to ×27: 1 free game in 13,824',
+      'Pays back 91.55% over time'
+    ],
+    playLabel: 'Play Thunderhoof',
+    meta: '40¢ a spin'
+  },
   'high-roller-row': {
     title: 'HIGH ROLLER ROW',
     tagline: 'Roll the dice, hop in a pink convertible, and drive a neon Strip from the Lucky Motel to the Penthouse.',

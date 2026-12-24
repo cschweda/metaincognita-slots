@@ -19,9 +19,9 @@ export default defineNuxtConfig({
       title: 'Slots Simulator',
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
       meta: [
-        { name: 'description', content: 'Educational slot machine simulator — play sixteen authentic archetypes, run bankroll-risk simulations in the Sim Lab, and explore the math the floor never shows in the /learn section.' },
+        { name: 'description', content: 'Educational slot machine simulator — play seventeen authentic archetypes, run bankroll-risk simulations in the Sim Lab, and explore the math the floor never shows in the /learn section.' },
         { property: 'og:title', content: 'Slots Simulator' },
-        { property: 'og:description', content: 'Sixteen machines, a Monte-Carlo Sim Lab (risk of ruin, survival curve, drawdown histograms), and /learn explainers on house edge, virtual reels, and hold-and-spin math.' },
+        { property: 'og:description', content: 'Seventeen machines, a Monte-Carlo Sim Lab (risk of ruin, survival curve, drawdown histograms), and /learn explainers on house edge, virtual reels, and hold-and-spin math.' },
         { property: 'og:image', content: 'https://slots.metaincognita.com/og-image.png' },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
@@ -29,7 +29,7 @@ export default defineNuxtConfig({
         { property: 'og:type', content: 'website' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: 'Slots Simulator' },
-        { name: 'twitter:description', content: 'Sixteen machines, a Monte-Carlo Sim Lab (risk of ruin, survival curve, drawdown histograms), and /learn explainers on house edge, virtual reels, and hold-and-spin math.' },
+        { name: 'twitter:description', content: 'Seventeen machines, a Monte-Carlo Sim Lab (risk of ruin, survival curve, drawdown histograms), and /learn explainers on house edge, virtual reels, and hold-and-spin math.' },
         { name: 'twitter:image', content: 'https://slots.metaincognita.com/og-image.png' },
         { name: 'twitter:image:alt', content: 'Slots Simulator: a neon casino floor with five of its machines. All the math the casino hides.' }
       ]

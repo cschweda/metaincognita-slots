@@ -6,6 +6,7 @@ import { useExactRtp } from '~/composables/useExactRtp'
 import { edgeOpts } from '~/utils/floorIntel'
 import { formatOdds, formatPercent } from '~/utils/format'
 import type { WheelMachineDef } from '~/engine/types'
+import { topWildMult } from '~/engine/wildMults'
 import { throwsTo } from '~/utils/boardBonus'
 
 const store = useSlotsStore()
@@ -104,6 +105,8 @@ const internals = computed(() => {
     }
     rows.push({ k: 'dice', v: 'fair and fresh: 7 is 6 in 36, every throw' })
   }
+  const top = d.family === 'video' ? topWildMult(d) : null
+  if (top !== null) rows.push({ k: `wilds at ×${top.mult}`, v: `1 in ${Math.round(1 / top.chance).toLocaleString('en-US')} free games, before anything else has to line up` })
   if (d.family === 'video' && d.giant !== undefined) rows.push({ k: 'giant odds', v: `${d.giant.numer} in ${d.giant.denom} spins; one draw, not nine` })
   const p = s.pachislo
   if (p !== null) {

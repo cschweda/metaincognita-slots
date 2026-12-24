@@ -17,6 +17,7 @@ export interface WinLine {
 const PALETTE = ['#f59e0b', '#38bdf8', '#f472b6', '#34d399', '#a78bfa', '#fb7185', '#facc15', '#22d3ee', '#c084fc']
 
 export function pluralize(label: string): string {
+  if (label === 'Bison') return label // one bison, a herd of bison
   if (/[^aeiou]y$/i.test(label)) return label.replace(/y$/i, 'ies')
   if (/(s|x|ch|sh)$/i.test(label)) return label + 'es'
   return label + 's'
@@ -31,6 +32,8 @@ export function summariseWins(def: MachineDef, outcome: SpinOutcome | null): Win
   if (outcome === null || !Array.isArray(outcome.wins) || outcome.wins.length === 0) return []
   const lines = def.family === 'video' && def.betMode.kind === 'lines' ? def.betMode.lines : null
   const wild = (def as { wildSymbol?: string | null }).wildSymbol ?? null
+  // in some free games a wild lands as its own multiplier symbol
+  const wilds = new Set([wild, ...def.family === 'video' ? def.freeSpins?.wildMults?.map(w => w.symbol) ?? [] : []])
   const grid = Array.isArray(outcome.grid) ? outcome.grid : []
   // Feature/jackpot payouts (hold-and-spin, grand) carry symbols:[] — they are
   // conveyed by the gross WIN total, not a per-line chip, so drop them here.
@@ -72,7 +75,7 @@ export function summariseWins(def: MachineDef, outcome: SpinOutcome | null): Win
       // so a later reappearance of the symbol past the run doesn't over-glow.
       const cells: { reel: number, row: number }[] = []
       grid.slice(0, w.symbols.length).forEach((col, reel) => col.forEach((cell, row) => {
-        if (cell === symbolId || (wild !== null && cell === wild)) cells.push({ reel, row })
+        if (cell === symbolId || wilds.has(cell)) cells.push({ reel, row })
       }))
       return { ...base, lineNumber: null, pattern: null, cells, kind: 'ways' as const }
     }

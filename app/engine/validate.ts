@@ -120,8 +120,8 @@ export function validateMachineDef(def: MachineDef): void {
           for (let a = 0; a < pos.length; a++) {
             for (let b = a + 1; b < pos.length; b++) {
               const d = Math.abs(pos[a]! - pos[b]!)
-              if (Math.min(d, L - d) < 3) {
-                errors.push(`strips[${r}]: scatter spacing under 3 breaks the one-per-window invariant`)
+              if (Math.min(d, L - d) < (def.rows ?? 3)) {
+                errors.push(`strips[${r}]: scatter spacing under ${def.rows ?? 3} breaks the one-per-window invariant`)
               }
             }
           }
@@ -222,6 +222,10 @@ export function validateMachineDef(def: MachineDef): void {
         }
         if (!def.fixedBet) errors.push('buildBonus machines must be fixed bet')
       }
+      if (def.rows === 4 && (
+        def.betMode.kind !== 'ways' || def.holdAndSpin !== null || def.potBonus !== undefined
+        || def.buildBonus !== undefined || def.boardBonus !== undefined || def.giant !== undefined
+      )) errors.push('four rows need ways, and no lock bonus or giant')
       if (def.boardBonus !== undefined) {
         const b = def.boardBonus
         const whole = (n: number, min: number): boolean => Number.isInteger(n) && n >= min
@@ -261,6 +265,17 @@ export function validateMachineDef(def: MachineDef): void {
       if (def.freeSpins !== null) {
         if (def.scatter === null || def.scatter.triggerCount === null) {
           errors.push('freeSpins requires a scatter with a triggerCount')
+        }
+        const mults = def.freeSpins.wildMults
+        if (mults !== undefined) {
+          if (def.betMode.kind !== 'ways' || def.wildSymbol === null) errors.push('wildMults need a ways machine with a wild')
+          if (mults.length === 0) errors.push('wildMults must not be empty')
+          for (const w of mults) {
+            checkSymbol(w.symbol, 'wildMults')
+            special.add(w.symbol)
+            if (def.strips.some(strip => strip.includes(w.symbol))) errors.push(`wildMults: ${w.symbol} must not appear on strips`)
+            if (!Number.isInteger(w.mult) || w.mult < 1 || !Number.isInteger(w.weight) || w.weight < 1) errors.push('wildMults need whole multipliers and weights')
+          }
         }
         if (def.freeSpins.count < 1 || def.freeSpins.multiplier < 1) {
           errors.push('freeSpins count and multiplier must be >= 1')

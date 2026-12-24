@@ -13,12 +13,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Strip in a pink convertible, collecting from the Lucky Motel to the Penthouse. Doubles
   roll again. The dice are fair, the X-ray shows how many of the 36 throws reach the
   Penthouse next, and it pays back 91.0518%.
+- Thunderhoof, the seventeenth machine: four rows, 1,024 ways, and a herd of bison at
+  sundown. In its free games every wild carries ×2 or ×3, and wilds on different reels
+  multiply each other, up to ×27. The X-ray shows how rare that is: 1 free game in
+  13,824. It pays back 91.5491%.
 - Start over, on every page: clears the bankroll, records and machines for a completely
   new session. It always asks first, and offers a copy of the old session to keep.
 - Saved sessions are spreadsheet files (CSV) with totals, each machine and every spin.
 - A Story button on every machine: the real machines behind it, what they changed, and
   a short history of slots from the 1890s to today.
-- The featured machine changes on every page load and every new session. All ten modern
+- The featured machine changes on every page load and every new session. All eleven modern
   machines take a turn.
 - Every Sim Lab graph has a "How do I read this?" button: what the graph asks, what
   each direction means, your own run in plain words, and the easiest way to misread it.
@@ -31,6 +35,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Telnaes patent was granted in 1984, not filed then.
 - Temple of Gold pays are exact cents. Some carried a stray sliver of a cent from
   floating-point arithmetic, which also made a test fail now and then.
+- A test that failed whenever Temple of Gold was the featured machine, about 1 run in 11.
 - The faintest small print in the Sim Lab is larger and easier to read.
 
 ## [0.25.2] - 2026-12-24

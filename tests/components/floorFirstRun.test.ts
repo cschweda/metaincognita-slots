@@ -36,13 +36,14 @@ describe('floor first-run (no session yet)', () => {
   it('shows EVERY other machine on the grid — nothing hides behind the bankroll gate', () => {
     const w = mount(IndexPage, { global: { stubs } })
     const cards = ids(w, 'machine-card')
-    // the headliner is on the big card, everyone else is on the grid: all 11 visible
+    // the headliner is on the big card, everyone else is on the grid: all visible
     expect(cards).toHaveLength(FLOOR.length - 1)
     expect(cards).not.toContain(featuredId.value)
     expect([...cards, featuredId.value].sort()).toEqual(FLOOR.map(d => d.id).sort())
   })
 
   it('the free-play trainer rides the grid like any other machine', () => {
+    featuredId.value = 'wonder-wheel' // on a visit where the trainer is not the headliner
     const w = mount(IndexPage, { global: { stubs } })
     expect(ids(w, 'machine-card')).toContain('temple-of-gold')
     expect(w.text().toLowerCase()).toContain('free play')

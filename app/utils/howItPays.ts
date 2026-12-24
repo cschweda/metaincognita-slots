@@ -2,6 +2,9 @@
 // The "How this pays" demonstration: one plain sentence, plus example paths to
 // draw on the reels (row per reel, from the left). Null = no demo written yet.
 import type { MachineDef } from '~/engine'
+import { topWildMult } from '~/engine/wildMults'
+import { formatCredits } from '~/utils/format'
+import { waysIn } from '~/utils/payTag'
 import { pluralize } from '~/utils/winLines'
 
 export interface HowItPays {
@@ -16,6 +19,12 @@ export function howItPays(def: MachineDef): HowItPays | null {
       return {
         sentence: `Three or more matching symbols on neighboring reels, starting from the left, pay at any height. Each pot coin that lands has the same 1 in ${pots.boilDenom} chance to boil its pot and start the bonus, however full the pot looks.`,
         paths: [[1, 1, 1], [0, 2, 1], [2, 1, 0, 1], [1, 0, 2, 0, 2]]
+      }
+    }
+    if (def.freeSpins?.wildMults !== undefined) {
+      return {
+        sentence: `Three or more matching symbols on neighboring reels, starting from the left, pay at any height: ${formatCredits(waysIn(def))} ways. In free games every sunset wild multiplies the ways through it, and wilds on different reels multiply each other, up to ×${topWildMult(def)!.mult}.`,
+        paths: [[1, 1, 1], [0, 3, 2], [3, 1, 0, 2], [2, 0, 3, 1, 2]]
       }
     }
     return {

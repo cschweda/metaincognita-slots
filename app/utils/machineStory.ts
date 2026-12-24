@@ -37,6 +37,11 @@ export const MACHINE_STORIES: Readonly<Record<string, MachineStory>> = {
     roots: 'It comes from the building games led by Huff N\' Puff, where a wolf and three little pigs turn straw houses into sticks and then bricks.',
     changed: 'These games gave players something to look after. A half-built street makes it hard to walk away, even though the next spin has no idea the street is there.'
   },
+  'thunderhoof': {
+    era: 'features',
+    roots: 'It comes from Buffalo, which Aristocrat released in 2008, and the many herd games that followed it.',
+    changed: 'A fourth row takes the ways to win from 243 to 1,024, and wilds that multiply each other make a few free games enormous. The price is hidden in the ordinary spins, which have to pay a little less to cover them.'
+  },
   'high-roller-row': {
     era: 'features',
     roots: 'It comes from the board-game slots that began in the late 1990s, when WMS put Monopoly on the slot floor. Big, tall versions with dice to roll are still among the busiest seats in Las Vegas.',

@@ -5,7 +5,7 @@
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.26.0-d4a847)
-![tests](https://img.shields.io/badge/tests-977%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-996%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.26.0.** Sixteen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.26.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
@@ -26,7 +26,8 @@ The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
 - **0.26.0** adds **Big Lulu**, a $10 giant with a $1,000,000 prize; **High Roller
-  Row**, where dice send you round a neon Strip; a Story button on every machine; and
+  Row**, where dice send you round a neon Strip; **Thunderhoof**, 1,024 ways and wilds
+  that multiply each other; a Story button on every machine; and
   a way to start over with a copy of the old session.
 - **0.24.0** added two new machines: **Sugar Town**, where hammers turn huts into
   houses and houses into castles, and **Yeti Peak**, where three reels join and
@@ -56,7 +57,7 @@ Older releases are in the [changelog](CHANGELOG.md).
 > 92.4880% at max coins; 70.5271% below it (the authentic gating, with the
 > per-coin cliff on the PAR sheet).
 >
-> **The Featured spot** changes on every page load and every new session. The ten
+> **The Featured spot** changes on every page load and every new session. The eleven
 > modern machines take turns (`utils/featured.ts`, with words in `featuredCopy.ts`).
 >
 > **The free-play trainer: Temple of Gold** — the gaudy Aztec cascade is the one
@@ -105,8 +106,11 @@ Older releases are in the [changelog](CHANGELOG.md).
 <td width="50%"><img src="docs/screenshots/stock-rush.webp" alt="Stock Rush: a Tokyo parlor at night, with a stop button for each reel"><br><b>Stock Rush</b>: stop each reel yourself</td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/thunderhoof.webp" alt="Thunderhoof: four rows of prairie animals at sundown, with a bison on each side"><br><b>Thunderhoof</b>: ×27 is real, and 1 free game in 13,824</td>
 <td width="50%"><img src="docs/screenshots/high-roller-row.webp" alt="High Roller Row: a pink convertible drives round a board of neon spaces, two dice in the middle"><br><b>High Roller Row</b>: two fair dice, and they remember nothing</td>
-<td width="50%"><img src="docs/screenshots/big-lulu.webp" alt="Big Lulu: a giant eight-reel machine at a 1970s casino door, with passers-by for scale"><br><b>Big Lulu</b>: $10 a pull for $1,000,000, at 1 in 25.6 billion</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/big-lulu.webp" alt="Big Lulu: a giant eight-reel machine at a 1970s casino door, with passers-by for scale"><br><b>Big Lulu</b>: $10 a pull for $1,000,000, at 1 in 25.6 billion</td>
 </tr>
 </table>
 
@@ -209,6 +213,7 @@ pnpm dev        # open http://localhost:3000
 | Big Lulu | Vintage giant (after Super Bertha, 1973) | 8 reels x 20 uniform stops, $10 a pull, $1,000,000 at 1 in 25.6 billion | 86.1671% |
 | Canal Royale | Video (lines) | 5 reels x 24 stops, 25-line, free spins | 92.4559% |
 | Dragon's Hoard | Video (ways) | 5 reels x 24 stops, 243-ways, free spins w/ retriggers | 93.9950% |
+| Thunderhoof | Video (ways) | 5 reels x 24 stops, 4 rows, 1,024 ways, free games whose ×2 and ×3 wilds multiply each other | 91.5491% |
 | High Roller Row | Video (lines) | 5 reels x 24 stops, 25 lines, dice bonus round a 20-space board, doubles roll again | 91.0518% |
 | Sugar Town | Video (lines) | 5 reels x 24 stops, 25 lines, hammer bonus that builds huts into houses and castles | 91.0938% |
 | Yeti Peak | Video (lines) | 5 reels x 24 stops, 25 lines, 3 x 3 giant symbols, free games that are all giants | 91.1075% |
@@ -220,7 +225,7 @@ pnpm dev        # open http://localhost:3000
 *Reading the table:* **RTP** (return to player) is the long-run share of
 wagers paid back — 90% RTP means a 10% house edge. **Lines** are fixed paths a
 win must land along; **ways** pay any left-to-right run of adjacent reels
-(243 = 3⁵). A *"1%/coin-in feed"* means 1% of every wager tops up the
+(243 = 3⁵, and 1,024 = 4⁵ on a machine with four rows). A *"1%/coin-in feed"* means 1% of every wager tops up the
 progressive jackpot meter.
 
 Every RTP shown is **computed** from the machine definition by exact
@@ -362,7 +367,7 @@ including proof that the `rtp.worker` loads and answers under `worker-src`.
 CI runs it on every push (`CSP_SMOKE_REQUIRE=1`); locally it skips loudly if
 no Chrome is found.
 
-`pnpm verify` covers all sixteen floor machines, each at every bet level
+`pnpm verify` covers all seventeen floor machines, each at every bet level
 that changes its math (22 rows: max-coin gates and multi-line play included),
 and prints a jackpot-column
 footnote distinguishing progressive meter hits (the Bally meters, Sevens

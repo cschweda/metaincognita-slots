@@ -26,6 +26,10 @@ const CABINETS: Record<string, CabinetEntry> = {
     component: defineAsyncComponent(() => import('./dragons-hoard/DragonsHoardCabinet.vue')),
     backdrop: 'linear-gradient(#1a0a5e, #14053a 900px)'
   },
+  'thunderhoof': {
+    component: defineAsyncComponent(() => import('./thunderhoof/ThunderhoofCabinet.vue')),
+    backdrop: 'linear-gradient(#1a0a4a, #3a1008 900px)'
+  },
   'high-roller-row': {
     component: defineAsyncComponent(() => import('./high-roller-row/HighRollerRowCabinet.vue')),
     backdrop: 'linear-gradient(#1a0658, #12042e 900px)'

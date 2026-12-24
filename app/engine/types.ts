@@ -47,6 +47,18 @@ export interface FreeSpinsConfig {
   multiplier: number
   /** another triggerCount scatters during free spins adds `count` more spins */
   retrigger: boolean
+  /**
+   * Ways machines: in free games every wild lands as one of these instead (one
+   * draw each). Its multiplier scales each way running through it, and wilds on
+   * different reels multiply each other. Declared in `symbols`, never on strips.
+   */
+  wildMults?: WildMult[]
+}
+
+export interface WildMult {
+  symbol: SymbolId
+  mult: number
+  weight: number
 }
 
 /** A credit gem: sticks a credit value to its cell. */
@@ -319,6 +331,8 @@ export interface VideoMachineDef extends MachineDefBase {
   betMode: { kind: 'lines', lines: number[][] } | { kind: 'ways' }
   /** true => spin() only accepts coins === maxCoins (feature-bearing machines) */
   fixedBet: boolean
+  /** boxes showing on each reel; 3 when absent */
+  rows?: 3 | 4
   /** never on reel-1 strips (anchoring rule, validator-enforced) */
   wildSymbol: SymbolId | null
   scatter: ScatterConfig | null

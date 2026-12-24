@@ -13,7 +13,7 @@ const props = defineProps<{
   art: Record<string, string>
   labelFor: (sym: string) => string
 }>()
-const isHit = (row: number): boolean => row < 3 && props.hits.has(`${props.reel}:${row}`)
+const isHit = (row: number): boolean => props.hits.has(`${props.reel}:${row}`)
 </script>
 
 <template>
