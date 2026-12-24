@@ -1,7 +1,9 @@
 <!-- app/pages/learn/index.vue -->
 <script setup lang="ts">
+import { useTrophyStore } from '~/stores/trophies'
 import LearnTopicCard from '~/components/learn/LearnTopicCard.vue'
 
+const trophies = useTrophyStore()
 const topics = [
   { to: '/learn/house-edge', icon: 'i-lucide-percent', title: 'House edge', blurb: 'Why every machine quietly keeps a slice of every dollar — and how slowly that truth shows up.' },
   { to: '/learn/telnaes-reels', icon: 'i-lucide-dices', title: 'Telnaes virtual reels', blurb: 'The patent that let three physical reels hide a million-to-one jackpot behind near-misses.' },
@@ -36,6 +38,7 @@ const topics = [
         v-for="t in topics"
         :key="t.to"
         v-bind="t"
+        :done="trophies.lessons.includes(t.to)"
       />
     </div>
     <NuxtLink

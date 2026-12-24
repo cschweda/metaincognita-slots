@@ -1,0 +1,45 @@
+// app/utils/trophies.ts
+// The trophies. Every one is for trying or learning something: none needs a bigger
+// bet, a long session or a big win, because those would teach people to chase.
+import { FLOOR } from '~/machines'
+import { eraOf } from '~/utils/era'
+
+export type Tier = 'bronze' | 'silver' | 'gold' | 'platinum'
+export interface Trophy { id: string, name: string, how: string, tier: Tier }
+
+export const TROPHIES: readonly Trophy[] = [
+  { id: 'tour', name: 'Shown Around', how: 'Finish Lulu\'s tour', tier: 'bronze' },
+  { id: 'first-pull', name: 'First Pull', how: 'Spin any machine', tier: 'bronze' },
+  { id: 'xray', name: 'X-Ray Eyes', how: 'Open an X-ray', tier: 'bronze' },
+  { id: 'par', name: 'Fine Print', how: 'Read a PAR sheet, the maker\'s own math', tier: 'bronze' },
+  { id: 'story', name: 'Story Time', how: 'Read the story behind a machine', tier: 'bronze' },
+  { id: 'lesson', name: 'Night School', how: 'Read a lesson to the end', tier: 'bronze' },
+  { id: 'short-pay', name: 'Not Really a Win', how: 'Get a “win” that paid less than your bet', tier: 'silver' },
+  { id: 'eras', name: 'Time Traveler', how: 'Play a vintage, a classic and a modern machine', tier: 'silver' },
+  { id: 'lulu', name: 'Lulu\'s Guest', how: 'Pull Big Lulu\'s handle', tier: 'silver' },
+  { id: 'lab', name: 'Lab Coat', how: 'Run a test in the Sim Lab', tier: 'silver' },
+  { id: 'compare', name: 'Side by Side', how: 'Compare two machines in the Sim Lab', tier: 'silver' },
+  { id: 'passport', name: 'Full Passport', how: `Play all ${FLOOR.length} machines`, tier: 'gold' },
+  { id: 'professor', name: 'Professor', how: 'Read every lesson to the end', tier: 'gold' },
+  { id: 'legend', name: 'Floor Legend', how: 'Earn every other trophy', tier: 'platinum' }
+]
+
+/** The pages that count as lessons. The glossary is for looking things up. */
+export const LESSONS: readonly string[] = [
+  'house-edge', 'telnaes-reels', 'hold-and-spin', 'gargoyles-eye', 'cascade-tumble', 'pachislo', 'ldw-near-miss',
+  'myths', 'psychology', 'volatility', 'big-jackpot', 'dice', 'up-to'
+].map(p => `/learn/${p}`)
+
+/** The trophies that follow from what's stamped and read. */
+export function followsFrom(stamps: readonly string[], lessons: readonly string[], earned: readonly string[]): string[] {
+  const out: string[] = []
+  if (stamps.length > 0) out.push('first-pull')
+  if (stamps.includes('big-lulu')) out.push('lulu')
+  if (new Set(stamps.map(eraOf)).size === 3) out.push('eras')
+  if (FLOOR.every(d => stamps.includes(d.id))) out.push('passport')
+  if (lessons.length > 0) out.push('lesson')
+  if (LESSONS.every(l => lessons.includes(l))) out.push('professor')
+  const all = new Set([...earned, ...out])
+  if (TROPHIES.every(t => t.id === 'legend' || all.has(t.id))) out.push('legend')
+  return out
+}

@@ -3,6 +3,7 @@
      it always asks first, and offers a copy of the old session to keep. -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { clearTicket } from '~/composables/useVisit'
 import { useSlotsStore } from '~/stores/slots'
 import { formatCents, formatSignedCents } from '~/utils/format'
 import { nextFeatured } from '~/utils/featured'
@@ -27,6 +28,7 @@ async function startOver(): Promise<void> {
   // Leave the machine first: its page would otherwise be playing for a session that is gone.
   await navigateTo('/')
   store.resetSession()
+  clearTicket()
   nextFeatured()
 }
 </script>

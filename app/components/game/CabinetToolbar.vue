@@ -2,16 +2,25 @@
 <!-- The X-ray, PAR-sheet, Stats and Story buttons, and their overlays, that every cabinet page shows.
      One component so the four family shells can't drift apart. -->
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useTheater } from '~/composables/useTheater'
+import { useTour } from '~/composables/useTour'
+import { useTrophyStore } from '~/stores/trophies'
 
 const store = useSlotsStore()
 const parOpen = ref(false)
-const xrayOpen = ref(false)
+const { xrayOpen } = useTour()
+xrayOpen.value = false
 const statsOpen = ref(false)
 const storyOpen = ref(false)
 const theater = useTheater()
+const trophies = useTrophyStore()
+for (const [open, id] of [[xrayOpen, 'xray'], [parOpen, 'par'], [storyOpen, 'story']] as const) {
+  watch(open, (now) => {
+    if (now) trophies.earn(id)
+  })
+}
 
 // The lock-reel and blackjack-reel pages (both PARKED families) render their
 // own dedicated shell, NOT <GameTheaterStage> — so theater mode there hides
@@ -30,6 +39,7 @@ const onFloor = computed(() => {
       color="neutral"
       variant="outline"
       size="xs"
+      class="tour-xray"
       icon="i-lucide-scan-line"
       aria-haspopup="dialog"
       data-test="open-xray"

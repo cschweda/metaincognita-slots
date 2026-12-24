@@ -1,6 +1,6 @@
 <!-- app/pages/sim-lab.vue -->
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
 import { useSimWorker } from '~/composables/useSimWorker'
@@ -9,6 +9,7 @@ import { useExactRtp } from '~/composables/useExactRtp'
 import { labReportOpts } from '~/utils/floorIntel'
 import { labExpectedMath } from '~/utils/labMath'
 import { FLOOR } from '~/machines'
+import { useTrophyStore } from '~/stores/trophies'
 import LabCompare from '~/components/lab/LabCompare.vue'
 import LabForm from '~/components/lab/LabForm.vue'
 import LabExpectedMath from '~/components/lab/LabExpectedMath.vue'
@@ -74,6 +75,11 @@ const results = computed<SimLabResult[]>(() => {
   const [a, b] = [one.result.value, two.result.value]
   if (running.value || a === null) return []
   return !comparing.value ? [a] : b === null ? [] : [a, b]
+})
+const trophies = useTrophyStore()
+watch(() => results.value.length, (n) => {
+  if (n > 0) trophies.earn('lab')
+  if (n === 2) trophies.earn('compare')
 })
 const result = computed(() => results.value[shown.value] ?? null)
 const nameOf = (r: SimLabResult): string => FLOOR.find(m => m.id === r.machineId)?.name ?? r.machineId

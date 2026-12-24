@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useTour } from '~/composables/useTour'
 import { useSlotsStore } from '~/stores/slots'
+import { useTrophyStore } from '~/stores/trophies'
 import { isAudioAwake, setOnFloor, setPageHidden, unlockAudio } from '~/utils/audio'
 import { APP_VERSION } from '~/utils/version'
 
@@ -14,6 +16,15 @@ const mainEl = ref<HTMLElement | null>(null)
 watch(() => route.path, () => {
   if (route.hash === '') mainEl.value?.scrollTo(0, 0)
 }, { flush: 'post' })
+
+// A lesson counts as read once you have scrolled to the end of it.
+const trophies = useTrophyStore()
+const { step: tourStep } = useTour()
+function onScroll(): void {
+  const el = mainEl.value
+  if (el === null || el.scrollTop <= 0) return
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) trophies.read(route.path)
+}
 
 // Mirror the store's announcement into a local ref, clearing it first so the
 // rendered text always changes — otherwise screen readers suppress a duplicate
@@ -52,7 +63,8 @@ const navItems = [
   { to: '/sim-lab', icon: 'i-lucide-flask-conical', label: 'Sim Lab' },
   { to: '/learn', icon: 'i-lucide-book-open', label: 'Learn' },
   { to: '/learn/glossary', icon: 'i-lucide-book-a', label: 'Glossary' },
-  { to: '/history', icon: 'i-lucide-scroll-text', label: 'History' }
+  { to: '/history', icon: 'i-lucide-scroll-text', label: 'History' },
+  { to: '/trophies', icon: 'i-lucide-trophy', label: 'Trophies' }
 ]
 </script>
 
@@ -126,15 +138,19 @@ const navItems = [
     <main
       ref="mainEl"
       class="relative flex-1 min-h-0 overflow-y-auto"
+      @scroll.passive="onScroll"
     >
       <slot />
     </main>
+
+    <AppTrophyToast />
+    <LazyAppTour v-if="tourStep !== null" />
 
     <nav
       aria-label="Pages"
       class="h-9 flex items-center justify-between px-3 bg-neutral-900 border-t border-neutral-800 shrink-0"
     >
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-4 max-sm:gap-3">
         <NuxtLink
           v-for="item in navItems"
           :key="item.to"
@@ -145,7 +161,7 @@ const navItems = [
         >
           <UIcon
             :name="item.icon"
-            class="w-3.5 h-3.5"
+            class="w-3.5 h-3.5 max-sm:hidden"
           />
           <span>{{ item.label }}</span>
         </NuxtLink>
