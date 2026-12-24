@@ -117,6 +117,19 @@ Older releases are in the [changelog](CHANGELOG.md).
 </tr>
 </table>
 
+### The Sim Lab
+
+The same $1,000 on two machines, up to 500 spins each, 10,000 pretend visitors apiece:
+
+<img src="docs/screenshots/lab-compare.webp" alt="The Sim Lab comparing Big Lulu with Thunderhoof: a table of results, bars showing how visits ended, and a graph of who is still playing after each spin">
+
+Every graph shows its scale, and gives the exact values wherever you point. This is
+Thunderhoof with $50:
+
+<img src="docs/screenshots/lab-graphs.webp" alt="Four Sim Lab graphs: survival curve, ending bankroll, sample sessions with a readout of each player's money at spin 269, and max drawdown">
+
+### Credits for the pictures
+
 All the art is original and drawn in code, except the photographs behind the two
 1979 Ballys: public-domain pictures of Las Vegas in May 1972 by Charles O'Rear,
 from the U.S. National Archives ([credits](public/photos/CREDITS.md)).
