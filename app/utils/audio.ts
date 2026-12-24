@@ -82,6 +82,24 @@ export function isAudioAwake(): boolean {
   return ctx?.state === 'running'
 }
 
+/** The loudest input the peak curve can take; a wave shaper only reads -1 to 1. */
+const PEAK_RANGE = 4
+/** Below this a sound passes through untouched. */
+const PEAK_KNEE = 0.8
+const PEAK_CEILING = 0.98
+
+/** What a sample at `x` comes out as: itself, or eased toward the ceiling. */
+export function roundPeak(x: number): number {
+  const size = Math.abs(x)
+  if (size <= PEAK_KNEE) return x
+  const room = PEAK_CEILING - PEAK_KNEE
+  return Math.sign(x) * (PEAK_KNEE + room * Math.tanh((size - PEAK_KNEE) / room))
+}
+function peakCurve(): Float32Array<ArrayBuffer> {
+  const n = 8193
+  return Float32Array.from({ length: n }, (_, i) => roundPeak((i / (n - 1) * 2 - 1) * PEAK_RANGE))
+}
+
 function buildMix(c: AudioContext): void {
   const limiter = c.createDynamicsCompressor()
   limiter.threshold.value = -10
@@ -89,7 +107,6 @@ function buildMix(c: AudioContext): void {
   limiter.ratio.value = 20
   limiter.attack.value = 0.002
   limiter.release.value = 0.12
-  limiter.connect(c.destination)
   machineBus = c.createGain()
   machineBus.gain.value = muted.value ? 0 : MACHINE_GAIN
   machineBus.connect(limiter)
@@ -99,6 +116,15 @@ function buildMix(c: AudioContext): void {
   lobbyBus = c.createGain()
   lobbyBus.gain.value = 0
   lobbyBus.connect(limiter)
+  // The limiter needs a moment to react, so the first instant of a big hit gets past
+  // it over full volume and crackles. This rounds off those peaks and nothing else.
+  const halve = c.createGain()
+  halve.gain.value = 1 / PEAK_RANGE
+  const rounder = c.createWaveShaper()
+  rounder.curve = peakCurve()
+  limiter.connect(halve)
+  halve.connect(rounder)
+  rounder.connect(c.destination)
 }
 
 /** A private channel for music, so it can be cut off in one move. Null when silent. */

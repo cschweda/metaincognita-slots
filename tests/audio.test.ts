@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { watchSyncEffect } from 'vue'
 import {
   unlockAudio, setMuted, isMuted,
-  sfxWhirr, sfxClick, sfxWin, sfxShatter, sfxDrop, sfxJackpot
+  roundPeak, sfxWhirr, sfxClick, sfxWin, sfxShatter, sfxDrop, sfxJackpot
 } from '../app/utils/audio'
 
 /**
@@ -64,5 +64,21 @@ describe('synth primitives (exported for the sound bank)', () => {
     expect(() => audio.noiseBurst(0.1, 0.1, 'lowpass', 300)).not.toThrow()
     expect(() => audio.bell(660, 0.4, 0.1)).not.toThrow()
     expect(audio.reducedMotion()).toBe(false) // happy-dom matchMedia: matches=false
+  })
+})
+
+describe('roundPeak', () => {
+  it('leaves everything under the knee exactly as it was', () => {
+    for (const x of [0, 0.01, -0.3, 0.8, -0.8]) expect(roundPeak(x)).toBe(x)
+  })
+  it('keeps the loudest hits under full volume, and never folds them over', () => {
+    let last = 0
+    for (let x = 0; x <= 4; x += 0.01) {
+      const y = roundPeak(x)
+      expect(y).toBeGreaterThanOrEqual(last)
+      expect(y).toBeLessThan(0.981)
+      expect(roundPeak(-x)).toBeCloseTo(-y, 12)
+      last = y
+    }
   })
 })
