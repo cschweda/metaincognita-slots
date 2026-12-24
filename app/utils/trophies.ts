@@ -14,12 +14,14 @@ export const TROPHIES: readonly Trophy[] = [
   { id: 'par', name: 'Fine Print', how: 'Read a PAR sheet, the maker\'s own math', tier: 'bronze' },
   { id: 'story', name: 'Story Time', how: 'Read the story behind a machine', tier: 'bronze' },
   { id: 'lesson', name: 'Night School', how: 'Read a lesson to the end', tier: 'bronze' },
+  { id: 'guess', name: 'Take a Guess', how: 'Guess what a machine pays back', tier: 'bronze' },
   { id: 'short-pay', name: 'Not Really a Win', how: 'Get a “win” that paid less than your bet', tier: 'silver' },
   { id: 'eras', name: 'Time Traveler', how: 'Play a vintage, a classic and a modern machine', tier: 'silver' },
   { id: 'lulu', name: 'Lulu\'s Guest', how: 'Pull Big Lulu\'s handle', tier: 'silver' },
   { id: 'lab', name: 'Lab Coat', how: 'Run a test in the Sim Lab', tier: 'silver' },
   { id: 'compare', name: 'Side by Side', how: 'Compare two machines in the Sim Lab', tier: 'silver' },
   { id: 'passport', name: 'Full Passport', how: `Play all ${FLOOR.length} machines`, tier: 'gold' },
+  { id: 'answers', name: 'Seen Them All', how: `See the payback answer on all ${FLOOR.length} machines, guessed or not`, tier: 'gold' },
   { id: 'professor', name: 'Professor', how: 'Read every lesson to the end', tier: 'gold' },
   { id: 'legend', name: 'Floor Legend', how: 'Earn every other trophy', tier: 'platinum' }
 ]
@@ -30,8 +32,15 @@ export const LESSONS: readonly string[] = [
   'myths', 'psychology', 'volatility', 'big-jackpot', 'dice', 'up-to'
 ].map(p => `/learn/${p}`)
 
-/** The trophies that follow from what's stamped and read. */
-export function followsFrom(stamps: readonly string[], lessons: readonly string[], earned: readonly string[]): string[] {
+/** Per machine: your guess and the real payback, both per $100 bet; null if you saw the answer first. */
+export type Answers = Record<string, { guess: number, real: number } | null>
+
+/** The lowest and highest payback you can guess, per $100 bet. */
+export const GUESS_MIN = 50
+export const GUESS_MAX = 125
+
+/** The trophies that follow from what's stamped, read and answered. */
+export function followsFrom(stamps: readonly string[], lessons: readonly string[], earned: readonly string[], answers: Answers = {}): string[] {
   const out: string[] = []
   if (stamps.length > 0) out.push('first-pull')
   if (stamps.includes('big-lulu')) out.push('lulu')
@@ -39,6 +48,8 @@ export function followsFrom(stamps: readonly string[], lessons: readonly string[
   if (FLOOR.every(d => stamps.includes(d.id))) out.push('passport')
   if (lessons.length > 0) out.push('lesson')
   if (LESSONS.every(l => lessons.includes(l))) out.push('professor')
+  if (Object.values(answers).some(a => a !== null)) out.push('guess')
+  if (FLOOR.every(d => answers[d.id] !== undefined)) out.push('answers')
   const all = new Set([...earned, ...out])
   if (TROPHIES.every(t => t.id === 'legend' || all.has(t.id))) out.push('legend')
   return out

@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.29.0] - 2026-12-24
+
+### Added
+- Automatic spinning, with a meter like a taxi's. Pick 10, 25 or 50 spins, and stop early if
+  you're down 5 or 10 bets. The meter shows what you bet, what came back, the average cost of
+  that much play, and the cost per hour at the machine's real speed. There is no endless
+  setting. It pauses when a window covers the machine or you leave the tab, and plays any
+  free games to the end. Stock Rush and Temple of Gold don't have it.
+- Guess the payback. After 25 spins on a machine you get one guess at how much of every $100
+  comes back, then the real answer, and a graph of 4,000 short visits that shows why playing
+  can't tell you. Your guesses are listed on the Trophies page. Until you have guessed, the
+  meter keeps the average cost to itself unless you ask for it.
+- Two trophies: Take a Guess, and Seen Them All for seeing the answer on every machine.
+
 ## [0.28.0] - 2026-12-24
 
 ### Added

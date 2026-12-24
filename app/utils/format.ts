@@ -48,6 +48,11 @@ export function formatCentsCompact(cents: number): string {
   return Number.isInteger(d) ? `$${d}` : `$${d.toFixed(2)}`
 }
 
+/** Money on a running meter: always two decimals, so the figure never changes shape. */
+export function formatMeter(cents: number): string {
+  return `${cents < 0 ? '-' : ''}$${(Math.abs(cents) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
 export function formatCredits(credits: number): string {
   return credits.toLocaleString('en-US')
 }

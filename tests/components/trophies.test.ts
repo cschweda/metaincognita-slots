@@ -32,6 +32,7 @@ describe('trophies', () => {
     const t = useTrophyStore()
     for (const d of FLOOR) t.stamp(d.id)
     for (const l of LESSONS) t.read(l)
+    for (const d of FLOOR) t.guess(d.id, 80, 90)
     for (const id of ['tour', 'xray', 'par', 'story', 'short-pay', 'lab']) t.earn(id)
     expect(t.earned).not.toContain('legend')
     t.earn('compare')

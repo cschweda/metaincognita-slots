@@ -20,8 +20,12 @@ const pages = computed(() => FLOOR.map((d, i) => ({
 const shelf = computed(() => TROPHIES.map(t => ({
   ...t,
   earned: trophies.earned.includes(t.id),
-  progress: t.id === 'passport' ? `${trophies.stamps.length} of ${FLOOR.length}` : t.id === 'professor' ? `${trophies.lessons.length} of ${LESSONS.length}` : ''
+  progress: t.id === 'passport' ? `${trophies.stamps.length} of ${FLOOR.length}` : t.id === 'professor' ? `${trophies.lessons.length} of ${LESSONS.length}` : t.id === 'answers' ? `${Object.keys(trophies.answers).length} of ${FLOOR.length}` : ''
 })))
+const guesses = computed(() => FLOOR.flatMap((d) => {
+  const a = trophies.answers[d.id]
+  return a ? [{ id: d.id, name: d.name, guess: a.guess, real: a.real.toFixed(2), off: Math.abs(a.guess - a.real).toFixed(2) }] : []
+}))
 const asking = ref(false)
 function clear(): void {
   trophies.clearAll()
@@ -65,6 +69,25 @@ function clear(): void {
         </ul>
       </section>
 
+      <section aria-labelledby="guesses-h">
+        <h2 id="guesses-h">
+          Payback guesses: {{ guesses.length }}
+        </h2>
+        <p class="lead">
+          For every $100 people bet, how much comes back? You get one guess per machine, after 25 spins on it.
+        </p>
+        <ul class="guesses">
+          <li
+            v-for="g in guesses"
+            :key="g.id"
+            data-test="guess-row"
+          >
+            <b>{{ g.name }}</b>
+            <span>You said ${{ g.guess }}. It's ${{ g.real }}, so you were off by ${{ g.off }}.</span>
+          </li>
+        </ul>
+      </section>
+
       <section aria-labelledby="shelf-h">
         <h2 id="shelf-h">
           Trophies: {{ trophies.earned.length }} of {{ TROPHIES.length }}
@@ -96,7 +119,7 @@ function clear(): void {
         >
           Take Lulu's tour
         </button>
-        <template v-if="trophies.earned.length + trophies.stamps.length > 0">
+        <template v-if="trophies.earned.length + trophies.stamps.length + Object.keys(trophies.answers).length > 0">
           <button
             v-if="!asking"
             type="button"
@@ -148,6 +171,8 @@ h2 { font: clamp(20px, 3.6vw, 28px)/1.1 Bungee, sans-serif; }
 .is-stamped { color: var(--ink) !important; }
 .is-stamped .mark { border: 5px double var(--ink); transform: rotate(var(--tilt)); }
 .mark img { width: 60px; height: 60px; }
+.guesses { display: grid; gap: 8px; margin-top: 12px; }
+.guesses li { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 10px 16px; border-radius: 12px; background: #0f5563; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
 .shelf li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: #0a3a43; }
 .shelf .is-earned { background: #0f5563; }
