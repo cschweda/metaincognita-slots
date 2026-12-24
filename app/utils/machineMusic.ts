@@ -3,7 +3,7 @@
 // loop while the reels turn, a count-up when it pays, a call when it sits idle.
 // The vintage Ballys have none, because the real ones had only bells and motors.
 import type { MachineDef } from '~/engine'
-import { bell, closeChannel, coinDrop, noiseBurst, openChannel, playInto, reducedMotion, startReelNoise, tone, type ReelNoise } from '~/utils/audio'
+import { bell, closeChannel, coinDrop, noiseBurst, openChannel, playInto, reducedMotion, rustyBell, startReelNoise, tone, type ReelNoise } from '~/utils/audio'
 
 type Step = number | null
 interface Tune {
@@ -70,8 +70,9 @@ function bar(t: Tune, at: number, lift = 0): void {
 // ── the reels themselves ──
 // Every reel has its own noise, so the racket thins out as they stop one by one.
 const REELS: Record<'giant' | 'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
-  // eight drums the size of car tires: a slow wooden knock, like a fairground prize wheel
-  giant: { clicks: 11, pitch: 235, dry: 42, hum: 37, humVol: 0.2, vol: 0.06 },
+  // eight drums the size of car tires, half a century old: a loose wooden clatter, a
+  // grinding motor, and a bearing that wants oil
+  giant: { clicks: 11, pitch: 235, dry: 42, hum: 37, humVol: 0.2, vol: 0.06, worn: true },
   // a big wooden ratchet and a tired motor
   vintage: { clicks: 21, pitch: 950, dry: 130, hum: 58, humVol: 0.16, vol: 0.055 },
   // stepper motors: a tight metallic purr
@@ -164,6 +165,10 @@ export function celebrate(machineId: string | undefined, tier: Tier, paid: numbe
   const t = TUNES[machineId ?? '']
   playInto(mine, () => {
     pourCoins(machineId, paid, len)
+    if (machineId === 'big-lulu') { // hers is cracked, and the clapper keeps missing its beat
+      for (let at = 0; at < len; at += 0.12 + Math.random() * 0.07) rustyBell(at % 1.2 < 0.6 ? 900 : 835, 0.16, at)
+      return
+    }
     if (t === undefined) {
       for (let at = 0; at < len; at += 0.13) bell(1318, 0.35, 0.13, at) // the bell on top of the cabinet
       return

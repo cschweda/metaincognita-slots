@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
-import { setOnFloor, setPageHidden, unlockAudio } from '~/utils/audio'
+import { isAudioAwake, setOnFloor, setPageHidden, unlockAudio } from '~/utils/audio'
 import { APP_VERSION } from '~/utils/version'
 
 const store = useSlotsStore()
@@ -29,15 +29,22 @@ watch(() => store.liveAnnouncement, (msg) => {
 // The casino is around you on the floor and at every machine. Browsers allow
 // sound only after a first click or key, so that is when the room comes alive.
 watch(() => route.path, path => setOnFloor(path === '/' || path === '/game', path === '/'), { immediate: true })
+// Not every touch counts: a scroll on a phone is refused. So keep asking until one works.
+const GESTURES = ['pointerdown', 'pointerup', 'click', 'keydown'] as const
+function wake(): void {
+  if (isAudioAwake()) stopWaking()
+  else unlockAudio()
+}
+function stopWaking(): void {
+  for (const g of GESTURES) window.removeEventListener(g, wake)
+}
 const onHide = (): void => setPageHidden(document.hidden)
 onMounted(() => {
-  window.addEventListener('pointerdown', unlockAudio, { once: true })
-  window.addEventListener('keydown', unlockAudio, { once: true })
+  for (const g of GESTURES) window.addEventListener(g, wake)
   document.addEventListener('visibilitychange', onHide)
 })
 onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', unlockAudio)
-  window.removeEventListener('keydown', unlockAudio)
+  stopWaking()
   document.removeEventListener('visibilitychange', onHide)
 })
 
