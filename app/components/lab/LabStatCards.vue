@@ -3,11 +3,19 @@
 import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
 import { FLOOR } from '~/machines'
-import { formatCents, formatPercent } from '~/utils/format'
+import { formatCents, formatCentsExact, formatPercent } from '~/utils/format'
 
-const props = defineProps<{ result: SimLabResult }>()
-const denom = computed(() => FLOOR.find(m => m.id === props.result.machineId)?.denominationCents ?? 1)
+const props = defineProps<{ result: SimLabResult, stale?: boolean }>()
+const machine = computed(() => FLOOR.find(m => m.id === props.result.machineId))
+const denom = computed(() => machine.value?.denominationCents ?? 1)
 const toCents = (credits: number): number => Math.round(credits * denom.value)
+
+const setup = computed(() => {
+  const r = props.result
+  const n = (x: number): string => x.toLocaleString('en-US')
+  return `${n(r.sessions)} ${r.sessions === 1 ? 'session' : 'sessions'}, each starting with ${formatCents(toCents(r.startCredits))}, `
+    + `betting ${n(r.bet)} ${r.bet === 1 ? 'coin' : 'coins'} (${formatCentsExact(toCents(r.bet))}) a spin, for up to ${n(r.spinCap)} spins`
+})
 
 const cards = computed(() => [
   { label: 'Risk of ruin', value: formatPercent(props.result.riskOfRuin), tone: 'rose', gloss: 'The share of simulated sessions that lost the whole bankroll before stopping' },
@@ -26,6 +34,21 @@ const toneClass: Record<string, string> = {
 
 <template>
   <div class="space-y-2">
+    <div data-test="lab-setup">
+      <h2 class="text-lg font-bold text-neutral-100">
+        Results for {{ machine?.name ?? result.machineId }}
+      </h2>
+      <p class="text-xs text-neutral-400">
+        {{ setup }}
+      </p>
+      <p
+        v-if="stale"
+        data-test="lab-stale"
+        class="mt-1 text-sm text-amber-400"
+      >
+        You've changed the settings since this run. Press Run simulation to update the results.
+      </p>
+    </div>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div
         v-for="c in cards"

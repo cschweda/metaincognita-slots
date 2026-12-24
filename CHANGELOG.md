@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.25.2] - Unreleased
+
+### Added
+- Sim Lab results say which machine, bankroll, bet, spin cap and number of sessions
+  they are for, and tell you when the settings above have changed since.
+
+### Fixed
+- The bottom bar slid up the screen in the Sim Lab after a run: hidden chart
+  descriptions made the whole window scroll.
+
 ## [0.25.1] - 2026-12-23
 
 ### Security

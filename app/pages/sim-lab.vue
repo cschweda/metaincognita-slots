@@ -27,6 +27,19 @@ const model = computed(() => {
   return labExpectedMath(def.value, report.value, params.value)
 })
 
+// The results stay up while the form moves on, so say when they no longer match it.
+const ran = ref<SimRunParams | null>(null)
+function start(p: SimRunParams): void {
+  ran.value = p
+  run(p)
+}
+const stale = computed(() => {
+  const now = params.value
+  const then = ran.value
+  if (now === null || then === null) return false
+  return (['machineId', 'startCredits', 'bet', 'spinCap', 'sessions'] as const).some(k => now[k] !== then[k])
+})
+
 // The histogram's "expected" marker: the edge applied to the money the run really bet.
 const runExpectedEndCredits = computed(() => {
   const r = result.value
@@ -48,7 +61,7 @@ const runExpectedEndCredits = computed(() => {
 
     <LabForm
       :running="running"
-      @run="run"
+      @run="start"
       @change="params = $event"
     />
     <LabExpectedMath
@@ -71,7 +84,10 @@ const runExpectedEndCredits = computed(() => {
     </p>
 
     <template v-if="result">
-      <LabStatCards :result="result" />
+      <LabStatCards
+        :result="result"
+        :stale="stale"
+      />
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <SurvivalCurve :result="result" />
         <EndHistogram

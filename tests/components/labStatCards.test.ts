@@ -9,7 +9,11 @@ const stubs = { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>
 
 // Only the fields the card grid reads matter for this display test.
 const result = {
-  machineId: 'diamond-doubler',
+  machineId: 'wonder-wheel',
+  sessions: 10_000,
+  startCredits: 200,
+  bet: 3,
+  spinCap: 500,
   riskOfRuin: 0.25,
   pctAhead: 0.3,
   medianEnd: 50,
@@ -21,6 +25,16 @@ const result = {
 } as unknown as SimLabResult
 
 describe('LabStatCards', () => {
+  it('says which machine and settings the results are for, and when they are out of date', async () => {
+    setActivePinia(createPinia())
+    const w = mount(LabStatCards, { props: { result }, global: { stubs } })
+    expect(w.get('[data-test="lab-setup"]').text()).toContain('Results for Wonder Wheel')
+    expect(w.get('[data-test="lab-setup"]').text()).toContain('10,000 sessions, each starting with $50, betting 3 coins ($0.75) a spin, for up to 500 spins')
+    expect(w.find('[data-test="lab-stale"]').exists()).toBe(false)
+    await w.setProps({ stale: true })
+    expect(w.get('[data-test="lab-stale"]').text()).toContain('Press Run simulation')
+  })
+
   it('glosses every stat in plain English and links the glossary', () => {
     setActivePinia(createPinia())
     const w = mount(LabStatCards, { props: { result }, global: { stubs } })
