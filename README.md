@@ -4,8 +4,8 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.27.1-d4a847)
-![tests](https://img.shields.io/badge/tests-1032%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.28.0-d4a847)
+![tests](https://img.shields.io/badge/tests-1069%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.27.1.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.28.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.28.0** prints a **cash-out ticket** when you leave a machine, gives newcomers a
+  **two-minute tour** with Lulu, and adds a **passport and fourteen trophies**.
 - **0.27.1** makes the two 1979 Ballys **sound their age**, each in its own way, and gives five
   modern machines reel sounds to match their themes. Sugar Town and High Roller Row now say
   what starts their bonus.
@@ -131,6 +133,17 @@ Thunderhoof with $50:
 
 <img src="docs/screenshots/lab-graphs.webp" alt="Four Sim Lab graphs: survival curve, ending bankroll, sample sessions with a readout of each player's money at spin 269, and max drawdown">
 
+### The ticket, the passport and the trophies
+
+Leave a machine after ten spins or more and it prints how you really did. Vintage
+machines print on old paper:
+
+<img src="docs/screenshots/ticket.webp" alt="A stained paper ticket from Series E 3-Line: ahead $15 after 10 spins, with 3 spins that paid the bet or more, 3 that paid less, and 4 that paid nothing">
+
+Every machine stamps your passport, and trophies reward trying and learning things:
+
+<img src="docs/screenshots/passport.webp" alt="The passport page: 5 of 17 machines stamped, and a shelf of bronze, silver, gold and platinum trophies">
+
 ### Credits for the pictures
 
 All the art is original and drawn in code, except the photographs behind the two
@@ -150,7 +163,8 @@ pnpm dev        # open http://localhost:3000
    corner. Turn on **X-ray** during a session to see each machine's exact RTP, hit
    frequency, volatility and top-award odds. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
-   the free-play trainer, needs no bankroll at all.
+   the free-play trainer, needs no bankroll at all. New here? **Start here** has Lulu
+   show you round one machine in about two minutes.
 2. **Machine** — spin, adjust your bet and watch the reels. Every machine
    has a full cabinet with its own scene, and a **How this pays** button that shows
    the rules on the reels.
@@ -202,16 +216,22 @@ pnpm dev        # open http://localhost:3000
    deep-link anchors. Each page
    layers intuition first, then a collapsible rigorous derivation with live
    numbers, and every cabinet links to its own explainer.
-8. Everything persists in **localStorage** — reload mid-feature and your
-   free spins are still waiting exactly where you left them.
-9. **A way out, always.** The gold **METAINCOGNITA** wordmark at the far left of
+8. **Ticket** — when you leave a machine, the floor shows what you bet, what came back,
+   how many "wins" paid less than the bet, and what the machine keeps on average from
+   that much play. Free games count toward the spin that set them off.
+9. **Passport and trophies** — a stamp for each machine and fourteen trophies. None needs a
+   bigger bet, a long session or a big win. They survive **Start over**, and have their
+   own reset.
+10. Everything persists in **localStorage** — reload mid-feature and your
+    free spins are still waiting exactly where you left them.
+11. **A way out, always.** The gold **METAINCOGNITA** wordmark at the far left of
    the top bar is on every page — floor, cabinet, Sim Lab, Learn — and leaves for
    [metaincognita.com](https://metaincognita.com), the floor where all nine
    Metaincognita games live. It never hides and never asks you to confirm: your
    session is saved, so walking out costs you nothing. It is deliberately *not*
    the **Floor** link beside it, which only goes back to this app's own machine
    index.
-10. **Theater mode.** Hit **⛶ Theater** on any cabinet to throw the machine
+12. **Theater mode.** Hit **⛶ Theater** on any cabinet to throw the machine
     full-screen — the big icons and colour fill the glass, the chrome falls away.
     It stays honest: **hold `` ` ``** (or press-and-hold the glass) for a
     translucent truth layer — winning lines, pays, and the full X-ray — and **tap**

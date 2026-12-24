@@ -27,10 +27,10 @@ import { STORM_KING, VAULT_DEFS, VAULT_SYMBOLS } from '~/components/cabinet/thun
 import { paintBank } from '~/components/cabinet/thunder-vault/scene'
 import { WEDGE_COLORS, WHEEL_DEFS, WHEEL_SYMBOLS } from '~/components/cabinet/wonder-wheel/art'
 import { paintFair } from '~/components/cabinet/wonder-wheel/scene'
+import type { Era } from '~/utils/era'
 import { YETI_DEFS, YETI_FACE, YETI_SYMBOLS } from '~/components/cabinet/yeti-peak/art'
 import { paintPeaks } from '~/components/cabinet/yeti-peak/scene'
 
-export type Era = 'modern' | 'classic' | 'vintage'
 export interface FloorArt {
   era: Era
   /** the star of the machine, then a symbol for each side */

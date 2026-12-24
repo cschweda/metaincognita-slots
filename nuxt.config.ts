@@ -70,6 +70,7 @@ export default defineNuxtConfig({
         '/learn/dice',
         '/learn/up-to',
         '/history',
+        '/trophies',
         '/learn/glossary'
       ]
     }

@@ -6,7 +6,10 @@ import { featuredId } from '~/utils/featured'
 import { formatCents } from '~/utils/format'
 import { isFreePlay } from '~/utils/freePlay'
 import CasinoRoom from '~/components/floor/CasinoRoom.vue'
-import { FLOOR_ART, type Era } from '~/components/floor/floorArt'
+import { FLOOR_ART } from '~/components/floor/floorArt'
+import FloorWelcome from '~/components/floor/FloorWelcome.vue'
+import VisitTicket from '~/components/floor/VisitTicket.vue'
+import type { Era } from '~/utils/era'
 
 const store = useSlotsStore()
 
@@ -45,6 +48,7 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
   <div class="floor-page">
     <CasinoRoom />
     <div class="relative px-4 py-8 max-w-[1240px] mx-auto space-y-8">
+      <VisitTicket />
       <div class="sign">
         <h1 class="sign-title">
           SLOTS SIMULATOR
@@ -53,6 +57,8 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
           Seventeen machines — sixteen you bet, one you can't lose. Every number computed, never asserted — flip the X-ray on and see the guts.
         </p>
       </div>
+
+      <FloorWelcome />
 
       <!-- Cold floor (no session): the storage notice + the walk-up bankroll card.
            The MACHINES below are not gated — a betting cabinet opens the session

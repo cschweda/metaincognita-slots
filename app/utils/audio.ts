@@ -568,6 +568,12 @@ export function sfxDrop(): void {
   noiseBurst(0.06, 0.25, 'lowpass', 600, 1, 0.02)
 }
 
+/** A trophy: three quick rising notes and a sparkle, unlike anything a machine plays. */
+export function sfxTrophy(): void {
+  [659.25, 987.77, 1318.5].forEach((f, i) => bell(f, 0.8, 0.13, i * 0.09))
+  noiseBurst(0.25, 0.06, 'highpass', 6000, 1, 0.2)
+}
+
 /** The Grand fanfare — an ascending pentatonic run, shortened under reduced-motion. */
 export function sfxJackpot(): void {
   const notes = reducedMotion() ? PENT.slice(0, 4) : PENT
