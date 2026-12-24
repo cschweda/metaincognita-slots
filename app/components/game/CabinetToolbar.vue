@@ -4,6 +4,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
+import { useAutoSpin } from '~/composables/useAutoSpin'
 import { useTheater } from '~/composables/useTheater'
 import { useTour } from '~/composables/useTour'
 import { useTrophyStore } from '~/stores/trophies'
@@ -15,10 +16,13 @@ xrayOpen.value = false
 const statsOpen = ref(false)
 const storyOpen = ref(false)
 const theater = useTheater()
+const { canAuto, show: showAuto } = useAutoSpin()
 const trophies = useTrophyStore()
 for (const [open, id] of [[xrayOpen, 'xray'], [parOpen, 'par'], [storyOpen, 'story']] as const) {
   watch(open, (now) => {
-    if (now) trophies.earn(id)
+    if (!now) return
+    trophies.earn(id)
+    if (id !== 'story') trophies.sawAnswer(store.currentMachineId) // both show the payback
   })
 }
 
@@ -78,6 +82,17 @@ const onFloor = computed(() => {
       @click="storyOpen = true"
     >
       Story
+    </UButton>
+    <UButton
+      v-if="canAuto"
+      color="neutral"
+      variant="outline"
+      size="xs"
+      icon="i-lucide-repeat"
+      data-test="open-auto"
+      @click="showAuto()"
+    >
+      Auto
     </UButton>
     <UButton
       v-if="onFloor"

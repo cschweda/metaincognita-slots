@@ -122,6 +122,7 @@ onUnmounted(() => {
     <GameSoundSwitches class="own-cab-sound" />
     <div class="own-cab-free">
       <GameCascadeXray />
+      <GameGuessPayback class="mt-3" />
     </div>
   </div>
 
@@ -178,8 +179,12 @@ onUnmounted(() => {
     </GameTheaterStage>
     <GameSoundSwitches class="own-cab-sound" />
     <div class="own-cab-panels">
-      <div class="own-cab-solid">
-        <GameResultBar />
+      <div class="own-cab-main">
+        <GameAutoSpin :key="store.currentMachineId ?? ''" />
+        <div class="own-cab-solid">
+          <GameResultBar />
+        </div>
+        <GameGuessPayback :key="store.currentMachineId ?? ''" />
       </div>
       <GameSessionSidebar />
     </div>
@@ -273,6 +278,7 @@ onUnmounted(() => {
 }
 .own-cab-free { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; padding: 14px 14px 0; }
 .own-cab-bar { padding: 8px 14px; }
+.own-cab-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .own-cab-solid { border-radius: .75rem; background: #0a0a0a; }
 .own-cab-panels { padding: 20px 14px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (min-width: 1024px) {

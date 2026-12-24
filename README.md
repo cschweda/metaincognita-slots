@@ -4,8 +4,8 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.28.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1069%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.29.0-d4a847)
+![tests](https://img.shields.io/badge/tests-1115%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.28.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.29.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.29.0** adds **automatic spinning with a cost meter**, and a game where you **guess what
+  a machine pays back**.
 - **0.28.0** prints a **cash-out ticket** when you leave a machine, gives newcomers a
   **two-minute tour** with Lulu, and adds a **passport and fourteen trophies**.
 - **0.27.1** makes the two 1979 Ballys **sound their age**, each in its own way, and gives five
@@ -144,6 +146,17 @@ Every machine stamps your passport, and trophies reward trying and learning thin
 
 <img src="docs/screenshots/passport.webp" alt="The passport page: 5 of 17 machines stamped, and a shelf of bronze, silver, gold and platinum trophies">
 
+### The cost meter and the guessing game
+
+Let a machine spin by itself, 50 spins at most, and a taxi meter shows what the ride costs:
+
+<img src="docs/screenshots/cost-meter.webp" alt="Thunderhoof spinning by itself, with a meter below it: bet $1.60, paid back $0.10, down $1.50, the average cost of that much play, the cost per hour, and a Stop button">
+
+After 25 spins, guess how much of every $100 the machine gives back. Then see why nobody
+could tell from playing:
+
+<img src="docs/screenshots/guess-payback.webp" alt="The answer card for Diamond Doubler: really $94.74, guessed $88, and 33 spins that gave back $239, above a bar chart of what 100 short visits got back">
+
 ### Credits for the pictures
 
 All the art is original and drawn in code, except the photographs behind the two
@@ -219,19 +232,29 @@ pnpm dev        # open http://localhost:3000
 8. **Ticket** — when you leave a machine, the floor shows what you bet, what came back,
    how many "wins" paid less than the bet, and what the machine keeps on average from
    that much play. Free games count toward the spin that set them off.
-9. **Passport and trophies** — a stamp for each machine and fourteen trophies. None needs a
+9. **Passport and trophies** — a stamp for each machine, your payback guesses, and
+   sixteen trophies. None needs a
    bigger bet, a long session or a big win. They survive **Start over**, and have their
    own reset.
-10. Everything persists in **localStorage** — reload mid-feature and your
+10. **Auto** — pick 10, 25 or 50 spins, and stop early if you're down 5 or 10 bets. A meter
+    shows the bets, what came back, the average cost of that much play and the cost per
+    hour at the machine's real speed. It pauses when a window covers the machine or you
+    leave the tab. Stock Rush, whose reels you stop by hand, and Temple of Gold, which is
+    free, don't have it.
+11. **Guess the payback** — after 25 spins on a machine, one guess at how much of every $100
+    comes back. The answer comes with 4,000 pretend visits of 25 spins, played by the same
+    engine. If you have already seen the payback in the X-ray, the PAR sheet or Machine
+    intel, it goes straight to the answer.
+12. Everything persists in **localStorage** — reload mid-feature and your
     free spins are still waiting exactly where you left them.
-11. **A way out, always.** The gold **METAINCOGNITA** wordmark at the far left of
+13. **A way out, always.** The gold **METAINCOGNITA** wordmark at the far left of
    the top bar is on every page — floor, cabinet, Sim Lab, Learn — and leaves for
    [metaincognita.com](https://metaincognita.com), the floor where all nine
    Metaincognita games live. It never hides and never asks you to confirm: your
    session is saved, so walking out costs you nothing. It is deliberately *not*
    the **Floor** link beside it, which only goes back to this app's own machine
    index.
-12. **Theater mode.** Hit **⛶ Theater** on any cabinet to throw the machine
+14. **Theater mode.** Hit **⛶ Theater** on any cabinet to throw the machine
     full-screen — the big icons and colour fill the glass, the chrome falls away.
     It stays honest: **hold `` ` ``** (or press-and-hold the glass) for a
     translucent truth layer — winning lines, pays, and the full X-ray — and **tap**

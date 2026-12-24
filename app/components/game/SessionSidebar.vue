@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
+import { useTrophyStore } from '~/stores/trophies'
 import { useExactRtp } from '~/composables/useExactRtp'
 import { intelFromReport } from '~/utils/floorIntel'
 import { formatCents, formatPercent, formatSignedCents } from '~/utils/format'
@@ -9,6 +10,9 @@ import { learnLink } from '~/utils/learnLink'
 const store = useSlotsStore()
 const tab = ref<'session' | 'machine'>('session')
 const def = computed(() => store.currentDef)
+watch(tab, (t) => {
+  if (t === 'machine') useTrophyStore().sawAnswer(store.currentMachineId) // this tab shows the payback
+})
 const net = computed(() => store.stats.totalOutCents - store.stats.totalInCents)
 const sessionRtp = computed(() =>
   store.stats.totalInCents === 0 ? null : store.stats.totalOutCents / store.stats.totalInCents)
