@@ -70,8 +70,8 @@ function bar(t: Tune, at: number, lift = 0): void {
 // ── the reels themselves ──
 // Every reel has its own noise, so the racket thins out as they stop one by one.
 const REELS: Record<'giant' | 'vintage' | 'stepper' | 'video' | 'arcade', ReelNoise> = {
-  // eight drums the size of car tires, and the motor that shifts them
-  giant: { clicks: 14, pitch: 620, dry: 85, hum: 41, humVol: 0.17, vol: 0.05 },
+  // eight drums the size of car tires: a slow wooden knock, like a fairground prize wheel
+  giant: { clicks: 11, pitch: 235, dry: 42, hum: 37, humVol: 0.2, vol: 0.06 },
   // a big wooden ratchet and a tired motor
   vintage: { clicks: 21, pitch: 950, dry: 130, hum: 58, humVol: 0.16, vol: 0.055 },
   // stepper motors: a tight metallic purr

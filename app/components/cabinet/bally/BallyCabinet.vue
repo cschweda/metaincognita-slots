@@ -31,6 +31,8 @@ import PhotoWall from './PhotoWall.vue'
 import { BALLY_THEMES } from './theme'
 
 const WIDE = { w: 1280, h: 800 }
+/** the giant needs headroom for her prize */
+const TALL = { w: 1280, h: 880 }
 const COMPACT = { w: 480, h: 850 }
 const CELL = 118
 const FRONT = { w: 1760, h: 860 }
@@ -39,6 +41,8 @@ const ROW_OF_COIN = [1, 0, 2]
 const COIN = artUri('', DOLLAR)
 const LULU_FACE = artUri(BALLY_DEFS, LULU)
 const BULBS = 34
+/** the giant's chorus line, either side of her name */
+const CHORUS = [18, 122, 890, 994]
 
 const store = useSlotsStore()
 const def = computed(() => store.currentDef as BallyEmMachineDef | null)
@@ -180,7 +184,7 @@ onBeforeUnmount(() => {
   <CabinetStage
     v-if="def"
     v-slot="{ compact }"
-    :wide="WIDE"
+    :wide="theme.giant ? TALL : WIDE"
     :compact="COMPACT"
   >
     <div
@@ -219,11 +223,33 @@ onBeforeUnmount(() => {
         aria-hidden="true"
       />
 
+      <template v-if="theme.giant && !compact">
+        <i
+          class="by-column is-left"
+          aria-hidden="true"
+        />
+        <i
+          class="by-column is-right"
+          aria-hidden="true"
+        />
+      </template>
+
       <div class="by-top">
         <i
           class="by-rays"
           aria-hidden="true"
         />
+        <span
+          v-if="theme.giant && !compact"
+          class="by-chorus"
+          aria-hidden="true"
+        ><img
+          v-for="(x, i) in CHORUS"
+          :key="x"
+          :src="LULU_FACE"
+          alt=""
+          :style="{ left: `${x}px`, animationDelay: `-${(i % 2) * 0.35}s` }"
+        ></span>
         <h1 class="by-logo">
           <img
             v-if="theme.giant"
@@ -295,6 +321,10 @@ onBeforeUnmount(() => {
             class="by-sign by-million is-lit"
             data-test="million"
           >
+            <i
+              class="by-dots"
+              aria-hidden="true"
+            />
             <small>{{ topName }} on the line win</small>
             <span>$<MechCounter
               :value="topCents / 100"
@@ -495,6 +525,10 @@ onBeforeUnmount(() => {
   .by-rays { animation: by-turn 60s linear infinite; }
   .is-spinning .by-rays { animation-duration: 60s; opacity: .6; }
   .by-bulbs i { animation: by-chase 1.8s steps(1) infinite; }
+  .by-dots { animation: by-dots 1s steps(2, jump-none) infinite alternate; }
+  .by-column { animation: by-dots 1.4s steps(2, jump-none) infinite alternate; }
+  .is-spinning .by-dots, .is-spinning .by-column { animation-duration: .35s; }
+  .is-giant.is-spinning .by-chorus img, .is-giant.is-spinning .by-logo img { animation: by-kick .35s ease-in-out infinite alternate; }
   .by-arm span { transition: transform .32s cubic-bezier(.3, 1.5, .5, 1); }
   .by-arm.is-pulled span { transform: rotate(9deg) scaleY(.34); transition: transform .2s ease-in; }
   .by-tray img { animation: by-drop .32s ease-in both; }
@@ -502,27 +536,43 @@ onBeforeUnmount(() => {
 }
 @keyframes by-turn { to { transform: rotate(360deg); } }
 @keyframes by-chase { 0%, 66% { filter: none; } 67%, 100% { filter: brightness(.45); } }
+@keyframes by-kick { from { transform: rotate(-9deg); } to { transform: translateY(-12px) rotate(9deg); } }
+@keyframes by-dots { from { border-color: #ffe9a8; } to { border-color: #c8702a; } }
 @keyframes by-drop { from { opacity: 0; translate: 0 -120px; } }
 @keyframes by-big { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; transform: scale(1.12); } 20%, 86% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
 
-/* the giant: as wide as the doorway, with a handle as tall as you are */
-.is-giant .by-body { left: 40px; width: 1200px; }
-.is-giant .by-top { left: 80px; width: 1120px; }
+/* the giant: as wide as the doorway, trimmed in worn brass, the prize bigger than her name */
+.is-giant { --metal: linear-gradient(100deg, #5a3a12, #d8ab58 9%, #f8e3a4 15%, #a9782c 28%, #7a5218 44%, #cfa04c 58%, #f3d88e 64%, #946722 80%, #4a2e0c); }
+.is-giant .by-body { left: 30px; width: 1220px; border-width: 15px; border-color: #ecc878 #8a5f22 #8a5f22 #f3d88e; }
+.is-giant .by-top { left: 80px; width: 1120px; border-color: #f8e3a4 #94672a #94672a #ecc878; }
 .is-giant .by-logo { display: flex; justify-content: center; align-items: center; gap: 46px; padding-top: 14px; font-size: 68px; line-height: 74px; }
 .is-giant .by-logo img { width: 104px; height: 104px; margin: -10px 0 -20px; max-width: none; -webkit-text-stroke: 0; }
-.is-giant .by-signs { left: 80px; width: 1120px; gap: 26px; }
-.is-giant .by-million { padding: 3px 26px 5px; }
-.by-million span { display: inline-flex; align-items: center; gap: 6px; font: 900 34px/1 var(--sign); }
-.is-giant .by-million :deep(.mc) { font-size: 31px; padding: 2px 6px; }
-.is-giant .by-note { max-width: 330px; font-size: 17px; }
-.is-giant .by-window { left: 80px; width: 1120px; }
+.by-chorus img { position: absolute; bottom: -12px; width: 92px; height: 92px; max-width: none; filter: drop-shadow(0 3px 4px #0008); }
+.is-giant .by-signs::before { content: ""; z-index: -1; position: absolute; inset: 2px -4px; border-radius: 12px; background: radial-gradient(ellipse at 50% 50%, #0000 30%, #1a0804b0), repeating-conic-gradient(from 3deg at 50% 60%, #a5382c 0 6deg, #e0b878 6deg 12deg); box-shadow: inset 0 0 30px #1a0804; }
+.is-giant .by-signs > * { position: relative; }
+.is-giant .by-signs { isolation: isolate; left: 84px; width: 1112px; top: 158px; height: 154px; gap: 20px; }
+.is-giant .by-times { padding: 12px 18px 14px; border-color: #c89a48; }
+.is-giant .by-times small { font-size: 17px; }
+.is-giant .by-times b { font-size: 46px; }
+.by-million { position: relative; }
+.is-giant .by-million { padding: 15px 30px 17px; border: 6px solid #ecc878; border-radius: 20px; box-shadow: 0 0 60px var(--react), 0 10px 24px #000a, inset 0 0 30px #ffc86a88; }
+.is-giant .by-million small { font-size: 18px; }
+.by-million span { display: inline-flex; align-items: center; gap: 10px; font: 900 78px/1 var(--sign); text-shadow: 0 4px 0 #4a120e; }
+.is-giant .by-million :deep(.mc) { font-size: 70px; padding: 5px 9px; gap: 5px; }
+.by-dots { position: absolute; inset: 3px; border: 7px dotted #ffdc7a; border-radius: 13px; filter: drop-shadow(0 0 5px #ffb03a); pointer-events: none; }
+.is-giant .by-million :deep(.mc) { text-shadow: none; }
+.is-giant .by-note { flex: none; width: 250px; max-width: none; padding: 12px 14px; border: 3px solid #c89a48; border-radius: 9px; background: linear-gradient(#3b2a1c, #1e130b); text-align: center; font-size: 19px; line-height: 1.3; }
+.by-column { position: absolute; top: 170px; bottom: 20px; width: 0; border-left: 17px dotted #ffd06a; filter: drop-shadow(0 0 7px #ff9a2a); }
+.by-column.is-left { left: 53px; }
+.by-column.is-right { right: 53px; }
+.is-giant .by-window { left: 80px; top: 318px; width: 1120px; }
 .is-giant .by-frame { padding: 14px 18px; }
 .is-giant .by-reel :deep(.cr-cell svg) { width: 112px; height: 112px; }
-.is-giant .by-arm { left: 1118px; top: -190px; height: 560px; }
-.is-giant .by-arm span { height: 500px; }
-.is-giant .by-arm b { width: 78px; height: 78px; left: -9px; }
-.is-giant .by-deck { left: 80px; right: 80px; }
-.is-giant .by-tray { left: 80px; width: 1120px; }
+.is-giant .by-arm { left: 1126px; top: -270px; height: 640px; }
+.is-giant .by-arm span { height: 580px; }
+.is-giant .by-arm b { width: 88px; height: 88px; left: -14px; }
+.is-giant .by-deck { left: 80px; right: 80px; top: 710px; }
+.is-giant .by-tray { left: 80px; width: 1120px; top: 830px; }
 .is-giant .by-explain { left: 180px; width: 920px; }
 
 /* phones, 480 x 850: the machine fills the screen, tray between glass and deck */
@@ -553,12 +603,19 @@ onBeforeUnmount(() => {
 .is-compact.is-giant .by-logo { gap: 14px; padding-top: 12px; font-size: 46px; line-height: 52px; }
 .is-compact.is-giant .by-logo img { width: 74px; height: 74px; margin: -4px 0 -16px; }
 .is-compact.is-giant .by-tag { font-size: 14px; letter-spacing: 0; padding: 1px 10px 2px; }
-.is-compact.is-giant .by-signs { left: 12px; width: 456px; top: 130px; gap: 10px; }
-.is-compact.is-giant .by-million { padding: 6px 12px 8px; }
-.is-compact.is-giant .by-note { max-width: none; font-size: 17px; }
-.is-compact.is-giant .by-window { left: 8px; top: 292px; transform: scale(.38); }
+.is-compact.is-giant .by-signs { left: 8px; width: 464px; top: 126px; height: auto; gap: 6px 12px; }
+.is-compact.is-giant .by-million { order: -1; width: 100%; padding: 10px 8px 12px; border-width: 4px; }
+.is-compact.is-giant .by-million span { gap: 6px; font-size: 54px; }
+.is-compact.is-giant .by-million :deep(.mc) { font-size: 48px; padding: 3px 6px; gap: 3px; }
+.is-compact.is-giant .by-dots { border-width: 5px; }
+.is-compact.is-giant .by-times { display: flex; align-items: center; gap: 8px; padding: 3px 12px; }
+.is-compact.is-giant .by-times small { margin: 0; font-size: 15px; }
+.is-compact.is-giant .by-times b { font-size: 27px; }
+.is-compact.is-giant .by-note { flex: 1; width: auto; padding: 4px 8px; text-align: center; font-size: 15px; }
+.is-compact.is-giant .by-signs::before { inset: -2px; }
+.is-compact.is-giant .by-window { left: 8px; top: 312px; transform: scale(.38); }
 .is-compact.is-giant .by-arm { left: 1118px; width: 104px; }
-.is-compact.is-giant .by-tray { left: 10px; width: 460px; }
-.is-compact.is-giant .by-deck { left: 6px; right: 6px; }
+.is-compact.is-giant .by-tray { left: 10px; width: 460px; top: 474px; }
+.is-compact.is-giant .by-deck { left: 6px; right: 6px; top: 640px; }
 .is-compact.is-giant .by-explain { left: 8px; width: 464px; }
 </style>

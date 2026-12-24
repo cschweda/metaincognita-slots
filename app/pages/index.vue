@@ -33,6 +33,7 @@ const featured = computed(() => FLOOR.find(def => def.id === featuredId.value) ?
 const zones = computed(() => ZONES.map(zone => ({
   ...zone,
   machines: FLOOR.filter(def => def.id !== featuredId.value && (FLOOR_ART[def.id]?.era ?? 'classic') === zone.era)
+    .sort((a, b) => Number(b.id === 'big-lulu') - Number(a.id === 'big-lulu')) // the giant stands in front
 })).filter(zone => zone.machines.length > 0))
 
 // The walk-up machine — named in the free-play pointer so the copy can't drift
@@ -175,6 +176,7 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
 .is-vintage .zone-sign h3 { color: #ecdcb0; text-shadow: none; }
 .floor-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 28px; }
 .floor-grid > * { flex: 0 1 370px; }
+.floor-grid > .is-giant { flex: 0 1 1166px; }
 @media (max-width: 640px) {
   .sign { padding: 16px 14px 14px; border-width: 5px; }
   .floor-grid > * { flex-basis: 100%; }

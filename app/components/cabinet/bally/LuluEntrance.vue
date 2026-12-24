@@ -7,10 +7,11 @@ import { range } from '~/components/cabinet/svg'
 
 defineProps<{ spinning: boolean }>()
 const BULBS = 84
-/** the far ones only show on very wide screens */
+/** a quarter of her height, so she towers; the far ones only show on wide screens */
 const PEOPLE = [
-  { x: -790, kind: 'hat' }, { x: -702, kind: 'beehive' }, { x: 742, kind: 'suit' }, { x: 838, kind: 'beehive' },
-  { x: -1010, kind: 'suit' }, { x: 1060, kind: 'hat' }
+  { x: -800, kind: 'hat' }, { x: -742, kind: 'beehive' }, { x: -672, kind: 'suit' },
+  { x: 734, kind: 'beehive' }, { x: 792, kind: 'suit' },
+  { x: -960, kind: 'suit' }, { x: -905, kind: 'beehive' }, { x: 930, kind: 'hat' }, { x: 985, kind: 'beehive' }
 ] as const
 </script>
 
@@ -51,7 +52,7 @@ const PEOPLE = [
       :key="i"
       class="le-person"
       viewBox="0 0 100 300"
-      :style="{ left: `calc(50% + ${p.x - 65}px)`, animationDelay: `-${i * 1.3}s`, scale: i % 2 === 0 ? '1 1' : '-1 1' }"
+      :style="{ left: `calc(50% + ${p.x - 37}px)`, animationDelay: `-${i * 1.3}s`, scale: i % 2 === 0 ? '1 1' : '-1 1' }"
     >
       <template v-if="p.kind === 'beehive'">
         <path
@@ -132,16 +133,16 @@ const PEOPLE = [
 
 <style scoped>
 .le { position: absolute; inset: -60px -900px -400px; overflow: hidden; background: #0f2f38; }
-.le-street { position: absolute; top: 0; width: 1240px; height: 840px; max-width: none; object-fit: cover; filter: sepia(.3) saturate(1.05) brightness(.95); transition: filter .5s; }
+.le-street { position: absolute; top: 0; width: 1240px; height: 920px; max-width: none; object-fit: cover; filter: sepia(.3) saturate(1.05) brightness(.95); transition: filter .5s; }
 .le-street.is-nugget { right: calc(50% + 340px); }
 .le-street.is-strip { left: calc(50% + 340px); }
 .is-spinning .le-street { filter: sepia(.1) saturate(1.45) brightness(1.35); }
-.le-haze { position: absolute; inset: 0; background: linear-gradient(90deg, #0000 calc(50% - 1000px), #2a0f0acc calc(50% - 560px) calc(50% + 560px), #0000 calc(50% + 1000px)), linear-gradient(#0000 40%, #1a0a08cc 830px); }
-.le-carpet { position: absolute; left: 0; right: 0; top: 800px; bottom: 0; background: radial-gradient(circle at 50% 50%, #e0a04a 0 9px, #0000 10px) 0 0 / 90px 60px, radial-gradient(circle at 50% 50%, #2f8a8c 0 20px, #0000 21px) 45px 30px / 90px 60px, radial-gradient(circle at 50% 50%, #c0603a 0 30px, #0000 31px) 0 0 / 90px 60px, #5e1a20; box-shadow: inset 0 40px 50px #000b, inset 0 6px 0 #c89a48; }
-.le-curtain { position: absolute; top: 40px; width: 210px; height: 780px; border-radius: 0 0 40px 40px; background: repeating-linear-gradient(90deg, #4a0c12 0, #a83434 14px, #6e1a1e 26px, #4a0c12 34px); box-shadow: 0 0 40px #000a; }
+.le-haze { position: absolute; inset: 0; background: linear-gradient(90deg, #0000 calc(50% - 1000px), #2a0f0acc calc(50% - 560px) calc(50% + 560px), #0000 calc(50% + 1000px)), linear-gradient(#0000 40%, #1a0a08cc 910px); }
+.le-carpet { position: absolute; left: 0; right: 0; top: 880px; bottom: 0; background: radial-gradient(circle at 50% 50%, #e0a04a 0 9px, #0000 10px) 0 0 / 90px 60px, radial-gradient(circle at 50% 50%, #2f8a8c 0 20px, #0000 21px) 45px 30px / 90px 60px, radial-gradient(circle at 50% 50%, #c0603a 0 30px, #0000 31px) 0 0 / 90px 60px, #5e1a20; box-shadow: inset 0 40px 50px #000b, inset 0 6px 0 #c89a48; }
+.le-curtain { position: absolute; top: 40px; width: 210px; height: 860px; border-radius: 0 0 40px 40px; background: repeating-linear-gradient(90deg, #4a0c12 0, #a83434 14px, #6e1a1e 26px, #4a0c12 34px); box-shadow: 0 0 40px #000a; }
 .le-sign { position: absolute; top: 190px; width: 380px; padding: 16px 10px 20px; border: 8px solid #e0c48a; border-radius: 26px; background: radial-gradient(circle at 50% 0, #e08a58, #8a2a28 75%); text-align: center; font: 900 46px/1.05 "Cooper Black", "Bookman Old Style", Rockwell, Georgia, serif; color: #fbe8c0; text-shadow: 0 3px 0 #4a120e; box-shadow: 0 0 50px #ffb45a88, 0 14px 30px #000a; }
-.le-person { position: absolute; top: 508px; width: 130px; height: 390px; filter: drop-shadow(0 16px 8px #0009) saturate(.85); transform-origin: 50% 100%; }
-.le-rope { position: absolute; left: 0; right: 0; top: 770px; height: 130px; background: radial-gradient(ellipse 114px 44px at 50% 14px, #0000 84%, #a83434 86% 99%, #0000 100%) 0 12px / 240px 70px repeat-x, linear-gradient(90deg, #0000 114px, #7a5220 114px, #f4dfa0 119px, #8a6024 126px, #0000 126px) 120px 0 / 240px 130px repeat-x; opacity: .9; }
+.le-person { position: absolute; top: 752px; width: 74px; height: 222px; filter: drop-shadow(0 16px 8px #0009) saturate(.85); transform-origin: 50% 100%; }
+.le-rope { position: absolute; left: 0; right: 0; top: 890px; height: 100px; background: radial-gradient(ellipse 114px 44px at 50% 14px, #0000 84%, #a83434 86% 99%, #0000 100%) 0 12px / 240px 70px repeat-x, linear-gradient(90deg, #0000 114px, #7a5220 114px, #f4dfa0 119px, #8a6024 126px, #0000 126px) 120px 0 / 240px 130px repeat-x; opacity: .9; }
 .le-canopy { position: absolute; left: 0; right: 0; top: 0; height: 100px; background: linear-gradient(#2a0f0a, #7a2a22 70%, #c89a48 71% 76%, #4a120e 77%); box-shadow: 0 14px 40px #000c; }
 .le-canopy i { position: absolute; bottom: -9px; width: 19px; height: 22px; margin-left: -9px; border-radius: 45% 45% 50% 50%; background: radial-gradient(circle at 45% 40%, #fffbe0, #ffc84a 50%, #c8701a); box-shadow: 0 0 20px 6px #ffb03a99; }
 @media (prefers-reduced-motion: no-preference) {

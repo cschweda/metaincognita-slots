@@ -5,7 +5,7 @@
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.26.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1000%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-1001%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)

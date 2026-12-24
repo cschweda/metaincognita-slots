@@ -35,7 +35,7 @@ export function useReelSpin(opts: ReelSpinOptions) {
 
   // The cabinet's period voice (silent for cascade/parked): reel thunks and
   // the payout-scaled reveal ride the SAME timers as the visuals.
-  const voice = computed(() => voiceFor(store.currentDef?.family ?? 'cascade'))
+  const voice = computed(() => voiceFor(store.currentDef?.family ?? 'cascade', store.currentMachineId))
   function revealSound() {
     const def = store.currentDef
     if (def !== null && store.lastOutcome !== null) voice.value.reveal(def, store.lastOutcome)
