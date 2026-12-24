@@ -10,6 +10,8 @@ import { CLASSIC_DEFS, DIAMOND, DIAMOND_SYMBOLS, FLAMING_SEVEN, SEVENS_SYMBOLS, 
 import { drawBlaze, drawParlor, paintBlaze, paintDiamonds, paintParlor } from '~/components/cabinet/classic/scenes'
 import { DRAGON_DEFS, DRAGON_FACE, DRAGON_SYMBOLS } from '~/components/cabinet/dragons-hoard/art'
 import { paintScene } from '~/components/cabinet/dragons-hoard/scene'
+import { CONVERTIBLE, dieFace, FLAMINGO, ROLLER_DEFS } from '~/components/cabinet/high-roller-row/art'
+import { paintStrip } from '~/components/cabinet/high-roller-row/scene'
 import { CAT_FACE, POTION_DEFS, POTION_SYMBOLS } from '~/components/cabinet/potion-party/art'
 import { paintShop } from '~/components/cabinet/potion-party/scene'
 import { RUBY_DEFS, RUBY_SYMBOLS } from '~/components/cabinet/ruby-of-gargoyle/art'
@@ -87,6 +89,10 @@ export const FLOOR_ART: Record<string, FloorArt> = {
   'potion-party': {
     era: 'modern', hero: pic(POTION_DEFS, CAT_FACE), sides: [pic(POTION_DEFS, POTION_SYMBOLS.PO!), pic(POTION_DEFS, POTION_SYMBOLS.MU!)],
     scene: { paint: paintShop, x: 60, y: -20, w: 1160 }, logo: 'linear-gradient(#ffffff, #d8ff9a 50%, #8af08a)', trim: '#b06aff', glow: '#9a4aff'
+  },
+  'high-roller-row': {
+    era: 'modern', hero: pic(ROLLER_DEFS, FLAMINGO), sides: [pic(ROLLER_DEFS, CONVERTIBLE), pic(ROLLER_DEFS, dieFace(6))],
+    scene: { paint: paintStrip, x: 60, y: -20, w: 1160 }, logo: 'linear-gradient(#ffffff, #fff27a 45%, #ff7ac0)', trim: '#ff5ab0', glow: '#ff3fa0'
   },
   'sugar-town': {
     era: 'modern', hero: pic(SUGAR_DEFS, GINGERBREAD), sides: [pic(SUGAR_DEFS, SUGAR_SYMBOLS.LO!), pic(SUGAR_DEFS, SUGAR_SYMBOLS.CA!)],

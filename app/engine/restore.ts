@@ -119,6 +119,15 @@ export function sanitizeMachineState(def: MachineDef, raw: unknown): MachineSess
         const left = Number.isInteger(f.tries) && (f.tries as number) >= 1 && (f.tries as number) <= cfg.tries ? f.tries as number : cfg.tries
         fresh.videoFeature = { kind: 'build', lots, tries: left, coins: def.maxCoins }
       }
+    } else if (f.kind === 'board' && def.boardBonus !== undefined) {
+      const { rolls, spaces } = def.boardBonus
+      const whole = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max
+      if (whole(f.rolls, 1, Math.max(...Object.values(rolls))) && whole(f.position, 0, spaces.length - 1)) {
+        fresh.videoFeature = {
+          kind: 'board', position: f.position, rolls: f.rolls,
+          won: whole(f.won, 0, Number.MAX_SAFE_INTEGER) ? f.won : 0, coins: def.maxCoins
+        }
+      }
     }
   }
 

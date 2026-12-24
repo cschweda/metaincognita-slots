@@ -3,6 +3,7 @@ import { BIG_LULU } from './big-lulu'
 import { CANAL_ROYALE } from './canal-royale'
 import { DRAGONS_HOARD } from './dragons-hoard'
 import { THUNDER_VAULT } from './thunder-vault'
+import { HIGH_ROLLER_ROW } from './high-roller-row'
 import { POTION_PARTY } from './potion-party'
 import { RUBY_OF_GARGOYLE } from './ruby-of-gargoyle'
 import { DIAMOND_DOUBLER } from './diamond-doubler'
@@ -22,6 +23,7 @@ import { WONDER_WHEEL } from './wonder-wheel'
 export const FLOOR: MachineDef[] = [
   WONDER_WHEEL, // the 1996 wheel archetype, wedge weights on the glass
   TEMPLE_OF_GOLD, // the free-play cascade trainer
+  HIGH_ROLLER_ROW,
   SUGAR_TOWN,
   YETI_PEAK,
   POTION_PARTY,

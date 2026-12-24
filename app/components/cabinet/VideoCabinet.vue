@@ -3,7 +3,7 @@
      characters, colors); this brings the game. Display only: outcomes, credits
      and wins all come from the store and engine. -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabinetDeck from '~/components/cabinet/CabinetDeck.vue'
 import CabinetReel from '~/components/cabinet/CabinetReel.vue'
 import BuildBoard from '~/components/cabinet/BuildBoard.vue'
@@ -21,6 +21,7 @@ import { useSpinControls } from '~/composables/useSpinControls'
 import { useStageLoop } from '~/composables/useStageLoop'
 import type { PotEffect, SpinOutcome, VideoMachineDef } from '~/engine'
 import { useSlotsStore } from '~/stores/slots'
+import { boardMessage, startsBoard } from '~/utils/boardBonus'
 import { buildMessage, giantMessage, giantOf, startsBuilding, streetText } from '~/utils/buildBonus'
 import { cabinetMessage } from '~/utils/cabinetMessage'
 import { formatCredits } from '~/utils/format'
@@ -33,6 +34,8 @@ import { summariseWins } from '~/utils/winLines'
 import type { VideoTheme } from './videoTheme'
 
 const props = defineProps<{ theme: VideoTheme }>()
+// only one machine has a board, and it brings its own pictures
+const DiceBoard = defineAsyncComponent(() => import('~/components/cabinet/DiceBoard.vue'))
 
 const WIDE = { w: 1280, h: 800 }
 const COMPACT = { w: 480, h: 760 }
@@ -47,7 +50,7 @@ const def = computed(() => store.currentDef as VideoMachineDef | null)
 const { labelFor } = useReelSymbols(def)
 const { canSpin, inFeature } = useSpinControls()
 
-const { board, street, tries, grand, rows, boiled } = useOrbBoard()
+const { board, street, trip, tries, grand, rows, boiled } = useOrbBoard()
 
 /** The lock-and-collect bonus, whichever kind this machine has. */
 const lock = computed(() => {
@@ -55,6 +58,8 @@ const lock = computed(() => {
   if (h) return { orbSymbol: h.orbSymbol, emptySymbol: h.emptySymbol, tries: h.respins }
   const b = def.value?.buildBonus
   if (b) return { orbSymbol: b.symbol, emptySymbol: b.emptySymbol, tries: b.tries }
+  const d = def.value?.boardBonus
+  if (d) return { orbSymbol: d.symbol, emptySymbol: d.emptySymbol, tries: Math.max(...Object.values(d.rolls)) }
   const p = def.value?.potBonus
   return p ? { orbSymbol: p.coinSymbol, emptySymbol: p.emptySymbol, tries: p.tries + (boiled.value.includes('try') ? 1 : 0) } : null
 })
@@ -115,7 +120,8 @@ function celebrate(out: SpinOutcome): void {
   const free = out.featureEvents.find(e => e.type === 'free-spins-triggered')
   const boiling = startsPotBonus(out)
   const building = startsBuilding(out)
-  const locked = startsOrbBonus(out) || boiling || building
+  const rolling = startsBoard(out)
+  const locked = startsOrbBonus(out) || boiling || building || rolling
   if (out.gameKind === 'base') {
     for (const p of pots.value) {
       const landed = out.grid.flat().filter(s => s === p.symbol).length
@@ -130,7 +136,7 @@ function celebrate(out: SpinOutcome): void {
   if (!reduced.value && out.totalPayout > 0) mood.particles.coins(640, 640, 500, Math.min(170, 20 + out.totalPayout))
   if (free !== undefined || locked || out.totalPayout >= bet * 4) {
     clearTimeout(bigTimer)
-    big.value = free !== undefined ? `${free.count} FREE GAMES` : boiling ? 'BOILED OVER!' : building ? 'BUILD!' : locked ? 'LOCKED!' : filled ? 'GRAND!' : out.totalPayout >= bet * 10 ? 'MEGA WIN' : 'BIG WIN'
+    big.value = free !== undefined ? `${free.count} FREE GAMES` : boiling ? 'BOILED OVER!' : building ? 'BUILD!' : rolling ? 'ROLL THE DICE!' : locked ? 'LOCKED!' : filled ? 'GRAND!' : out.totalPayout >= bet * 10 ? 'MEGA WIN' : 'BIG WIN'
     bigTimer = setTimeout(() => {
       big.value = null
     }, 2400)
@@ -140,9 +146,9 @@ function celebrate(out: SpinOutcome): void {
 const message = computed(() => {
   if (store.spinning) return 'Good luck…'
   if (demoStep.value !== null) return 'Just an example, not a spin'
-  const result = held.value === null ? '' : (def.value && (orbMessage(held.value, def.value) ?? potMessage(held.value, def.value) ?? buildMessage(held.value, def.value) ?? giantMessage(held.value, def.value))) ?? cabinetMessage(held.value)
+  const result = held.value === null ? '' : (def.value && (orbMessage(held.value, def.value) ?? potMessage(held.value, def.value) ?? buildMessage(held.value, def.value) ?? boardMessage(held.value, def.value) ?? giantMessage(held.value, def.value))) ?? cabinetMessage(held.value)
   if (!canSpin.value) return `${result} Out of credits${inFeature.value ? '. The bonus is waiting.' : '.'}`.trim()
-  return result || `Press ${tries.value === null ? 'SPIN' : 'RESPIN'} or the space bar`
+  return result || `Press ${tries.value === null ? 'SPIN' : trip.value !== null ? 'ROLL' : 'RESPIN'} or the space bar`
 })
 
 // Winning lines: all together first, then one at a time with its number.
@@ -161,6 +167,7 @@ watch(lineWins, (lines) => {
 const shownWins = computed(() => solo.value === null ? wins.value : [lineWins.value[solo.value]!])
 const winNames = computed(() => {
   if (demoStep.value !== null) return ''
+  if (trip.value !== null) return trip.value.won > 0 ? `Collected on this trip: ${formatCredits(trip.value.won)}` : ''
   if (street.value !== null && def.value !== null) return `Your street: ${streetText(street.value.levels, def.value)}`
   if (board.value !== null && tries.value !== null) {
     const { credits, mult, total } = boardWorth(board.value, boiled.value.includes('double') ? 2 : 1)
@@ -339,7 +346,7 @@ onBeforeUnmount(() => {
           :class="{ 'is-low': theme.pot }"
           data-test="tries"
         >
-          {{ tries }} {{ tries === 1 ? 'try' : 'tries' }} left
+          {{ tries }} {{ trip ? (tries === 1 ? 'roll' : 'rolls') : tries === 1 ? 'try' : 'tries' }} left
           <i
             v-for="n in lock.tries"
             :key="n"
@@ -376,6 +383,13 @@ onBeforeUnmount(() => {
             :def="def"
             :spinning="store.spinning"
             :art="theme.symbols"
+          />
+          <DiceBoard
+            v-if="trip && !demoPath"
+            :trip="trip"
+            :def="def"
+            :spinning="store.spinning"
+            :compact="compact"
           />
           <OrbBoard
             v-if="board && !demoPath && theme.orb"
@@ -437,7 +451,7 @@ onBeforeUnmount(() => {
         :names="winNames"
         :paid="paid"
         :free="inFeature && !store.spinning"
-        :spin-label="!inFeature || store.spinning ? 'SPIN' : tries !== null ? 'RESPIN' : 'FREE SPIN'"
+        :spin-label="!inFeature || store.spinning ? 'SPIN' : trip ? 'ROLL' : tries !== null ? 'RESPIN' : 'FREE SPIN'"
         :demo-open="demoStep !== null"
         :steps="chooseLines"
         :bet-label="chooseLines ? 'Lines' : 'Bet'"

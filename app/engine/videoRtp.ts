@@ -1,4 +1,5 @@
 import type { ExactRtpBreakdownEntry, ExactRtpOptions, ExactRtpReport } from './exactRtp'
+import { boardBonusMoments } from './boardBonus'
 import { buildBonusMoments } from './buildBonus'
 import { potBonusMoments, potScenarios } from './potBonus'
 import type { SymbolId, VideoMachineDef } from './types'
@@ -23,6 +24,8 @@ import { cellAt, evalLine } from './videoAwards'
  *      orb-value moments; cross terms use E[B*1(T=t)] from the joint pass.
  *  - building bonus: exact odds of every final street (buildBonus.ts), folded in
  *      by hammer count like hold-and-spin
+ *  - dice board: exact value of every space and roll count (boardBonus.ts),
+ *      folded in by dice showing
  *  - giant symbols: a second, much smaller cycle (outer reels x giant list),
  *      mixed in at the giant's own chance; free games use that cycle alone
  * Results are memoized per (machine, coins, meter): the joint pass costs
@@ -45,8 +48,8 @@ interface JointAccumulators {
 function jointCycle(def: VideoMachineDef, coins: number): JointAccumulators {
   const L = def.strips[0]!.length
   const reels = def.strips.length
-  // orbs and hammers are both simply counted across the 15 cells
-  const counted = def.holdAndSpin?.orbSymbol ?? def.buildBonus?.symbol ?? null
+  // orbs, hammers and dice are all simply counted across the 15 cells
+  const counted = def.holdAndSpin?.orbSymbol ?? def.buildBonus?.symbol ?? def.boardBonus?.symbol ?? null
   const symIds = new Map<SymbolId, number>()
   for (const s of Object.keys(def.symbols)) symIds.set(s, symIds.size)
   const wildId = def.wildSymbol === null ? -1 : symIds.get(def.wildSymbol)!
@@ -114,7 +117,8 @@ function jointCycle(def: VideoMachineDef, coins: number): JointAccumulators {
     }
   }
   const scTrig = def.scatter?.triggerCount ?? 99
-  const orbTrig = def.holdAndSpin?.triggerCount ?? def.buildBonus?.triggerCount ?? 99
+  const orbTrig = def.holdAndSpin?.triggerCount ?? def.buildBonus?.triggerCount
+    ?? (def.boardBonus === undefined ? 99 : Math.min(...Object.keys(def.boardBonus.rolls).map(Number)))
 
   const acc: JointAccumulators = {
     denom: L ** reels, anyWinOrTrigger: 0, sumB: 0, sumB2: 0,
@@ -389,7 +393,7 @@ export function videoExactRtp(def: VideoMachineDef, opts: ExactRtpOptions): Exac
     throw new Error(`${def.id}: fixed bet machine requires ${def.maxCoins} coins`)
   }
   const meter = opts.progressiveValues?.meter ?? def.progressive?.reset ?? 0
-  const key = `${def.id}:${coins}:${meter}:${JSON.stringify(def.holdAndSpin?.orbValues ?? null)}:${JSON.stringify([def.potBonus, def.buildBonus, def.giant])}`
+  const key = `${def.id}:${coins}:${meter}:${JSON.stringify(def.holdAndSpin?.orbValues ?? null)}:${JSON.stringify([def.potBonus, def.buildBonus, def.boardBonus, def.giant])}`
   const cached = cache.get(key)
   if (cached !== undefined) return cached
 
@@ -543,20 +547,27 @@ export function videoExactRtp(def: VideoMachineDef, opts: ExactRtpOptions): Exac
   }
 
   let hits = (1 - g) * acc.anyWinOrTrigger / acc.denom + g * giant.hits
-  if (def.buildBonus !== undefined) {
+  // bonuses started by a count of symbols: the pay of the whole bonus, by count
+  const counted = def.buildBonus !== undefined
+    ? { id: 'build-bonus', moments: (t: number) => t < def.buildBonus!.triggerCount ? null : buildBonusMoments(def.buildBonus!, t) }
+    : def.boardBonus !== undefined
+      ? { id: 'board-bonus', moments: (t: number) => def.boardBonus!.rolls[t] === undefined ? null : boardBonusMoments(def.boardBonus!, def.boardBonus!.rolls[t]!) }
+      : null
+  if (counted !== null) {
     let pTrigger = 0
     let featEV = 0
-    for (let t = def.buildBonus.triggerCount; t <= 15; t++) {
+    for (let t = 1; t <= 15; t++) {
       const pt = acc.tCounts[t]! / acc.denom
-      if (pt === 0) continue
-      const { mean, meanSq } = buildBonusMoments(def.buildBonus, t)
+      const moments = pt === 0 ? null : counted.moments(t)
+      if (moments === null) continue
+      const { mean, meanSq } = moments
       pTrigger += pt
       featEV += pt * mean
       EX2 += 2 * (acc.sumBT[t]! / acc.denom) * mean + pt * meanSq
     }
     EX += featEV
     breakdown.push({
-      entryId: 'build-bonus', probability: pTrigger, avgPayPerCoin: featEV / pTrigger / bet, contribution: featEV / bet
+      entryId: counted.id, probability: pTrigger, avgPayPerCoin: featEV / pTrigger / bet, contribution: featEV / bet
     })
   }
   if (def.potBonus !== undefined) {

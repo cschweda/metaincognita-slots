@@ -9,12 +9,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Big Lulu, the fifteenth machine: the 1970s giant by the casino door. Eight reels,
   $10 a pull, and $1,000,000 for eight Lulus, at the honest odds of 1 in 25.6 billion.
   It pays back 86.1671%, and about one pull in five pays something.
+- High Roller Row, the sixteenth machine: three dice on the reels send you round a neon
+  Strip in a pink convertible, collecting from the Lucky Motel to the Penthouse. Doubles
+  roll again. The dice are fair, the X-ray shows how many of the 36 throws reach the
+  Penthouse next, and it pays back 91.0518%.
 - Start over, on every page: clears the bankroll, records and machines for a completely
   new session. It always asks first, and offers a copy of the old session to keep.
 - Saved sessions are spreadsheet files (CSV) with totals, each machine and every spin.
 - A Story button on every machine: the real machines behind it, what they changed, and
   a short history of slots from the 1890s to today.
-- The featured machine changes on every page load and every new session. All nine modern
+- The featured machine changes on every page load and every new session. All ten modern
   machines take a turn.
 - Every Sim Lab graph has a "How do I read this?" button: what the graph asks, what
   each direction means, your own run in plain words, and the easiest way to misread it.

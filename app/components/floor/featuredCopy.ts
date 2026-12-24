@@ -36,6 +36,18 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
     playLabel: 'Play Temple of Gold',
     meta: '$0.01/credit · free play · the honest machine'
   },
+  'high-roller-row': {
+    title: 'HIGH ROLLER ROW',
+    tagline: 'Roll the dice, hop in a pink convertible, and drive a neon Strip from the Lucky Motel to the Penthouse.',
+    facts: [
+      'Three dice start the board bonus: about 1 spin in 141',
+      'You get 5 rolls, and doubles roll again',
+      'The dice are fair, and they remember nothing',
+      'Pays back 91.05% over time'
+    ],
+    playLabel: 'Play High Roller Row',
+    meta: '25¢ a spin'
+  },
   'sugar-town': {
     title: 'SUGAR TOWN',
     tagline: 'Hammers fall, and a gingerbread street goes up lot by lot, from huts to candy castles.',

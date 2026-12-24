@@ -135,6 +135,21 @@ export interface BuildBonusConfig {
   buildings: [Building, Building, Building]
   emptySymbol: SymbolId
 }
+/**
+ * High Roller Row's board: dice on the reels buy rolls, two real dice move you
+ * round `spaces`, and doubles roll again without using one up.
+ */
+export interface BoardBonusConfig {
+  /** the dice, on the strips */
+  symbol: SymbolId
+  /** rolls by number of dice showing; fewer than the smallest key starts nothing */
+  rolls: Record<number, number>
+  /** paid each time you pass or land on space 0 */
+  passCredits: number
+  /** space 0 is the start and pays only passCredits */
+  spaces: { name: string, credits: number }[]
+  emptySymbol: SymbolId
+}
 export interface Building {
   symbol: SymbolId
   prizes: { credits: number, weight: number }[]
@@ -313,6 +328,8 @@ export interface VideoMachineDef extends MachineDefBase {
   potBonus?: PotBonusConfig
   /** the building bonus; absent on machines without it */
   buildBonus?: BuildBonusConfig
+  /** the dice board; absent on machines without it */
+  boardBonus?: BoardBonusConfig
   /** joined middle reels; absent on machines without them */
   giant?: GiantConfig
   paytable: VideoPayEntry[]
@@ -518,6 +535,14 @@ export type VideoFeatureState
     tries: number
     coins: number
   }
+  | {
+    kind: 'board'
+    position: number
+    rolls: number
+    /** collected so far, already paid */
+    won: number
+    coins: number
+  }
 
 export interface PachisloBonusState {
   type: 'reg' | 'big'
@@ -630,6 +655,10 @@ export type FeatureEvent
     | { type: 'hammers-landed', cells: number[], levels: BuildLevel[], tries: number }
     | { type: 'build-missed', remaining: number }
     | { type: 'build-opened', levels: BuildLevel[], prizes: number[], totalCredits: number }
+    // the dice board (High Roller Row)
+    | { type: 'board-started', dice: number, rolls: number }
+    | { type: 'dice-rolled', dice: [number, number], from: number, to: number, passed: boolean, credits: number, doubles: boolean, rolls: number, won: number }
+    | { type: 'board-ended', totalCredits: number }
     // the middle reels turned as one (Yeti Peak)
     | { type: 'giant-landed', symbol: SymbolId }
     | { type: 'flag-drawn', flag: PachisloFlag }

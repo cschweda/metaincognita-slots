@@ -11,9 +11,9 @@ import { STOCK_RUSH } from '../app/machines/stock-rush'
 import { mulberry32 } from '../app/engine/rng'
 
 describe('FLOOR', () => {
-  it('contains the fifteen floor machines (Flameout 21 + Stop & Lock 777 are parked), all valid', () => {
+  it('contains the sixteen floor machines (Flameout 21 + Stop & Lock 777 are parked), all valid', () => {
     expect(FLOOR.map(m => m.id).sort()).toEqual([
-      'big-lulu', 'canal-royale', 'diamond-doubler', 'dragons-hoard', 'potion-party', 'ruby-of-gargoyle', 'series-e-3line', 'series-e-multiplier', 'sevens-ablaze', 'stock-rush', 'sugar-town', 'temple-of-gold', 'thunder-vault', 'wonder-wheel', 'yeti-peak'
+      'big-lulu', 'canal-royale', 'diamond-doubler', 'dragons-hoard', 'high-roller-row', 'potion-party', 'ruby-of-gargoyle', 'series-e-3line', 'series-e-multiplier', 'sevens-ablaze', 'stock-rush', 'sugar-town', 'temple-of-gold', 'thunder-vault', 'wonder-wheel', 'yeti-peak'
     ])
   })
 })
