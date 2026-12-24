@@ -31,6 +31,8 @@ describe('LabStatCards', () => {
     expect(w.get('[data-test="lab-setup"]').text()).toContain('Results for Wonder Wheel')
     expect(w.get('[data-test="lab-setup"]').text()).toContain('10,000 sessions, each starting with $50, betting 3 coins ($0.75) a spin, for up to 500 spins')
     expect(w.find('[data-test="lab-stale"]').exists()).toBe(false)
+    // 10,000 sessions of 120 spins on average, and why that is short of the cap
+    expect(w.get('[data-test="lab-played"]').text()).toContain('1,200,000 spins played in all. 25.00% of sessions ran out of money before the cap, so the average session lasted 120 of its 500 spins.')
     await w.setProps({ stale: true })
     expect(w.get('[data-test="lab-stale"]').text()).toContain('Press Run simulation')
   })

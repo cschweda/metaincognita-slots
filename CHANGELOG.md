@@ -26,10 +26,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   machines take a turn.
 - Every Sim Lab graph has a "How do I read this?" button: what the graph asks, what
   each direction means, your own run in plain words, and the easiest way to misread it.
+- The Sim Lab says how many spins a run really played, and why sessions stop short of the
+  spin cap.
 - Dollar amounts under the Ending bankroll and Max drawdown graphs, with a mark at the
   money you started with.
 
 ### Fixed
+- The Sim Lab keeps your settings after a reload or a visit to another page. They used to
+  go back to Wonder Wheel and 500 spins.
+- Running the Sim Lab again with the same settings gives a new result. It used to repeat
+  the last one to the cent.
 - The Story and X-ray pop-ups can be scrolled with the keyboard alone.
 - So can the row of winning lines under the reels, when it is wider than the screen.
 - History calls five Bars on a five-reel Bally "5× Bar", not "3× Bar".

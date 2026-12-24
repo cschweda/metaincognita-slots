@@ -3,17 +3,20 @@
 import { computed, ref, watch } from 'vue'
 import { FLOOR } from '~/machines'
 import type { SimRunParams } from '~/composables/useSimWorker'
+import { cryptoSeed } from '~/engine/rng'
 import { requiredBet } from '~/utils/floorIntel'
+import { MAX_SESSIONS, MAX_SPIN_CAP, clampInt, loadLabConfig, saveLabConfig } from '~/utils/labConfig'
 
 defineProps<{ running: boolean }>()
 const emit = defineEmits<{ run: [SimRunParams], change: [SimRunParams] }>()
 
-const machineId = ref(FLOOR[0]!.id)
+const saved = loadLabConfig()
+const machineId = ref(saved.machineId)
 const def = computed(() => FLOOR.find(m => m.id === machineId.value)!)
-const bankrollDollars = ref(50)
-const bet = ref(def.value.maxCoins)
-const spinCap = ref(500)
-const sessions = ref(10_000)
+const bankrollDollars = ref(saved.bankrollDollars)
+const bet = ref(saved.bet)
+const spinCap = ref(saved.spinCap)
+const sessions = ref(saved.sessions)
 
 // Machines that take exactly one bet (fixed-bet video, pachislo, the flat-bet
 // cascade) lock the field to it; the engine rejects anything else.
@@ -29,13 +32,11 @@ watch(machineId, () => {
   bet.value = lockedBet.value ?? def.value.maxCoins
 })
 
-// Bounds keep a typo from allocating gigabytes in the worker.
-const MAX_SPIN_CAP = 1_000_000
-const MAX_SESSIONS = 1_000_000
-const clampInt = (raw: number, max: number): number =>
-  Math.min(Math.max(1, Number.isFinite(raw) ? Math.floor(raw) : 1), max)
-
 const warn = computed(() => sessions.value > 50_000)
+
+const cap = computed(() => clampInt(spinCap.value, MAX_SPIN_CAP))
+const runs = computed(() => clampInt(sessions.value, MAX_SESSIONS))
+const whole = (n: number): string => n.toLocaleString('en-US')
 
 function currentParams(): SimRunParams {
   const startCredits = Math.max(1, Math.round((bankrollDollars.value * 100) / def.value.denominationCents))
@@ -51,12 +52,20 @@ function currentParams(): SimRunParams {
 }
 
 function emitRun(): void {
-  emit('run', currentParams())
+  // fresh luck every time: the same settings are a new experiment, not a replay
+  emit('run', { ...currentParams(), seed: cryptoSeed() })
 }
 
 // The live math panel updates as the form is edited, before any run.
 watch([machineId, bankrollDollars, bet, spinCap, sessions], () => {
   emit('change', currentParams())
+  saveLabConfig({
+    machineId: machineId.value,
+    bankrollDollars: bankrollDollars.value,
+    bet: legalBet(bet.value),
+    spinCap: cap.value,
+    sessions: runs.value
+  })
 }, { immediate: true })
 </script>
 
@@ -120,7 +129,7 @@ watch([machineId, bankrollDollars, bet, spinCap, sessions], () => {
       for="lab-cap"
       class="text-xs text-neutral-400"
     >
-      Spin cap
+      Spin cap per session
       <input
         id="lab-cap"
         v-model.number="spinCap"
@@ -148,6 +157,15 @@ watch([machineId, bankrollDollars, bet, spinCap, sessions], () => {
         class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm font-mono text-neutral-200"
       >
     </label>
+    <p
+      data-test="lab-cap-help"
+      class="col-span-2 sm:col-span-5 text-xs text-neutral-400"
+    >
+      A session is one visitor with their own bankroll. They stop when the money runs out or at
+      the spin cap, whichever comes first. This run:
+      {{ whole(runs) }} {{ runs === 1 ? 'session' : 'sessions' }} × up to {{ whole(cap) }}
+      {{ cap === 1 ? 'spin' : 'spins' }} = at most {{ whole(runs * cap) }} spins.
+    </p>
     <div class="col-span-2 sm:col-span-5 flex items-center gap-3">
       <UButton
         data-test="run"
