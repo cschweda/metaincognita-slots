@@ -23,7 +23,7 @@ import type { PotEffect, SpinOutcome, VideoMachineDef } from '~/engine'
 import { rowsOf } from '~/engine/videoAwards'
 import { useSlotsStore } from '~/stores/slots'
 import { boardMessage, startsBoard } from '~/utils/boardBonus'
-import { buildMessage, giantMessage, giantOf, startsBuilding, streetText } from '~/utils/buildBonus'
+import { bonusHint, buildMessage, giantMessage, giantOf, startsBuilding, streetText } from '~/utils/buildBonus'
 import { cabinetMessage } from '~/utils/cabinetMessage'
 import { formatCredits } from '~/utils/format'
 import { howItPays } from '~/utils/howItPays'
@@ -68,6 +68,7 @@ const lock = computed(() => {
   const p = def.value?.potBonus
   return p ? { orbSymbol: p.coinSymbol, emptySymbol: p.emptySymbol, tries: p.tries + (boiled.value.includes('try') ? 1 : 0) } : null
 })
+const hint = computed(() => def.value === null ? null : bonusHint(def.value))
 const pots = computed(() => def.value?.potBonus?.pots ?? [])
 /** How full each pot looks. Decoration, like the real machines': nothing reads it back. */
 const potLevels = ref<Record<PotEffect, number>>({ double: 0, row: 0, try: 0 })
@@ -359,6 +360,13 @@ onBeforeUnmount(() => {
             aria-hidden="true"
           />
         </p>
+        <p
+          v-else-if="hint"
+          class="vc-tries vc-hint"
+          data-test="bonus-hint"
+        >
+          {{ hint }}
+        </p>
         <div class="vc-reels">
           <CabinetReel
             v-for="(strip, r) in shownStrips"
@@ -509,6 +517,8 @@ onBeforeUnmount(() => {
 .vc-tries { position: absolute; left: 50%; top: -19px; z-index: 5; display: flex; align-items: center; gap: 9px; padding: 5px 16px; border: 3px solid #ffe27a; border-radius: 99px; background: #12062e; font: 20px/1.1 Bungee, sans-serif; white-space: nowrap; transform: translateX(-50%); }
 .vc-tries i { width: 16px; height: 16px; border-radius: 50%; background: #3a3358; }
 .vc-tries .is-on { background: #ffe27a; box-shadow: 0 0 10px #ffd23f; }
+/* how to start the bonus, in the same spot until it starts */
+.vc-hint { top: -17px; padding: 5px 16px; border-width: 2px; font: 700 16px/1.2 system-ui, sans-serif; }
 /* the pots need the space above the reels */
 .vc-tries.is-low { top: auto; bottom: -13px; }
 .vc-lines { position: absolute; inset: 0; z-index: 4; }
@@ -534,6 +544,7 @@ onBeforeUnmount(() => {
 .is-compact .vc-sign small { font-size: 14px; }
 .is-compact .vc-frame { left: 6px; top: 200px; transform: scale(.52); transform-origin: 0 0; }
 .is-compact .vc-tries { top: -24px; font-size: 32px; }
+.is-compact .vc-hint { top: auto; bottom: -25px; font-size: 28px; } /* the signs sit close above */
 .is-compact .vc-tries.is-low { top: auto; bottom: -34px; }
 .is-compact .vc-layer { left: -301px; top: 116px; transform: scale(.52); transform-origin: 0 0; }
 .is-compact .vc-front { left: -217.8px; } /* -93 - 240 x .52; the back is -93 - 400 x .52 */

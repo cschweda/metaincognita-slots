@@ -53,23 +53,20 @@ describe('winTier', () => {
 })
 
 describe('voiceFor', () => {
-  it('gives the giant a voice of her own, and leaves the Ballys theirs', () => {
-    expect(voiceFor('bally-em', 'big-lulu')).not.toBe(voiceFor('bally-em'))
-    expect(voiceFor('bally-em', 'series-e-3line')).toBe(voiceFor('bally-em'))
-    expect(() => {
-      const v = voiceFor('bally-em', 'big-lulu')
-      v.spinStart('big-lulu', 8, 1)
-      for (let r = 0; r < 8; r++) v.reelStop(r, 8)
-    }).not.toThrow()
-  })
-
-  it('only the giant has a cracked old bell', () => {
+  it('gives each vintage machine a voice and a cracked bell of its own', () => {
     const rust = vi.mocked(audio.rustyBell)
-    rust.mockClear()
-    voiceFor('bally-em', 'series-e-3line').reelStop(0, 3)
-    expect(rust).not.toHaveBeenCalled()
-    voiceFor('bally-em', 'big-lulu').reelStop(0, 8)
-    expect(rust).toHaveBeenCalledTimes(1)
+    const ids = ['big-lulu', 'series-e-3line', 'series-e-multiplier']
+    const voices = ids.map(id => voiceFor('bally-em', id))
+    expect(new Set(voices).size).toBe(3)
+    const pitches = voices.map((v, i) => {
+      v.spinStart(ids[i], 8, 1)
+      for (let r = 0; r < 8; r++) v.reelStop(r, 8)
+      rust.mockClear()
+      v.reveal(DEF, out({ totalPayout: 100 }))
+      expect(rust, ids[i]).toHaveBeenCalled()
+      return rust.mock.calls[0]![0]
+    })
+    expect(new Set(pitches).size).toBe(3)
   })
 
   it('gives the four betting families distinct voices and everyone else silence', () => {

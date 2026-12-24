@@ -316,8 +316,24 @@ export interface ReelNoise {
   hum: number
   humVol: number
   vol: number
+  /** how much of each click is noise rather than note, 0 to 1 */
+  noise?: number
+  /** each click's note slides, in Hz per second */
+  bend?: number
   /** worn out: uneven clicks, loose teeth, a grinding motor and a dry bearing */
-  worn?: boolean
+  worn?: Wear
+}
+/** How a machine has aged. No two have aged the same way. */
+export interface Wear {
+  /** how far each click strays from its beat, and how often a loose tooth hits twice: 0 to 1 */
+  uneven: number
+  loose: number
+  /** the grinding under it */
+  grit: number
+  /** the dry bearing: [start, length, pitch, how far it bends, loudness], in seconds and Hz */
+  squeaks: readonly (readonly [number, number, number, number, number])[]
+  /** a loose tin panel, buzzing this many times a second (whole, so the loop has no seam) */
+  panel?: number
 }
 const reelBuffers = new WeakMap<ReelNoise, AudioBuffer>()
 function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
@@ -327,14 +343,15 @@ function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
   const buffer = c.createBuffer(1, rate, rate) // one second, looped
   const data = buffer.getChannelData(0)
   if (s.worn) {
-    wornReel(data, rate, s)
+    wornReel(data, rate, s, s.worn)
     reelBuffers.set(s, buffer)
     return buffer
   }
+  const noise = s.noise ?? 0.5
   for (let i = 0; i < rate; i++) {
     const t = i / rate
     const since = (t * s.clicks % 1) / s.clicks // seconds since the last click
-    const click = (0.6 * Math.sin(2 * Math.PI * s.pitch * since) + 0.6 * (Math.random() * 2 - 1)) * Math.exp(-since * s.dry)
+    const click = 1.2 * ((1 - noise) * Math.sin(2 * Math.PI * (s.pitch + (s.bend ?? 0) * since / 2) * since) + noise * (Math.random() * 2 - 1)) * Math.exp(-since * s.dry)
     const motor = Math.sin(2 * Math.PI * s.hum * t) + 0.5 * Math.sin(4 * Math.PI * s.hum * t) + 0.3 * Math.sin(6 * Math.PI * s.hum * t)
     data[i] = click + motor * s.humVol
   }
@@ -343,7 +360,7 @@ function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
 }
 
 /** One second of a reel that has had fifty years of use. */
-function wornReel(data: Float32Array, rate: number, s: ReelNoise): void {
+function wornReel(data: Float32Array, rate: number, s: ReelNoise, w: Wear): void {
   const n = data.length
   // the motor grinds: a hum that wavers, with grit in it
   let grit = 0
@@ -352,7 +369,8 @@ function wornReel(data: Float32Array, rate: number, s: ReelNoise): void {
     grit += ((Math.random() * 2 - 1) - grit) * 0.09
     const strain = 1 + 0.5 * Math.sin(2 * Math.PI * 3 * t)
     const motor = Math.sin(2 * Math.PI * s.hum * t) + 0.6 * Math.sin(4 * Math.PI * s.hum * t) + 0.45 * Math.sin(10 * Math.PI * s.hum * t)
-    data[i] = (motor * s.humVol + grit * 1.1) * strain
+    data[i] = (motor * s.humVol + grit * w.grit) * strain
+    if (w.panel !== undefined) data[i]! += (Math.random() * 2 - 1) * Math.max(0, Math.sin(2 * Math.PI * w.panel * t)) ** 8 * 0.3
   }
   // no two teeth on the ratchet are the same: early, late, chipped, or loose enough to hit twice
   const hit = (at: number, vol: number, pitch: number): void => {
@@ -364,16 +382,18 @@ function wornReel(data: Float32Array, rate: number, s: ReelNoise): void {
     }
   }
   for (let k = 0; k < s.clicks; k++) {
-    const at = (k + 0.5 + (Math.random() - 0.5) * 0.42) / s.clicks
+    const at = (k + 0.5 + (Math.random() - 0.5) * w.uneven) / s.clicks
     hit(at, 0.55 + Math.random() * 0.75, s.pitch * (0.86 + Math.random() * 0.3))
-    if (Math.random() < 0.35) hit(at + 0.018 + Math.random() * 0.016, 0.45, s.pitch * 2.3)
+    if (Math.random() < w.loose) hit(at + 0.018 + Math.random() * 0.016, 0.45, s.pitch * 2.3)
   }
-  // the bearing wants oil: one dry squeak a turn
-  let phase = 0
-  for (let i = Math.floor(0.3 * rate); i < 0.52 * rate; i++) {
-    const p = (i / rate - 0.3) / 0.22
-    phase += 2 * Math.PI * (880 + 240 * Math.sin(Math.PI * p) + 60 * (Math.random() - 0.5)) / rate
-    data[i] = data[i]! + (Math.sin(phase) + 0.5 * Math.sin(2 * phase)) * Math.sin(Math.PI * p) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 41 * p)) * 0.2
+  // the bearing wants oil
+  for (const [from, len, pitch, bend, vol] of w.squeaks) {
+    let phase = 0
+    for (let i = Math.floor(from * rate); i < Math.min(n, (from + len) * rate); i++) {
+      const p = (i / rate - from) / len
+      phase += 2 * Math.PI * (pitch + bend * Math.sin(Math.PI * p) + 60 * (Math.random() - 0.5)) / rate
+      data[i] = data[i]! + (Math.sin(phase) + 0.5 * Math.sin(2 * phase)) * Math.sin(Math.PI * p) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 41 * p)) * vol
+    }
   }
   for (let i = 0; i < n; i++) data[i] = Math.tanh(data[i]! * 1.7) * 0.85 // an old case, rattling at the seams
 }

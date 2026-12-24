@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.27.1] - 2026-12-24
+
+### Changed
+- The two 1979 Ballys sound old and used, each in its own way. Series E 3-Line is loose and
+  tinny: a fast rattle, a buzzing panel, a chirping bearing and a small cracked bell. Series E
+  Multiplier is heavy and tired: slow knocks, a slipping belt that groans, and a deep bell
+  whose clapper bounces.
+- Five modern machines have reels of their own: hoofbeats on Thunderhoof, ice on Yeti Peak,
+  a live wire on Thunder Vault, bubbles on Sugar Town and shuffled cards on High Roller Row.
+- Sugar Town and High Roller Row say what starts their bonus, on the frame above the reels:
+  6 hammers in one spin, or 3 dice in one spin.
+- The small graph under a machine shows your money on that machine only, with a title, dollar
+  amounts and a dashed line where you started. Big bets on another machine used to flatten it.
+
+### Fixed
+- "3 Stacks of Chips", not "3 Stack of Chipses"; the same for dice and skis.
+
 ## [0.27.0] - 2026-12-24
 
 ### Added

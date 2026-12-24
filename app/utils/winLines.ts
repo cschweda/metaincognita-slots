@@ -17,7 +17,9 @@ export interface WinLine {
 const PALETTE = ['#f59e0b', '#38bdf8', '#f472b6', '#34d399', '#a78bfa', '#fb7185', '#facc15', '#22d3ee', '#c084fc']
 
 export function pluralize(label: string): string {
-  if (label === 'Bison') return label // one bison, a herd of bison
+  if (['Bison', 'Skis', 'Lucky Dice'].includes(label)) return label // already plural
+  const of = label.indexOf(' of ')
+  if (of > 0) return pluralize(label.slice(0, of)) + label.slice(of) // stacks of chips
   if (/[^aeiou]y$/i.test(label)) return label.replace(/y$/i, 'ies')
   if (/(s|x|ch|sh)$/i.test(label)) return label + 'es'
   return label + 's'

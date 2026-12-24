@@ -175,67 +175,78 @@ const stepperVoice: CabinetVoice = {
   }
 }
 
-// ── Bally EM: MID register, electromechanical — motor, relays, a TRUE bell ─
-
-function dings(n: number, gap = 0.22): void {
-  for (let i = 0; i < n; i++) bell(1318, 0.5, 0.18, i * gap)
-}
+// ── Bally EM: MID register, electromechanical, and worn ────────────────────
+// The two 1979 Ballys are the same make, aged differently.
 
 /** Payout slides clunking coins out. */
 function clunks(n: number, delay = 0): void {
   for (let i = 0; i < n; i++) noiseBurst(0.07, 0.16, 'bandpass', 1200, 3, delay + i * 0.11)
 }
 
-const ballyFanfares: Fanfares = {
-  win(tier) {
-    if (tier === 'huge') {
-      ballyFanfares.jackpot()
-      return
+interface OldBally {
+  /** the cracked bell, and how long after a strike its loose clapper bounces (0: it does not) */
+  bell: number
+  bounce: number
+  /** motor pitch, and how long it takes to get going */
+  motor: number
+  start: number
+  /** a reel stopping: the thud, then `rattles` loose parts at `tin` Hz */
+  thud: number
+  rattles: number
+  tin: number
+}
+
+function oldBally(o: OldBally): CabinetVoice {
+  const ding = (vol: number, delay = 0): void => {
+    rustyBell(o.bell, vol, delay)
+    if (o.bounce > 0) rustyBell(o.bell * 0.985, vol * 0.45, delay + o.bounce)
+  }
+  const fanfares: Fanfares = {
+    win(tier) {
+      if (tier === 'huge') {
+        fanfares.jackpot()
+        return
+      }
+      const n = tier === 'small' ? 1 : tier === 'medium' ? 2 : 3
+      for (let i = 0; i < n; i++) ding(0.26, i * 0.22)
+      clunks([2, 4, 8][n - 1]!, 0.1 + n * 0.05)
+    },
+    jackpot() {
+      const n = reducedMotion() ? 3 : 6
+      for (let i = 0; i < n; i++) ding(0.28, i * (0.26 - i * 0.02)) // accelerando peal
+      clunks(reducedMotion() ? 6 : 12, 0.3)
+    },
+    bonusStart() {
+      fanfares.win('big')
+    },
+    stinger() {
+      ding(0.18)
     }
-    if (tier === 'small') {
-      dings(1)
-      clunks(2, 0.15)
-    } else if (tier === 'medium') {
-      dings(2)
-      clunks(4, 0.2)
-    } else {
-      dings(3)
-      clunks(8, 0.25)
-    }
-  },
-  jackpot() {
-    const n = reducedMotion() ? 3 : 6
-    for (let i = 0; i < n; i++) bell(1318, 0.5, 0.19, i * (0.26 - i * 0.02)) // accelerando peal
-    clunks(reducedMotion() ? 6 : 12, 0.3)
-  },
-  bonusStart() {
-    ballyFanfares.win('big')
-  },
-  stinger(kind) {
-    if (kind === 'replay') {
-      tone(1046, 0.08, 0.1, 'triangle')
-      tone(1318, 0.08, 0.1, 'triangle', 0.1)
-    } else {
-      bell(1046, 0.3, 0.1)
+  }
+  return {
+    spinStart() {
+      noiseBurst(0.05, 0.3, 'bandpass', o.tin * 0.6, 2) // the handle, and a relay that sticks
+      noiseBurst(0.03, 0.2, 'bandpass', o.tin, 5, 0.07)
+      noiseBurst(0.02, 0.14, 'bandpass', o.tin * 1.3, 5, 0.12)
+      tone(o.motor * 0.6, o.start, 0.07, 'sawtooth', 0.05, o.motor) // a tired motor, two windings out of step
+      tone(o.motor * 1.26, o.start, 0.045, 'sawtooth', 0.07, o.motor * 2.07)
+      noiseBurst(o.start * 0.6, 0.1, 'bandpass', o.motor * 5, 1.2, 0.05)
+    },
+    reelStop() {
+      noiseBurst(0.1, 0.38, 'lowpass', 250)
+      tone(o.thud, 0.13, 0.36, 'sine', 0, o.thud * 0.7)
+      for (let i = 0; i < o.rattles; i++) noiseBurst(0.025, 0.17 * 0.72 ** i, 'bandpass', o.tin * (1 - i * 0.07), 4, 0.03 + i * (0.034 + i * 0.005))
+    },
+    reveal(_def, out) {
+      playReveal(fanfares, out)
     }
   }
 }
 
-const ballyVoice: CabinetVoice = {
-  spinStart() {
-    tone(55, 1.1, 0.05, 'sawtooth') // motor spin-up
-    tone(110, 1.1, 0.028, 'sawtooth')
-    noiseBurst(0.04, 0.12, 'bandpass', 1500, 4) // relay click
-  },
-  reelStop() {
-    noiseBurst(0.1, 0.38, 'lowpass', 250)
-    tone(80, 0.1, 0.33, 'sine')
-    noiseBurst(0.03, 0.08, 'bandpass', 1500, 4, 0.02) // relay tick
-  },
-  reveal(_def, out) {
-    playReveal(ballyFanfares, out)
-  }
-}
+/** The tinny one: light, loose and rattling. */
+const threeLineVoice = oldBally({ bell: 1240, bounce: 0, motor: 62, start: 0.9, thud: 88, rattles: 5, tin: 2100 })
+/** The heavy one: slow to start, with a deep bell that bounces. */
+const multiplierVoice = oldBally({ bell: 750, bounce: 0.075, motor: 46, start: 1.5, thud: 66, rattles: 2, tin: 950 })
 
 // ── The giant: Big Lulu's own voice, bigger and slower than any other ───────
 
@@ -536,7 +547,7 @@ const SILENT: CabinetVoice = {
 
 const VOICES: Record<MachineDef['family'], CabinetVoice> = {
   'stepper': stepperVoice,
-  'bally-em': ballyVoice,
+  'bally-em': threeLineVoice,
   'video': videoVoice,
   'pachislo': pachisloVoice,
   'cascade': SILENT,
@@ -552,7 +563,7 @@ function withMusic(family: MachineDef['family'], v: CabinetVoice): CabinetVoice 
       v.spinStart()
       insertCoins(machineId, coins)
       startSpinTune(machineId)
-      startReels(family, reelCount)
+      startReels(family, reelCount, machineId)
     },
     reelStop(reel, reelCount) {
       stopReel(reel)
@@ -568,7 +579,10 @@ const MUSICAL = Object.fromEntries(Object.entries(VOICES).map(([family, v]) =>
   [family, v === SILENT ? v : withMusic(family as MachineDef['family'], v)])) as Record<MachineDef['family'], CabinetVoice>
 
 /** Machines with a voice of their own; everyone else speaks for their family. */
-const OWN: Record<string, CabinetVoice> = { 'big-lulu': withMusic('bally-em', giantVoice) }
+const OWN: Record<string, CabinetVoice> = {
+  'big-lulu': withMusic('bally-em', giantVoice),
+  'series-e-multiplier': withMusic('bally-em', multiplierVoice)
+}
 
 export function voiceFor(family: MachineDef['family'], machineId?: string | null): CabinetVoice {
   return OWN[machineId ?? ''] ?? MUSICAL[family]

@@ -30,6 +30,13 @@ export function spinKind(rec: Booked): SpinKind {
   return rec.payoutCents > 0 ? 'ldw' : 'loss'
 }
 
+/** The spins since you sat down at this machine. A $10 machine played earlier would
+ *  stretch the scale until a 25¢ machine looked like a flat line. */
+export function thisSitting<T extends Pick<SpinRecord, 'machineId'>>(history: T[], machineId: string): T[] {
+  const last = history.findLastIndex(r => r.machineId !== machineId)
+  return history.slice(last + 1)
+}
+
 export function bankrollSeries(
   history: Booked[],
   currentCents: number,
