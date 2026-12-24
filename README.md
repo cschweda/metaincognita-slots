@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.25.2.** Fourteen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.26.0.** Fourteen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and eleven /learn explainers on the math the floor never shows.
 
@@ -143,7 +143,9 @@ pnpm dev        # open http://localhost:3000
    Web Worker (live progress, cancel mid-run). Outputs risk of ruin, median/mean
    ending bankroll, survival curve, drawdown histogram, sample trajectories, and
    empirical RTP — with the model's expected end overlaid on the measured
-   histogram, and the gap explained honestly (bust truncation, not luck).
+   histogram, and the gap explained honestly (bust truncation, not luck). Every
+   graph has a "How do I read this?" button that explains it in plain words, using
+   your own run's numbers.
 6. **History** — every game logged in plain English: machine names, awards
    like "5× Winged Lion" instead of paytable ids, and a takeaway line
    comparing what your wagering *should* have cost at the machines' exact

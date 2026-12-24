@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.26.0] - Unreleased
+
+### Added
+- Every Sim Lab graph has a "How do I read this?" button: what the graph asks, what
+  each direction means, your own run in plain words, and the easiest way to misread it.
+- Dollar amounts under the Ending bankroll and Max drawdown graphs, with a mark at the
+  money you started with.
+
+### Fixed
+- Temple of Gold pays are exact cents. Some carried a stray sliver of a cent from
+  floating-point arithmetic, which also made a test fail now and then.
+- The faintest small print in the Sim Lab is larger and easier to read.
+
 ## [0.25.2] - 2026-12-24
 
 ### Added
