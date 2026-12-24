@@ -4,8 +4,8 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.29.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1115%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.30.0-d4a847)
+![tests](https://img.shields.io/badge/tests-1119%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.29.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.30.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.30.0** lets you **spin your trophies** and **flip your passport
+  stamps**: click one to see its back.
 - **0.29.0** adds **automatic spinning with a cost meter**, and a game where you **guess what
   a machine pays back**.
 - **0.28.0** prints a **cash-out ticket** when you leave a machine, gives newcomers a
@@ -145,6 +147,9 @@ machines print on old paper:
 Every machine stamps your passport, and trophies reward trying and learning things:
 
 <img src="docs/screenshots/passport.webp" alt="The passport page: 5 of 17 machines stamped, and a shelf of bronze, silver, gold and platinum trophies">
+
+Click a trophy and it spins one way to show its engraved back, then the other way
+home. Click a stamp and it lifts off, turns over to show the machine's era, and slams back down.
 
 ### The cost meter and the guessing game
 

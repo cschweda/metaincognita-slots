@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useTour } from '~/composables/useTour'
 import { useSlotsStore } from '~/stores/slots'
 import { useTrophyStore } from '~/stores/trophies'
-import { isAudioAwake, setOnFloor, setPageHidden, unlockAudio } from '~/utils/audio'
+import { setOnFloor, setPageHidden, wakeAudio } from '~/utils/audio'
 import { APP_VERSION } from '~/utils/version'
 
 const store = useSlotsStore()
@@ -37,25 +37,22 @@ watch(() => store.liveAnnouncement, (msg) => {
   })
 })
 
-// The casino is around you on the floor and at every machine. Browsers allow
+// The casino is around you on the floor, at every machine and by the trophies. Browsers allow
 // sound only after a first click or key, so that is when the room comes alive.
-watch(() => route.path, path => setOnFloor(path === '/' || path === '/game', path === '/'), { immediate: true })
-// Not every touch counts: a scroll on a phone is refused. So keep asking until one works.
-const GESTURES = ['pointerdown', 'pointerup', 'click', 'keydown'] as const
-function wake(): void {
-  if (isAudioAwake()) stopWaking()
-  else unlockAudio()
-}
-function stopWaking(): void {
-  for (const g of GESTURES) window.removeEventListener(g, wake)
-}
+watch(() => route.path, path => setOnFloor(['/', '/game', '/trophies'].includes(path.replace(/(.)\/$/, '$1')), path !== '/game'), { immediate: true })
+// Not every touch counts (a scroll on a phone is refused), and a phone can take the sound
+// away again later. So this listens for as long as the page is open.
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const
+const LISTEN = { capture: true, passive: true }
 const onHide = (): void => setPageHidden(document.hidden)
 onMounted(() => {
-  for (const g of GESTURES) window.addEventListener(g, wake)
+  for (const g of GESTURES) window.addEventListener(g, wakeAudio, LISTEN)
   document.addEventListener('visibilitychange', onHide)
+  window.addEventListener('pageshow', onHide) // back from another page, kept in memory
 })
 onBeforeUnmount(() => {
-  stopWaking()
+  for (const g of GESTURES) window.removeEventListener(g, wakeAudio, LISTEN)
+  window.removeEventListener('pageshow', onHide)
   document.removeEventListener('visibilitychange', onHide)
 })
 
@@ -103,10 +100,11 @@ const navItems = [
       <div class="flex items-center gap-3">
         <!-- each machine has its own big switches -->
         <template v-if="route.path !== '/game'">
-          <AppSoundToggle />
+          <AppSoundToggle :tight="!onFloor" />
           <AppSoundToggle
-            v-if="onFloor"
+            v-if="onFloor || route.path.startsWith('/trophies')"
             crowd
+            :tight="!onFloor"
           />
         </template>
         <div

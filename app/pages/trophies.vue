@@ -5,6 +5,7 @@ import { FLOOR_ART } from '~/components/floor/floorArt'
 import { useTour } from '~/composables/useTour'
 import { FLOOR } from '~/machines'
 import { useTrophyStore } from '~/stores/trophies'
+import { eraOf } from '~/utils/era'
 import { LESSONS, TROPHIES } from '~/utils/trophies'
 
 const INKS = ['#b3123f', '#7a2a9a', '#0b6a5a', '#9a4500', '#1f4fa8']
@@ -14,6 +15,7 @@ const pages = computed(() => FLOOR.map((d, i) => ({
   id: d.id,
   name: d.name,
   art: FLOOR_ART[d.id]?.hero,
+  era: eraOf(d.id),
   stamped: trophies.stamps.includes(d.id),
   style: { '--ink': INKS[i % INKS.length], '--tilt': `${(i * 7) % 24 - 12}deg` }
 })))
@@ -48,6 +50,7 @@ function clear(): void {
         <h2 id="passport-h">
           Your passport: {{ trophies.stamps.length }} of {{ FLOOR.length }}
         </h2>
+        <p>Click a stamp to turn it over.</p>
         <ul class="stamps">
           <li
             v-for="p in pages"
@@ -56,13 +59,12 @@ function clear(): void {
             :style="p.style"
             data-test="stamp"
           >
-            <span class="mark">
-              <img
-                v-if="p.stamped && p.art"
-                :src="p.art"
-                alt=""
-              >
-            </span>
+            <AppPassportStamp
+              :name="p.name"
+              :era="p.era"
+              :stamped="p.stamped"
+              :art="p.art"
+            />
             {{ p.name }}
             <span class="sr-only">{{ p.stamped ? 'stamped' : 'not played yet' }}</span>
           </li>
@@ -92,6 +94,9 @@ function clear(): void {
         <h2 id="shelf-h">
           Trophies: {{ trophies.earned.length }} of {{ TROPHIES.length }}
         </h2>
+        <p class="lead">
+          Click a trophy to spin it and see the back.
+        </p>
         <ul class="shelf">
           <li
             v-for="t in shelf"
@@ -99,7 +104,11 @@ function clear(): void {
             :class="{ 'is-earned': t.earned }"
             data-test="trophy"
           >
-            <AppTrophyCup :tier="t.tier" />
+            <AppTrophySpin
+              :tier="t.tier"
+              :name="t.name"
+              :earned="t.earned"
+            />
             <div>
               <b>{{ t.name }}</b>
               <p>{{ t.how }}</p>
@@ -159,24 +168,20 @@ function clear(): void {
 </template>
 
 <style scoped>
-.trophies { min-height: 100%; background: #07323a; color: #fff; }
+.trophies { min-height: 100%; overflow-x: clip; background: #07323a; color: #fff; }
 .inner { max-width: 1080px; margin: 0 auto; padding: 34px 16px 48px; display: grid; gap: 22px; }
 h1 { font: clamp(28px, 6vw, 48px)/1.05 Bungee, sans-serif; }
 h2 { font: clamp(20px, 3.6vw, 28px)/1.1 Bungee, sans-serif; }
 .lead { max-width: 66ch; font-size: 16px; line-height: 1.5; }
 .book { padding: 22px; border: 6px solid #c9a44e; border-radius: 20px; background: #f3e6c4; color: #2c2140; }
 .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px 10px; margin-top: 18px; }
-.stamps li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: #5d4f66; }
-.mark { display: grid; place-items: center; width: 84px; height: 84px; border: 2px dashed #6b5c74; border-radius: 50%; }
+.stamps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: #5d4f66; }
 .is-stamped { color: var(--ink) !important; }
-.is-stamped .mark { border: 5px double var(--ink); transform: rotate(var(--tilt)); }
-.mark img { width: 60px; height: 60px; }
 .guesses { display: grid; gap: 8px; margin-top: 12px; }
 .guesses li { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 10px 16px; border-radius: 12px; background: #0f5563; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
-.shelf li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: #0a3a43; }
+.shelf li { position: relative; display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: #0a3a43; }
 .shelf .is-earned { background: #0f5563; }
-.shelf li:not(.is-earned) svg { opacity: .35; }
 .shelf b { font-size: 18px; }
 .shelf p { font-size: 15px; line-height: 1.3; }
 .tier::first-letter { text-transform: uppercase; }

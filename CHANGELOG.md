@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.30.0] - 2026-12-24
+
+### Added
+- Click a passport stamp and it lifts off the page, turns over to show whether the machine is
+  vintage, classic or modern, then slams back down with a thump and a splash of ink.
+- Click a trophy and it spins one way to show its engraved back, stops, then spins the other
+  way home, with a chime and sparkles if you've earned it. If your device asks for less
+  motion, it shows the back for a moment without spinning.
+
+### Changed
+- The casino crowd keeps playing on the Trophies page, with its own on/off switch there.
+
+### Fixed
+- Sound that went missing on iPhones after a call, a locked screen or a switch to another app.
+  Any tap now brings it back, however long the page has been open.
+
 ## [0.29.0] - 2026-12-24
 
 ### Added

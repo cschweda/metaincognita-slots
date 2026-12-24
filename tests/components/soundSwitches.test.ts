@@ -48,10 +48,16 @@ function fakeAudio() {
     createDelay = () => node({ delayTime: param() })
     decodeAudioData = async () => ({ duration: 94 })
   }
-  vi.stubGlobal('AudioContext', Ctx)
+  const made: Ctx[] = []
+  vi.stubGlobal('AudioContext', class extends Ctx {
+    constructor() {
+      super()
+      made.push(this)
+    }
+  })
   const fetched = vi.fn(async (_url: string) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }))
   vi.stubGlobal('fetch', fetched)
-  return { gains, sources, fetched }
+  return { gains, sources, fetched, made }
 }
 const settle = () => new Promise(r => setTimeout(r, 5))
 
@@ -103,6 +109,32 @@ describe('sound switches', () => {
     audio.setOnFloor(false)
     expect(floor!.value).toBe(0)
     expect(sources).toHaveLength(1) // one crowd, however often it is toggled
+  })
+
+  it('a tap brings the sound back after a phone takes it away, or freezes it', async () => {
+    vi.useFakeTimers()
+    try {
+      const { made } = fakeAudio()
+      const audio = await import('../../app/utils/audio')
+      audio.wakeAudio()
+      const c = made[0]!
+      expect(c.resume).not.toHaveBeenCalled()
+      c.state = 'interrupted' // what an iPhone calls it after a call or a locked screen
+      audio.wakeAudio()
+      expect(c.resume).toHaveBeenCalledTimes(1)
+      c.state = 'running'
+      for (const t of [1, 2, 3]) { // healthy: left alone
+        c.currentTime = t
+        audio.wakeAudio()
+        vi.advanceTimersByTime(1000)
+      }
+      expect(c.suspend).not.toHaveBeenCalled()
+      audio.wakeAudio() // says it is running, but the clock has stopped
+      expect([c.suspend.mock.calls.length, c.resume.mock.calls.length]).toEqual([1, 2])
+      expect(made).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('the lobby is louder than the room around a machine, and the crowd switch rules all of it', async () => {
