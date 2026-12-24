@@ -133,7 +133,9 @@ export function spinCascade(
 
     const stepWins: LineWin[] = []
     for (const w of winners) {
-      const credits = w.pay * chainMult * coins
+      // Pays are fractions of the bet (0.28 × 100 is 28.000000000000004 in floating
+      // point), so clear the stray digits: whole credits must stay whole.
+      const credits = Math.round(w.pay * chainMult * coins * 1e6) / 1e6
       const lw: LineWin = {
         line: 'scatter', entryId: w.sym, symbols: [w.sym],
         payCredits: credits, wildCount: 0, progressive: false
