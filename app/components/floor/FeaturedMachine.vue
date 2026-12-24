@@ -1,8 +1,7 @@
 <!-- app/components/floor/FeaturedMachine.vue -->
 <!-- Big, gaudy "Featured machine" card for the floor. DATA-DRIVEN: the def
-     comes from machines/index.ts FEATURED_ID and the words from
-     featuredCopy.ts, so revolving the spotlight is a one-line curation change
-     — the scene and star come from floorArt.ts. -->
+     comes from utils/featured.ts, which changes it on every load and every new
+     session; the words come from featuredCopy.ts, the scene from floorArt.ts. -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlotsStore } from '~/stores/slots'

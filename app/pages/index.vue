@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
-import { FEATURED_ID, FLOOR } from '~/machines'
+import { FLOOR } from '~/machines'
+import { featuredId } from '~/utils/featured'
 import { formatCents } from '~/utils/format'
 import { isFreePlay } from '~/utils/freePlay'
 import CasinoRoom from '~/components/floor/CasinoRoom.vue'
@@ -14,12 +15,6 @@ onMounted(() => {
   if (store.phase === 'floor' && store.peekSavedSession()) store.resume()
 })
 
-const confirmingEnd = ref(false)
-function endSession() {
-  confirmingEnd.value = false
-  store.resetSession()
-}
-
 // The floor is laid out by look, the way a casino mixes them: big bright
 // screens first, polished classics next, the old-timers in their own corner.
 const ZONES: { era: Era, heading: string, about: string }[] = [
@@ -28,17 +23,16 @@ const ZONES: { era: Era, heading: string, about: string }[] = [
   { era: 'vintage', heading: 'The vintage corner', about: '1979 machines, faded and scratched.' }
 ]
 
-// The revolving Featured headliner (curated in machines/index.ts). The grid
-// lists everything EXCEPT the current headliner — a resting former headliner
-// (e.g. Temple) rejoins the grid in its zone.
+// The Featured headliner changes on every load and every new session. The grid
+// lists everything EXCEPT the current headliner; the rest are in their zones.
 //
 // BOTH render whether or not a session is open: the whole floor is a showroom
 // you can walk cold. The bankroll is dialed on the way INTO a betting cabinet
 // (store.enterMachine), not at the door — so nothing hides behind the gate.
-const featured = computed(() => FLOOR.find(def => def.id === FEATURED_ID) ?? null)
+const featured = computed(() => FLOOR.find(def => def.id === featuredId.value) ?? null)
 const zones = computed(() => ZONES.map(zone => ({
   ...zone,
-  machines: FLOOR.filter(def => def.id !== FEATURED_ID && (FLOOR_ART[def.id]?.era ?? 'classic') === zone.era)
+  machines: FLOOR.filter(def => def.id !== featuredId.value && (FLOOR_ART[def.id]?.era ?? 'classic') === zone.era)
 })).filter(zone => zone.machines.length > 0))
 
 // The walk-up machine — named in the free-play pointer so the copy can't drift
@@ -107,51 +101,14 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
           >
             X-ray {{ store.settings.xray ? 'on' : 'off' }}
           </UButton>
-          <!-- Ending destroys the bankroll and history: always confirm first
-               (guidelines §5). Inline, same place, no modal to hunt for. -->
-          <UButton
-            v-if="!confirmingEnd"
-            data-test="end-session"
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            icon="i-lucide-rotate-ccw"
-            @click="confirmingEnd = true"
-          >
-            End session
-          </UButton>
-          <span
-            v-else
-            class="flex items-center gap-1.5 text-xs text-neutral-300"
-            role="group"
-            aria-label="Confirm ending the session"
-          >
-            <span>End and clear this session?</span>
-            <UButton
-              data-test="end-session-confirm"
-              color="error"
-              variant="soft"
-              size="xs"
-              @click="endSession"
-            >
-              End it
-            </UButton>
-            <UButton
-              data-test="end-session-cancel"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              @click="confirmingEnd = false"
-            >
-              Keep playing
-            </UButton>
-          </span>
+          <AppStartOver />
         </div>
       </div>
 
       <!-- The headliner fronts the floor in both states -->
       <FloorFeaturedMachine
         v-if="featured"
+        :key="featured.id"
         :def="featured"
       />
 

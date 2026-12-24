@@ -695,18 +695,6 @@ export const useSlotsStore = defineStore('slots', {
 
     dismissStorageNotice() {
       this.storageNotice = false
-    },
-
-    exportHistory(): string {
-      const lines = this.history.map(r =>
-        `#${r.id}\t${new Date(r.t).toISOString()}\t${r.machineId}\t${r.gameKind}\tbet ${r.coinsInCents}c\twin ${r.payoutCents}c\t${r.entryIds.join(',') || '-'}`)
-      const net = this.stats.totalOutCents - this.stats.totalInCents
-      return [
-        'metaincognita-slots session log',
-        ...lines,
-        '',
-        `Session totals: in ${this.stats.totalInCents}c out ${this.stats.totalOutCents}c net ${net}c over ${this.stats.spins} games`
-      ].join('\n')
     }
   }
 })

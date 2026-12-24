@@ -164,7 +164,7 @@ onMounted(async () => {
             to="/sim-lab"
             class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
           >Sim Lab</NuxtLink> computes N₀ — how long luck can hide the edge — before
-          you spin; and End session is two clicks (one to ask, one to confirm), in the same place, always.
+          you spin; and Start over is always in reach, two clicks away: one to ask, one to confirm.
         </p>
       </template>
     </LearnSection>

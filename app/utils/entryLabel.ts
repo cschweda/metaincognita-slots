@@ -1,7 +1,6 @@
 // app/utils/entryLabel.ts
-// Plain-English names for what the History table records as raw ids. Display
-// only — the export log keeps raw ids (the machine-readable surface). Never
-// throws: unknown ids and unresolvable machines fall back to the raw string,
+// Plain-English names for what the History table records as raw ids, shown on
+// screen and in the saved session file. Never throws: unknown ids and unresolvable machines fall back to the raw string,
 // because old histories can hold retired machines' rows.
 import type { MachineDef } from '~/engine'
 import { ALL_MACHINES } from '~/machines'
