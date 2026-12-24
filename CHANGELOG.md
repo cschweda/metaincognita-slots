@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- The loudest moments no longer crackle. The first instant of a big win could go over full
+  volume; those peaks are now rounded off, and everything else sounds exactly as it did.
+
 ## [0.27.1] - 2026-12-24
 
 ### Changed

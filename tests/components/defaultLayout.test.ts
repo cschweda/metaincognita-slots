@@ -63,6 +63,7 @@ describe('default layout', () => {
       destination = {}
       createGain = () => node({ gain: param() })
       createDynamicsCompressor = () => node({ threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() })
+      createWaveShaper = () => node({ curve: null })
       resume = () => {
         asked++
         if (allowed) this.state = 'running'

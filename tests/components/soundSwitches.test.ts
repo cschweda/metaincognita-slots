@@ -27,6 +27,7 @@ function fakeAudio() {
     suspend = vi.fn()
     resume = vi.fn()
     createDynamicsCompressor = () => node({ threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() })
+    createWaveShaper = () => node({ curve: null })
     createGain = () => {
       const gain = param()
       gains.push(gain)
