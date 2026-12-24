@@ -9,6 +9,7 @@ vi.mock('../app/utils/audio', () => ({
   noiseBurst: vi.fn(),
   coinDrop: vi.fn(),
   bell: vi.fn(),
+  rustyBell: vi.fn(),
   reducedMotion: vi.fn(() => false),
   openChannel: vi.fn(() => ({})),
   closeChannel: vi.fn(),

@@ -201,12 +201,14 @@ export interface SimLabContext {
   houseEdge: number
   empiricalRtp: number
   survivalBins?: number // default 200
-  histogramBins?: number // default 40
+  histogramBins?: number // about how many bars, default 40
 }
 
 export interface Histogram {
   binEdges: number[] // length = counts.length + 1
   counts: number[]
+  /** set when the last bar also holds everything above it: the largest value there */
+  beyond?: number
 }
 
 export interface SimLabResult {
@@ -241,19 +243,26 @@ function median(sorted: number[]): number {
   return n % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
 }
 
-function histogram(values: number[], lo: number, hi: number, bins: number): Histogram {
-  const counts = new Array<number>(bins).fill(0)
-  const binEdges: number[] = []
-  const span = hi - lo || 1
-  for (let i = 0; i <= bins; i++) binEdges.push(lo + (span * i) / bins)
-  for (const v of values) {
-    const clamped = Math.min(Math.max(v, lo), hi)
-    let idx = Math.floor(((clamped - lo) / span) * bins)
-    if (idx >= bins) idx = bins - 1
-    if (idx < 0) idx = 0
-    counts[idx]!++
-  }
-  return { binEdges, counts }
+/**
+ * Round, whole-credit bars for a sorted list. One jackpot in ten thousand visits
+ * would stretch the scale until everyone else fell into the first bar, so when the
+ * top hundredth is far out, the last bar takes it and `beyond` says how far it went.
+ */
+function barScale(sorted: number[], show: number, bins: number): { width: number, count: number, beyond?: number } {
+  const max = sorted.at(-1) ?? 0
+  const usual = Math.max(sorted[Math.ceil(sorted.length * 0.99) - 1] ?? 0, show, 1)
+  const top = max <= usual * 1.5 ? Math.max(max, 1) : usual
+  const raw = Math.max(1, top / bins)
+  const unit = 10 ** Math.floor(Math.log10(raw) + 1e-9)
+  const width = unit * (unit >= 10 ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10]).find(s => s * unit >= raw * (1 - 1e-9))!
+  const count = Math.floor(top / width) + 1
+  return { width, count, ...(max >= width * count ? { beyond: max } : {}) }
+}
+
+function histogram(values: number[], { width, count, beyond }: { width: number, count: number, beyond?: number }): Histogram {
+  const counts = new Array<number>(count).fill(0)
+  for (const v of values) counts[Math.min(count - 1, Math.max(0, Math.floor(v / width)))]!++
+  return { binEdges: Array.from({ length: count + 1 }, (_, i) => i * width), counts, ...(beyond === undefined ? {} : { beyond }) }
 }
 
 export function aggregateSessions(
@@ -272,8 +281,6 @@ export function aggregateSessions(
   let sumDd = 0
   let sumIn = 0
   let sumGap2 = 0
-  let maxEnd = 0
-  let maxDd = 0
   const ends: number[] = []
   const bustEnds: number[] = []
   const dds: number[] = []
@@ -290,8 +297,6 @@ export function aggregateSessions(
     sumEnd += r.endBalance
     sumSpins += r.spinsPlayed
     sumDd += r.maxDrawdown
-    if (r.endBalance > maxEnd) maxEnd = r.endBalance
-    if (r.maxDrawdown > maxDd) maxDd = r.maxDrawdown
     ends.push(r.endBalance)
     dds.push(r.maxDrawdown)
     const s = Math.min(Math.max(r.spinsPlayed, 0), ctx.spinCap)
@@ -317,6 +322,7 @@ export function aggregateSessions(
 
   ends.sort((a, b) => a - b)
   dds.sort((a, b) => a - b)
+  const endScale = barScale(ends, ctx.startCredits * 1.25, histogramBins)
 
   return {
     machineId: ctx.machineId,
@@ -336,11 +342,11 @@ export function aggregateSessions(
     houseEdge: ctx.houseEdge,
     survival,
     endHistogram: {
-      ...histogram(ends, 0, Math.max(maxEnd, 1), histogramBins),
+      ...histogram(ends, endScale),
       bustCount: bust,
-      bustCounts: histogram(bustEnds, 0, Math.max(maxEnd, 1), histogramBins).counts
+      bustCounts: histogram(bustEnds, endScale).counts
     },
-    drawdownHistogram: histogram(dds, 0, Math.max(maxDd, 1), histogramBins),
+    drawdownHistogram: histogram(dds, barScale(dds, 1, histogramBins)),
     sampleTrajectories: samples.slice(0, 8) // defensive cap; driver already supplies ≤ 2×perFate
   }
 }

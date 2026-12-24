@@ -61,7 +61,7 @@ const reconcile = computed(() => {
   <section class="rounded-xl bg-neutral-900/70 border border-neutral-800 p-4 space-y-3">
     <div class="flex items-baseline gap-2">
       <h2 class="text-sm font-bold text-neutral-100">
-        The math, before you spin
+        The math, before you spin{{ def === null ? '' : `: ${def.name}` }}
       </h2>
       <span class="text-[10px] uppercase tracking-widest text-amber-400/80 border border-amber-500/30 rounded px-1.5 py-0.5">model</span>
     </div>

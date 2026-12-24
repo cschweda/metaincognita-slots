@@ -12,6 +12,7 @@
  */
 
 import { ref } from 'vue'
+import { nextLobbySound } from '~/utils/lobbyMachines'
 
 const MUTE_KEY = 'slots-sound-muted'
 const FLOOR_MUTE_KEY = 'slots-floor-muted'
@@ -23,10 +24,18 @@ const MACHINE_GAIN = 4.6
 // The machine in front of you sits a little above the crowd. Every sound was
 // measured against the recording at these two levels.
 const FLOOR_GAIN = 0.55
+// The lobby has no game to sit under, so the room itself is louder there: the crowd,
+// a second deeper crowd behind it, and the machines across the floor.
+const LOBBY_CROWD_GAIN = 0.95
+const LOBBY_GAIN = 1
+const LOBBY_MACHINE_GAIN = 2.4
 let machineBus: GainNode | null = null
 let floorBus: GainNode | null = null
+let lobbyBus: GainNode | null = null
 /** where the sound being made right now goes; see playInto */
 let target: AudioNode | null = null
+/** making a lobby sound: the crowd switch rules it, not the machine switch */
+let ambient = false
 
 let ctx: AudioContext | null = null
 // Reactive so cabinet mute buttons (label + aria-pressed) track it live;
@@ -68,6 +77,11 @@ export function unlockAudio(): void {
   } catch { /* Web Audio unavailable — play on in silence */ }
 }
 
+/** True once the browser has really let sound start, which a scroll does not do. */
+export function isAudioAwake(): boolean {
+  return ctx?.state === 'running'
+}
+
 function buildMix(c: AudioContext): void {
   const limiter = c.createDynamicsCompressor()
   limiter.threshold.value = -10
@@ -82,6 +96,9 @@ function buildMix(c: AudioContext): void {
   floorBus = c.createGain()
   floorBus.gain.value = 0
   floorBus.connect(limiter)
+  lobbyBus = c.createGain()
+  lobbyBus.gain.value = 0
+  lobbyBus.connect(limiter)
 }
 
 /** A private channel for music, so it can be cut off in one move. Null when silent. */
@@ -111,10 +128,14 @@ let floorBuffer: AudioBuffer | null = null
 let floorSource: AudioBufferSourceNode | null = null
 let floorLoading = false
 let onFloor = false
+let inLobby = false
+let lobbyCrowd: AudioBufferSourceNode | null = null
+let lobbyTimer: ReturnType<typeof setTimeout> | null = null
 
 /** Pages where the casino is around you: the floor itself and every machine. */
-export function setOnFloor(here: boolean): void {
+export function setOnFloor(here: boolean, lobby = false): void {
   onFloor = here
+  inLobby = here && lobby
   syncFloor()
 }
 export function isFloorMuted(): boolean {
@@ -135,7 +156,11 @@ export function setPageHidden(hidden: boolean): void {
 function syncFloor(): void {
   if (ctx === null || floorBus === null) return
   const wanted = onFloor && !floorMuted.value
-  floorBus.gain.setTargetAtTime(wanted ? FLOOR_GAIN : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
+  const lobby = wanted && inLobby
+  floorBus.gain.setTargetAtTime(wanted ? (lobby ? LOBBY_CROWD_GAIN : FLOOR_GAIN) : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
+  lobbyBus?.gain.setTargetAtTime(lobby ? LOBBY_GAIN : 0, ctx.currentTime, lobby ? 0.5 : 0.2)
+  if (lobby) openLobby(ctx)
+  else closeLobby()
   if (!wanted || floorSource !== null) return
   if (floorBuffer === null) {
     void loadFloor(ctx)
@@ -147,6 +172,61 @@ function syncFloor(): void {
   floorSource.connect(floorBus)
   floorSource.start()
 }
+
+// ── The lobby: a bigger room, with machines playing across it ───────────────
+function openLobby(c: AudioContext): void {
+  // the same crowd from another part of the tape, slower and so deeper
+  if (lobbyCrowd === null && floorBuffer !== null) {
+    lobbyCrowd = c.createBufferSource()
+    lobbyCrowd.buffer = floorBuffer
+    lobbyCrowd.loop = true
+    lobbyCrowd.playbackRate.value = 0.86
+    const vol = c.createGain()
+    vol.gain.value = 0.5
+    lobbyCrowd.connect(vol).connect(lobbyBus!)
+    lobbyCrowd.start(0, floorBuffer.duration / 2)
+  }
+  lobbyTimer ??= setTimeout(playAcrossTheRoom, 400)
+}
+function closeLobby(): void {
+  if (lobbyTimer !== null) clearTimeout(lobbyTimer)
+  lobbyTimer = null
+}
+function playAcrossTheRoom(): void {
+  const c = ctx!
+  const { play, seconds, wait } = nextLobbySound()
+  if (c.state === 'running') {
+    // further away is quieter and duller, and everything has a little echo
+    const far = Math.random()
+    const dull = c.createBiquadFilter()
+    dull.type = 'lowpass'
+    dull.frequency.value = 6500 - far * 4800
+    const pan = c.createStereoPanner()
+    pan.pan.value = Math.random() * 1.7 - 0.85
+    const echo = c.createDelay(0.5)
+    echo.delayTime.value = 0.09 + far * 0.12
+    const echoVol = c.createGain()
+    echoVol.gain.value = 0.25 + far * 0.2
+    const channel = c.createGain()
+    channel.gain.value = LOBBY_MACHINE_GAIN * (1 - far * 0.6)
+    channel.connect(dull).connect(pan).connect(lobbyBus!)
+    dull.connect(echo).connect(echoVol).connect(pan)
+    echoVol.connect(echo)
+    ambient = true
+    try {
+      playInto(channel, play)
+    } finally {
+      ambient = false
+    }
+    setTimeout(() => {
+      channel.disconnect()
+      pan.disconnect()
+      echoVol.disconnect()
+    }, seconds * 1000 + 1500)
+  }
+  lobbyTimer = setTimeout(playAcrossTheRoom, wait * 1000)
+}
+
 async function loadFloor(c: AudioContext): Promise<void> {
   if (floorLoading) return
   floorLoading = true
@@ -181,7 +261,7 @@ export function isMuted(): boolean {
 
 /** True when a sound may actually play right now. */
 function live(): boolean {
-  return !muted.value && ctx !== null && ctx.state === 'running'
+  return (ambient || !muted.value) && ctx !== null && ctx.state === 'running'
 }
 
 /** A single oscillator note with an attack/decay envelope; optional pitch glide. */
@@ -236,6 +316,8 @@ export interface ReelNoise {
   hum: number
   humVol: number
   vol: number
+  /** worn out: uneven clicks, loose teeth, a grinding motor and a dry bearing */
+  worn?: boolean
 }
 const reelBuffers = new WeakMap<ReelNoise, AudioBuffer>()
 function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
@@ -244,6 +326,11 @@ function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
   const rate = c.sampleRate
   const buffer = c.createBuffer(1, rate, rate) // one second, looped
   const data = buffer.getChannelData(0)
+  if (s.worn) {
+    wornReel(data, rate, s)
+    reelBuffers.set(s, buffer)
+    return buffer
+  }
   for (let i = 0; i < rate; i++) {
     const t = i / rate
     const since = (t * s.clicks % 1) / s.clicks // seconds since the last click
@@ -253,6 +340,42 @@ function reelBuffer(c: AudioContext, s: ReelNoise): AudioBuffer {
   }
   reelBuffers.set(s, buffer)
   return buffer
+}
+
+/** One second of a reel that has had fifty years of use. */
+function wornReel(data: Float32Array, rate: number, s: ReelNoise): void {
+  const n = data.length
+  // the motor grinds: a hum that wavers, with grit in it
+  let grit = 0
+  for (let i = 0; i < n; i++) {
+    const t = i / rate
+    grit += ((Math.random() * 2 - 1) - grit) * 0.09
+    const strain = 1 + 0.5 * Math.sin(2 * Math.PI * 3 * t)
+    const motor = Math.sin(2 * Math.PI * s.hum * t) + 0.6 * Math.sin(4 * Math.PI * s.hum * t) + 0.45 * Math.sin(10 * Math.PI * s.hum * t)
+    data[i] = (motor * s.humVol + grit * 1.1) * strain
+  }
+  // no two teeth on the ratchet are the same: early, late, chipped, or loose enough to hit twice
+  const hit = (at: number, vol: number, pitch: number): void => {
+    for (let j = 0; j < rate * 0.09; j++) {
+      const t = j / rate
+      const i = (Math.floor(at * rate) + j) % n // wraps, so the loop has no seam
+      const wood = Math.sin(2 * Math.PI * pitch * t) + 0.5 * Math.sin(2 * Math.PI * pitch * 2.76 * t)
+      data[i] = data[i]! + (0.6 * wood + 0.9 * (Math.random() * 2 - 1) * Math.exp(-t * 160)) * Math.exp(-t * s.dry) * vol
+    }
+  }
+  for (let k = 0; k < s.clicks; k++) {
+    const at = (k + 0.5 + (Math.random() - 0.5) * 0.42) / s.clicks
+    hit(at, 0.55 + Math.random() * 0.75, s.pitch * (0.86 + Math.random() * 0.3))
+    if (Math.random() < 0.35) hit(at + 0.018 + Math.random() * 0.016, 0.45, s.pitch * 2.3)
+  }
+  // the bearing wants oil: one dry squeak a turn
+  let phase = 0
+  for (let i = Math.floor(0.3 * rate); i < 0.52 * rate; i++) {
+    const p = (i / rate - 0.3) / 0.22
+    phase += 2 * Math.PI * (880 + 240 * Math.sin(Math.PI * p) + 60 * (Math.random() - 0.5)) / rate
+    data[i] = data[i]! + (Math.sin(phase) + 0.5 * Math.sin(2 * phase)) * Math.sin(Math.PI * p) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 41 * p)) * 0.2
+  }
+  for (let i = 0; i < n; i++) data[i] = Math.tanh(data[i]! * 1.7) * 0.85 // an old case, rattling at the seams
 }
 
 /** One reel turning, until the returned function stops it. Null when silent. */
@@ -324,6 +447,45 @@ export function coinDrop(vol: number, pitch = 1, delay = 0): void {
 export function bell(freq: number, dur: number, vol: number, delay = 0): void {
   const partials = [1, 2.01, 3.0, 4.72]
   partials.forEach((p, i) => tone(freq * p, dur * (1 - i * 0.12), vol * (0.7 ** i), 'sine', delay))
+}
+
+// An old bell: cracked, so its notes fight each other, with a loose clapper and a
+// screw that buzzes. Made a few times over, so no two strikes match.
+const RUST_HZ = 700
+const RUST_TAKES = 5
+const rustBuffers: AudioBuffer[] = []
+function rustTake(c: AudioContext): AudioBuffer {
+  const rate = c.sampleRate
+  const buffer = c.createBuffer(1, Math.floor(rate * 1.4), rate)
+  const data = buffer.getChannelData(0)
+  const off = (): number => 1 + (Math.random() - 0.5) * 0.014
+  const notes = [[0.5, 0.45, 4], [1, 1, 5], [1.022, 0.8, 6], [1.58, 0.6, 9], [2.24, 0.5, 13], [2.31, 0.4, 14], [3.4, 0.3, 24]]
+    .map(([ratio, vol, die]) => [ratio! * off() * RUST_HZ, vol!, die!] as const)
+  const buzz = 47 + Math.random() * 16
+  for (let i = 0; i < data.length; i++) {
+    const t = i / rate
+    let v = (Math.random() * 2 - 1) * Math.exp(-t * 130) * 1.4 // the clapper
+    for (const [f, vol, die] of notes) v += Math.sin(2 * Math.PI * f * t) * vol * Math.exp(-t * die) * 0.5
+    const screw = Math.max(0, Math.sin(2 * Math.PI * buzz * t)) ** 6
+    v += (Math.random() * 2 - 1) * screw * Math.exp(-t * 7) * 0.55
+    data[i] = Math.tanh(v * 1.6) * 0.75
+  }
+  return buffer
+}
+
+/** A cracked old bell, struck by a tired clapper. */
+export function rustyBell(freq: number, vol: number, delay = 0): void {
+  if (!live()) return
+  const c = ctx!
+  // one new take per strike until there are enough: all at once would stutter the reels
+  if (rustBuffers.length < RUST_TAKES) rustBuffers.push(rustTake(c))
+  const src = c.createBufferSource()
+  src.buffer = rustBuffers[Math.floor(Math.random() * rustBuffers.length)]!
+  src.playbackRate.value = freq / RUST_HZ * (0.985 + Math.random() * 0.03)
+  const gain = c.createGain()
+  gain.gain.value = vol * (0.7 + Math.random() * 0.45)
+  src.connect(gain).connect(target ?? machineBus!)
+  src.start(c.currentTime + Math.max(0, delay + (Math.random() - 0.5) * 0.018))
 }
 
 // Pentatonic climb for cascade chains (each deeper tumble rings a higher note).

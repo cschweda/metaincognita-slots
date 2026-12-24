@@ -2,53 +2,67 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
-import { FLOOR } from '~/machines'
-import { formatCents } from '~/utils/format'
-import { chartHelp, runMoney } from '~/utils/chartHelp'
+import { chartHelp } from '~/utils/chartHelp'
+import { formatPercent } from '~/utils/format'
+import { PLOT, whole } from '~/utils/chartScale'
+import type { ChartKey, ChartPoint } from '~/utils/chartScale'
+import { histogramView } from '~/utils/histogramView'
 import ChartFrame from './ChartFrame.vue'
-import MoneyAxis from './MoneyAxis.vue'
+import StartMark from './StartMark.vue'
 
 const props = defineProps<{ result: SimLabResult, expectedEndCredits?: number | null }>()
-const X0 = 34
-const X1 = 312
-const Y0 = 10
-const Y1 = 148
-const denom = computed(() => FLOOR.find(m => m.id === props.result.machineId)?.denominationCents ?? 1)
+const ALIVE = '#fbbf24'
+const BUST = '#fb7185'
 
-// Model-vs-measured markers: linear map over the histogram's [0, maxEnd] range.
-const hiCredits = computed(() => {
-  const edges = props.result.endHistogram.binEdges
-  return Math.max(1, edges[edges.length - 1] ?? 1)
-})
-const xFor = (credits: number): number =>
-  X0 + Math.min(1, Math.max(0, credits / hiCredits.value)) * (X1 - X0)
-const modelX = computed(() =>
-  props.expectedEndCredits === undefined || props.expectedEndCredits === null
-    ? null
-    : xFor(Math.max(0, props.expectedEndCredits)))
-const meanX = computed(() => modelX.value === null ? null : xFor(props.result.meanEnd))
+const hist = computed(() => props.result.endHistogram)
+const view = computed(() => histogramView(props.result, hist.value))
+// A bar can cover a wide band of money, so the lowest one holds players who still
+// had a little as well as the busted ones: colour each part.
+const bustHeight = (i: number): number =>
+  hist.value.counts[i]! === 0 ? 0 : view.value.bars[i]!.h * hist.value.bustCounts[i]! / hist.value.counts[i]!
 
-const bars = computed(() => {
-  const h = props.result.endHistogram
-  const max = Math.max(1, ...h.counts)
-  const bw = (X1 - X0) / h.counts.length
-  const height = (n: number): number => (n / max) * (Y1 - Y0)
-  return h.counts.map((c, i) => ({
-    x: X0 + i * bw + 1,
-    y: Y1 - height(c),
-    w: Math.max(1, bw - 2),
-    h: height(c),
-    // A bar can be wide (over $100), so the lowest one holds sessions that
-    // survived with little left as well as the busted ones: colour each part.
-    bustH: height(h.bustCounts[i]!)
-  }))
-})
+// what the math predicts, against what happened
+const model = computed(() => props.expectedEndCredits == null ? null : Math.max(0, props.expectedEndCredits))
+const modelX = computed(() => model.value === null ? null : view.value.xFor(model.value))
+const meanX = computed(() => model.value === null ? null : view.value.xFor(props.result.meanEnd))
+
+const points = computed<ChartPoint[]>(() => view.value.bars.map((b, i) => {
+  const bust = hist.value.bustCounts[i]!
+  return {
+    x: b.x + b.w / 2,
+    band: { x: b.x, w: b.w },
+    heading: `Left with ${b.range}`,
+    rows: [
+      { value: view.value.players(b.count), label: `(${b.share})` },
+      ...(bust > 0
+        ? [{ value: whole(bust), label: 'went bust', color: BUST }, { value: whole(b.count - bust), label: 'could still bet', color: ALIVE }]
+        : [])
+    ]
+  }
+}))
+const keys = computed<ChartKey[]>(() => [
+  { label: 'could still bet', color: ALIVE, kind: 'box' },
+  { label: 'went bust', color: BUST, kind: 'box', value: formatPercent(props.result.riskOfRuin, 1) },
+  ...(model.value === null
+    ? []
+    : [
+      { label: 'average the math predicts', color: '#fde68a', kind: 'dash', value: view.value.money(model.value) },
+      { label: 'average that happened', color: '#d4d4d4', kind: 'line', value: view.value.money(props.result.meanEnd) }
+    ] satisfies ChartKey[])
+])
+const numbers = computed(() => ({
+  head: ['Left with', 'Players', 'Share', 'Went bust'],
+  rows: view.value.bars.flatMap((b, i) => b.count === 0 ? [] : [[b.range, whole(b.count), b.share, whole(hist.value.bustCounts[i]!)]])
+}))
+const note = computed(() => hist.value.beyond === undefined
+  ? undefined
+  : `The last bar is everyone who left with ${view.value.bars.at(-1)!.range}. The luckiest player left with ${view.value.money(hist.value.beyond)}.`)
 const summary = computed(() =>
   `Distribution of ending bankrolls across ${props.result.sessions} sessions; `
-  + `${props.result.endHistogram.bustCount} busted (the rose part of the bars). Start was ${formatCents(Math.round(props.result.startCredits * denom.value))}.`
-  + (modelX.value === null
+  + `${hist.value.bustCount} busted (the rose part of the bars). Start was ${view.value.money(props.result.startCredits)}.`
+  + (model.value === null
     ? ''
-    : ` Expected end for the money bet ${formatCents(Math.round(Math.max(0, props.expectedEndCredits!) * denom.value))}; measured mean end ${formatCents(Math.round(props.result.meanEnd * denom.value))}.`)
+    : ` Expected end for the money bet ${view.value.money(model.value)}; measured mean end ${view.value.money(props.result.meanEnd)}.`)
 )
 </script>
 
@@ -57,90 +71,60 @@ const summary = computed(() =>
     title="Ending bankroll"
     :summary="summary"
     :help="chartHelp('ending', result)"
+    :x="view.x('Money left at the end')"
+    :y="view.y"
+    :points="points"
+    :numbers="numbers"
+    :keys="keys"
+    :note="note"
   >
-    <line
-      :x1="X0"
-      :y1="Y1"
-      :x2="X1"
-      :y2="Y1"
-      stroke="#404040"
-      stroke-width="1"
-    />
-    <rect
-      v-for="(b, i) in bars"
+    <template
+      v-for="(b, i) in view.bars"
       :key="i"
-      data-test="end-bar"
-      :x="b.x"
-      :y="b.y"
-      :width="b.w"
-      :height="b.h"
-      fill="#fbbf24"
-    />
-    <rect
-      v-for="(b, i) in bars.filter(x => x.bustH > 0)"
-      :key="`bust-${i}`"
-      data-test="bust-bar"
-      :x="b.x"
-      :y="Y1 - b.bustH"
-      :width="b.w"
-      :height="b.bustH"
-      fill="#fb7185"
-    />
-    <MoneyAxis
-      :x0="X0"
-      :x1="X1"
-      :y="Y1"
-      :max="hiCredits"
-      :start="result.startCredits"
-      :money="runMoney(result)"
-    />
-    <text
-      :x="X1"
-      y="38"
-      text-anchor="end"
-      font-size="8"
-      fill="#fb7185"
     >
-      ■ went bust
-    </text>
-    <template v-if="modelX !== null && meanX !== null">
-      <line
-        data-test="model-end"
-        :x1="modelX"
-        :y1="Y0"
-        :x2="modelX"
-        :y2="Y1"
-        stroke="#fbbf24"
-        stroke-width="1.5"
-        stroke-dasharray="4 3"
+      <rect
+        data-test="end-bar"
+        :x="b.x"
+        :y="b.y"
+        :width="b.w"
+        :height="b.h"
+        :fill="ALIVE"
       />
+      <rect
+        v-if="bustHeight(i) > 0"
+        data-test="bust-bar"
+        :x="b.x"
+        :y="PLOT.Y1 - bustHeight(i)"
+        :width="b.w"
+        :height="bustHeight(i)"
+        :fill="BUST"
+      />
+    </template>
+    <StartMark
+      :max="view.max"
+      :start="result.startCredits"
+      :money="view.money"
+    />
+    <template v-if="modelX !== null && meanX !== null">
       <line
         data-test="mean-end"
         :x1="meanX"
-        :y1="Y0"
+        :y1="PLOT.Y0"
         :x2="meanX"
-        :y2="Y1"
-        stroke="#a3a3a3"
+        :y2="PLOT.Y1"
+        stroke="#d4d4d4"
         stroke-width="1.5"
       />
-      <text
-        :x="X1"
-        y="18"
-        text-anchor="end"
-        font-size="8"
-        fill="#fbbf24"
-      >
-        ⋯ average the math predicts
-      </text>
-      <text
-        :x="X1"
-        y="28"
-        text-anchor="end"
-        font-size="8"
-        fill="#a3a3a3"
-      >
-        — average that happened
-      </text>
+      <line
+        data-test="model-end"
+        :x1="modelX"
+        :y1="PLOT.Y0"
+        :x2="modelX"
+        :y2="PLOT.Y1"
+        stroke="#fde68a"
+        stroke-width="1.5"
+        stroke-dasharray="4 3"
+      />
     </template>
   </ChartFrame>
 </template>

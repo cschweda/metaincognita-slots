@@ -4,8 +4,8 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.26.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1001%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.27.0-d4a847)
+![tests](https://img.shields.io/badge/tests-1028%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,16 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.26.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.27.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
-Lab, and eleven /learn explainers on the math the floor never shows.
+Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.27.0** compares **two machines on the same money** in the Sim Lab, and adds three
+  lessons: the million-dollar jackpot, dice that have no memory, and what "up to ×27" means.
+  The Lab's graphs have real scales, and you can point at them to read any value.
 - **0.26.0** adds **Big Lulu**, a $10 giant with a $1,000,000 prize; **High Roller
   Row**, where dice send you round a neon Strip; **Thunderhoof**, 1,024 ways and wilds
   that multiply each other; a Story button on every machine; and
@@ -114,6 +117,19 @@ Older releases are in the [changelog](CHANGELOG.md).
 </tr>
 </table>
 
+### The Sim Lab
+
+The same $1,000 on two machines, up to 500 spins each, 10,000 pretend visitors apiece:
+
+<img src="docs/screenshots/lab-compare.webp" alt="The Sim Lab comparing Big Lulu with Thunderhoof: a table of results, bars showing how visits ended, and a graph of who is still playing after each spin">
+
+Every graph shows its scale, and gives the exact values wherever you point. This is
+Thunderhoof with $50:
+
+<img src="docs/screenshots/lab-graphs.webp" alt="Four Sim Lab graphs: survival curve, ending bankroll, sample sessions with a readout of each player's money at spin 269, and max drawdown">
+
+### Credits for the pictures
+
 All the art is original and drawn in code, except the photographs behind the two
 1979 Ballys: public-domain pictures of Las Vegas in May 1972 by Charles O'Rear,
 from the U.S. National Archives ([credits](public/photos/CREDITS.md)).
@@ -160,12 +176,13 @@ pnpm dev        # open http://localhost:3000
    empirical RTP — with the model's expected end overlaid on the measured
    histogram, and the gap explained honestly (bust truncation, not luck). Every
    graph has a "How do I read this?" button that explains it in plain words, using
-   your own run's numbers.
+   your own run's numbers, and shows the exact values wherever you point. Pick a second machine and the same bankroll runs on
+   both, with the results side by side.
 6. **History** — every game logged in plain English: machine names, awards
    like "5× Winged Lion" instead of paytable ids, and a takeaway line
    comparing what your wagering *should* have cost at the machines' exact
    edges against what it actually did (the export log keeps raw ids).
-7. **Learn** — eleven explainer pages: house edge (live floor-wide table),
+7. **Learn** — fourteen explainer pages: house edge (live floor-wide table),
    Telnaes virtual-reel mechanics, hold-and-spin as an absorbing Markov chain,
    the Gargoyle's Eye additive multiplier, cascade/tumble math (Temple of
    Gold's branching process), the pachislo flag lottery + operator key
@@ -176,7 +193,9 @@ pnpm dev        # open http://localhost:3000
    the floor** (LDW parties, variable-ratio reinforcement, credits-not-dollars,
    the illusion of control — each demonstrated on this app's own machinery),
    **volatility** (same edge, different ride: live sd/coin and N₀ for the whole
-   floor, ranked by wildness), and a 39-term plain-English glossary with
+   floor, ranked by wildness), what a **1 in 25.6 billion** jackpot is worth, why
+   **dice have no memory** (200,000 throws of High Roller Row's own pair), how to
+   read **"up to ×27"**, and a 39-term plain-English glossary with
    deep-link anchors. Each page
    layers intuition first, then a collapsible rigorous derivation with live
    numbers, and every cabinet links to its own explainer.

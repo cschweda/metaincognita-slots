@@ -14,6 +14,7 @@ vi.mock('../app/utils/audio', () => ({
   noiseBurst: vi.fn(),
   coinDrop: vi.fn(),
   bell: vi.fn(),
+  rustyBell: vi.fn(),
   reducedMotion: vi.fn(() => false),
   playSampleNow: vi.fn(() => false),
   openChannel: vi.fn(() => null), // the music has its own tests
@@ -60,6 +61,15 @@ describe('voiceFor', () => {
       v.spinStart('big-lulu', 8, 1)
       for (let r = 0; r < 8; r++) v.reelStop(r, 8)
     }).not.toThrow()
+  })
+
+  it('only the giant has a cracked old bell', () => {
+    const rust = vi.mocked(audio.rustyBell)
+    rust.mockClear()
+    voiceFor('bally-em', 'series-e-3line').reelStop(0, 3)
+    expect(rust).not.toHaveBeenCalled()
+    voiceFor('bally-em', 'big-lulu').reelStop(0, 8)
+    expect(rust).toHaveBeenCalledTimes(1)
   })
 
   it('gives the four betting families distinct voices and everyone else silence', () => {

@@ -13,7 +13,7 @@
 import type { MachineDef, SpinOutcome } from '~/engine'
 import type { SampleName } from '~/utils/audio'
 import { celebrate, insertCoins, startReels, startSpinTune, stopReel, stopTune } from '~/utils/machineMusic'
-import { bell, noiseBurst, playSampleNow, reducedMotion, tone } from '~/utils/audio'
+import { bell, noiseBurst, playSampleNow, reducedMotion, rustyBell, tone } from '~/utils/audio'
 
 // ── The two sampled moments ─────────────────────────────────────────────────
 // Recorded stings (public/audio) take over from the synth at the peaks — a
@@ -242,14 +242,17 @@ const ballyVoice: CabinetVoice = {
 /** one note per reel, climbing a whole octave across the eight */
 const LANDINGS = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25]
 
-/** A fire bell: one clapper going as fast as it can. */
+/** A fire bell that has rung since the war: cracked, and never quite in time. */
 function alarm(rings: number, delay = 0): void {
-  for (let i = 0; i < rings; i++) bell(i % 2 === 0 ? 740 : 698, 0.3, 0.15, delay + i * 0.085)
+  for (let i = 0; i < rings; i++) rustyBell(i % 2 === 0 ? 740 : 690, 0.26, delay + i * 0.09)
 }
-/** A gong for the whole room. */
+/** A dented gong, with something loose inside the cabinet that shakes along. */
 function gong(delay = 0): void {
-  bell(98, 2.2, 0.26, delay)
-  noiseBurst(0.5, 0.12, 'lowpass', 700, 1, delay)
+  bell(98, 2, 0.2, delay)
+  tone(103, 1.6, 0.14, 'triangle', delay) // a shade off, so it growls
+  rustyBell(233, 0.24, delay)
+  noiseBurst(0.5, 0.16, 'lowpass', 700, 1, delay)
+  for (let i = 0; i < 7; i++) noiseBurst(0.03, 0.13 * 0.8 ** i, 'bandpass', 1500 + i * 90, 3, delay + 0.05 + i * (0.045 + i * 0.006))
 }
 
 const giantFanfares: Fanfares = {
@@ -282,15 +285,20 @@ const giantFanfares: Fanfares = {
 
 const giantVoice: CabinetVoice = {
   spinStart() {
-    for (let i = 0; i < 5; i++) noiseBurst(0.06, 0.34, 'bandpass', 420 + i * 70, 2, i * 0.055) // the crank winds
+    for (let i = 0; i < 6; i++) { // the crank winds, and its teeth slip
+      noiseBurst(0.06, 0.36, 'bandpass', 420 + i * 60, 2, i * 0.05 + (i % 3) * 0.012)
+      noiseBurst(0.02, 0.2, 'bandpass', 2300 - i * 110, 5, i * 0.05 + 0.02)
+    }
+    noiseBurst(0.7, 0.16, 'bandpass', 260, 1.2, 0.3) // drums dragging into motion
     tone(52, 0.5, 0.42, 'sine', 0.3, 34) // and lets go
-    tone(58, 2.5, 0.06, 'sawtooth', 0.3, 175) // the motor climbs like a siren
-    tone(87, 2.5, 0.035, 'sawtooth', 0.3, 262)
+    tone(58, 2.5, 0.06, 'sawtooth', 0.3, 150) // the motor strains, two windings out of step
+    tone(61.5, 2.5, 0.05, 'sawtooth', 0.32, 157)
   },
   reelStop(reel) {
     tone(66, 0.3, 0.46, 'sine', 0, 38) // a drum the size of a tire, stopping dead
     noiseBurst(0.13, 0.4, 'lowpass', 220)
-    bell(LANDINGS[Math.min(reel, LANDINGS.length - 1)]!, 0.55, 0.12)
+    for (let i = 0; i < 3; i++) noiseBurst(0.03, 0.2 / (i + 1), 'bandpass', 1100 - i * 180, 3, 0.07 + i * 0.055) // the brake chatters
+    rustyBell(LANDINGS[Math.min(reel, LANDINGS.length - 1)]!, 0.15)
   },
   reveal(_def, out) {
     playReveal(giantFanfares, out)
