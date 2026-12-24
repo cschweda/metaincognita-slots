@@ -87,6 +87,11 @@ export const MACHINE_STORIES: Readonly<Record<string, MachineStory>> = {
     roots: 'It comes from Japan. In 1964 the Olympia Star put a stop button under every reel, and that touch of skill helped it win government approval. Its descendants are called pachislo.',
     changed: 'You really do stop the reels, but a lottery has already decided what you may win. The "stock" machines of the early 2000s could also hold wins back and hand them over later.'
   },
+  'big-lulu': {
+    era: 'giants',
+    roots: 'It comes from Super Bertha, a giant built in 1973 with eight reels of 20 symbols each. It took at least $10 a pull and offered $1 million, a fortune then as now.',
+    changed: 'Its real job was to be looked at. A giant by the door stopped people on the sidewalk and brought them inside. With 25.6 billion ways for the reels to stop and only one that paid the million, the casino could offer it without losing sleep.'
+  },
   'series-e-3line': {
     era: 'electric',
     roots: 'It is a copy of a real Bally dollar machine, model E-1202, worked out from Bally\'s own parts catalog. By the end of the 1960s Bally had built most of the world\'s slot machines.',

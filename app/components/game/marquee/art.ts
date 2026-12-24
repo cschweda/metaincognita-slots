@@ -10,6 +10,7 @@ const MACHINE_ART: Record<string, MarqueeArt> = {
   'thunder-vault': { accent: '#a78bfa', heroIcon: 'vault', tagline: 'Hold & Spin · Grand Jackpot' },
   'diamond-doubler': { accent: '#38bdf8', heroIcon: 'diamond', tagline: 'Three-Reel Stepper' },
   'sevens-ablaze': { accent: '#ef4444', heroIcon: 'seven-flame', tagline: 'Flaming Sevens Stepper' },
+  'big-lulu': { accent: '#e8a04a', heroIcon: 'crown', tagline: 'The Giant by the Door · $10 a Pull' },
   'series-e-3line': { accent: '#fbbf24', heroIcon: 'bell', tagline: 'Classic Bally Electro-Mechanical' },
   'series-e-multiplier': { accent: '#fbbf24', heroIcon: 'seven', tagline: 'Bally Multiplier · Dual Progressive' },
   'stock-rush': { accent: '#fb923c', heroIcon: 'seven-red', tagline: 'Pachislo · Skill-Stop Reels' },

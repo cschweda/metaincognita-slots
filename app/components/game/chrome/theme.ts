@@ -15,6 +15,7 @@ const CHROME_THEME: Record<string, ChromeTheme> = {
   'thunder-vault': { accent: '#a78bfa', secondary: '#38bdf8', glow: '#c4b5fd', backdrop: '#0b1020' },
   'diamond-doubler': { accent: '#38bdf8', secondary: '#e0f2fe', glow: '#7dd3fc', backdrop: '#0a1418' },
   'sevens-ablaze': { accent: '#ef4444', secondary: '#f59e0b', glow: '#fca5a5', backdrop: '#1a0a0a' },
+  'big-lulu': { accent: '#e8a04a', secondary: '#2f8a8c', glow: '#ffc06a', backdrop: '#16060c' },
   'series-e-3line': { accent: '#d4a017', secondary: '#f5e6c8', glow: '#e7c14a', backdrop: '#1a1208' },
   'series-e-multiplier': { accent: '#2dd4bf', secondary: '#94a3b8', glow: '#5eead4', backdrop: '#0a1a1a' },
   'stock-rush': { accent: '#fb923c', secondary: '#ec4899', glow: '#22d3ee', backdrop: '#0a0a12' },

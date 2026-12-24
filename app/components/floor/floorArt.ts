@@ -3,6 +3,7 @@
 // two of its symbols. Machines with a full cabinet lend their real art; the rest
 // have their own drawings here. Constant strings only, shown through <img>, so
 // gradient ids never clash between cards.
+import { BALLY_DEFS, BALLY_SYMBOLS, LULU } from '~/components/cabinet/bally/art'
 import { CANAL_DEFS, CANAL_SYMBOLS, MASK_FACE } from '~/components/cabinet/canal-royale/art'
 import { paintVenice } from '~/components/cabinet/canal-royale/scene'
 import { CLASSIC_DEFS, DIAMOND, DIAMOND_SYMBOLS, FLAMING_SEVEN, SEVENS_SYMBOLS, STOCK_SYMBOLS } from '~/components/cabinet/classic/art'
@@ -122,6 +123,10 @@ export const FLOOR_ART: Record<string, FloorArt> = {
   'stock-rush': {
     era: 'classic', hero: pic(CLASSIC_DEFS, STOCK_SYMBOLS.R7!), sides: [pic(CLASSIC_DEFS, STOCK_SYMBOLS.WM!), pic(CLASSIC_DEFS, STOCK_SYMBOLS.BE!)],
     scene: { paint: both(paintParlor, drawParlor), x: 40, y: 60, w: 1200 }, logo: 'linear-gradient(#ffffff, #8af4ff 45%, #ff9ae0)', trim: '#ff5ac8', glow: '#ff3ab0'
+  },
+  'big-lulu': {
+    era: 'vintage', hero: pic(BALLY_DEFS, LULU), sides: [pic(BALLY_DEFS, BALLY_SYMBOLS.S7!), pic(BALLY_DEFS, BALLY_SYMBOLS.BE!)],
+    backdrop: '/photos/vegas-strip.webp', logo: 'linear-gradient(#fff0d0, #f0a884)', trim: '#c88a4a', glow: '#2f8a8c'
   },
   'series-e-3line': {
     era: 'vintage', hero: own(bell('url(#oldgold)')), sides: [own(cherries('url(#oldred)', '#5a7a4a')), own(seven('url(#oldred)', '#4a3020', '#e8d8b0'))],

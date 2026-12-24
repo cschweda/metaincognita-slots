@@ -74,13 +74,14 @@ function ballyCallouts(def: MachineDef & { family: 'bally-em' }, out: SpinOutcom
   const jackpotSymbol = def.paytable[0]?.symbol
   if (jackpotSymbol === undefined) return []
   const label = def.symbols[jackpotSymbol]?.label ?? jackpotSymbol
-  const visible = out.grid.some(col => col[1] === jackpotSymbol)
-  if (!visible) return []
+  // more reels show one by sheer luck, so a long row takes two to be worth a word
+  const onLine = out.grid.filter(col => col[1] === jackpotSymbol).length
+  if (onLine < (out.grid.length > 5 ? 2 : 1)) return []
   return [{
     kind: 'uniform-truth',
     message: `${label} ON the payline — and that is ALL it means. `
       + `These reels are uniform physical stops (every stop exactly 1/${def.stops}); nothing here is `
-      + 'engineered to tease. 1980 honesty.'
+      + 'engineered to tease. Old-fashioned honesty.'
   }]
 }
 

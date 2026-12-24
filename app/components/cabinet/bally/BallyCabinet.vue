@@ -1,5 +1,5 @@
 <!-- app/components/cabinet/bally/BallyCabinet.vue -->
-<!-- The two 1979 Bally Series E machines as they might stand in a lounge today:
+<!-- The two 1979 Bally Series E machines, and the 1973 giant, as they might stand today:
      wood and chrome, painted glass lit from behind, number drums, a handle, a
      tray, and forty years of wear. Display only: the store and engine decide
      everything. -->
@@ -23,8 +23,9 @@ import { formatCredits } from '~/utils/format'
 import { howItPays } from '~/utils/howItPays'
 import { Particles } from '~/utils/particles'
 import { sizedContext } from '~/utils/sizedContext'
-import { summariseWins } from '~/utils/winLines'
-import { BALLY_DEFS, BALLY_SYMBOLS, DOLLAR } from './art'
+import { pluralize, summariseWins } from '~/utils/winLines'
+import { BALLY_DEFS, BALLY_SYMBOLS, DOLLAR, LULU } from './art'
+import LuluEntrance from './LuluEntrance.vue'
 import MechCounter from './MechCounter.vue'
 import PhotoWall from './PhotoWall.vue'
 import { BALLY_THEMES } from './theme'
@@ -36,6 +37,7 @@ const FRONT = { w: 1760, h: 860 }
 /** which row each coin lights on the 3-Line: middle, top, bottom */
 const ROW_OF_COIN = [1, 0, 2]
 const COIN = artUri('', DOLLAR)
+const LULU_FACE = artUri(BALLY_DEFS, LULU)
 const BULBS = 34
 
 const store = useSlotsStore()
@@ -86,7 +88,7 @@ const stageWidth = (): number => frontEl.value?.parentElement?.clientWidth || WI
 function landed(out: SpinOutcome): void {
   tray.value = Math.min(30, out.totalPayout)
   if (out.totalPayout === 0 || out.totalPayout < out.coinsIn) return
-  if (out.progressiveEvents.length > 0) big.value = 'JACKPOT!'
+  if (out.progressiveEvents.length > 0 || out.wins.some(w => w.entryId === def.value?.topAwardEntryId)) big.value = 'JACKPOT!'
   else if (out.totalPayout >= out.coinsIn * 25) big.value = 'BIG WIN'
   bigTimer = setTimeout(() => {
     big.value = null
@@ -124,8 +126,13 @@ const byLines = computed(() => def.value?.payMode === 'lines')
 const topOdds = computed(() => {
   const d = def.value
   if (d === null) return 0
-  return Math.round(1 / d.strips.reduce((p, s) => p * s.filter(x => x === 'S7').length / s.length, 1))
+  return Math.round(1 / d.strips.reduce((p, s) => p * s.filter(x => x === topSymbol.value).length / s.length, 1))
 })
+const topSymbol = computed(() => def.value?.paytable[0]?.symbol ?? '')
+const topName = computed(() => `${reels} ${pluralize(labelFor(topSymbol.value))}`)
+/** The giant's odds in human terms: a pull every second, day and night. */
+const years = computed(() => Math.round(topOdds.value / (365.25 * 86_400)))
+const topCents = computed(() => (def.value?.paytable[0]?.pay ?? 0) * (def.value?.denominationCents ?? 0))
 
 // ── How this pays ──
 const how = computed(() => def.value === null ? null : howItPays(def.value))
@@ -178,7 +185,7 @@ onBeforeUnmount(() => {
   >
     <div
       class="by"
-      :class="{ 'is-compact': compact, 'is-spinning': store.spinning, 'is-ahead': ahead }"
+      :class="{ 'is-compact': compact, 'is-spinning': store.spinning, 'is-ahead': ahead, 'is-giant': theme.giant }"
       :style="{ '--body': theme.body, '--glass': theme.glass, '--rays': theme.rays, '--ink': theme.ink, '--edge': theme.edge, '--deck-bg': theme.deck, '--react': theme.glow, '--wear': theme.wear }"
     >
       <!-- eslint-disable vue/no-v-html -->
@@ -189,7 +196,12 @@ onBeforeUnmount(() => {
         aria-hidden="true"
       ><defs v-html="BALLY_DEFS" /></svg>
       <!-- eslint-enable vue/no-v-html -->
+      <LuluEntrance
+        v-if="theme.giant"
+        :spinning="store.spinning"
+      />
       <PhotoWall
+        v-else
         :theme="theme"
         :spinning="store.spinning"
       />
@@ -213,10 +225,18 @@ onBeforeUnmount(() => {
           aria-hidden="true"
         />
         <h1 class="by-logo">
-          {{ def.name }}
+          <img
+            v-if="theme.giant"
+            :src="LULU_FACE"
+            alt=""
+          >{{ def.name }}<img
+            v-if="theme.giant"
+            :src="LULU_FACE"
+            alt=""
+          >
         </h1>
         <p class="by-tag">
-          {{ byLines ? 'Five reels · Three lines · Dollar play' : 'Play one to three dollars' }}
+          {{ theme.giant ? 'The biggest machine in town · Eight reels · Ten dollars a pull' : byLines ? 'Five reels · Three lines · Dollar play' : 'Play one to three dollars' }}
         </p>
         <span
           class="by-bulbs"
@@ -265,6 +285,25 @@ onBeforeUnmount(() => {
             <small>4 Sevens · {{ store.currentBet === def.maxCoins ? 'jackpot is on' : `needs ${def.maxCoins} coins` }}</small>
             <MechCounter :value="single.value" />
           </div>
+        </template>
+        <template v-else>
+          <div class="by-sign by-times">
+            <small>One pull</small>
+            <b>$10</b>
+          </div>
+          <div
+            class="by-sign by-million is-lit"
+            data-test="million"
+          >
+            <small>{{ topName }} on the line win</small>
+            <span>$<MechCounter
+              :value="topCents / 100"
+              :digits="7"
+            /></span>
+          </div>
+          <p class="by-note">
+            1 in {{ formatCredits(topOdds) }}. At one pull a second, about {{ years }} years.
+          </p>
         </template>
       </div>
 
@@ -347,7 +386,7 @@ onBeforeUnmount(() => {
           :style="trayCoin(i)"
         >
         <p data-test="truth">
-          Nothing hidden: every stop on every reel is equally likely. {{ reels }} Sevens on a line: 1 in {{ formatCredits(topOdds) }}.
+          Nothing hidden: every stop on every reel is equally likely. {{ topName }} on a line: 1 in {{ formatCredits(topOdds) }}.
         </p>
       </div>
 
@@ -466,6 +505,26 @@ onBeforeUnmount(() => {
 @keyframes by-drop { from { opacity: 0; translate: 0 -120px; } }
 @keyframes by-big { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; transform: scale(1.12); } 20%, 86% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
 
+/* the giant: as wide as the doorway, with a handle as tall as you are */
+.is-giant .by-body { left: 40px; width: 1200px; }
+.is-giant .by-top { left: 80px; width: 1120px; }
+.is-giant .by-logo { display: flex; justify-content: center; align-items: center; gap: 46px; padding-top: 14px; font-size: 68px; line-height: 74px; }
+.is-giant .by-logo img { width: 104px; height: 104px; margin: -10px 0 -20px; max-width: none; -webkit-text-stroke: 0; }
+.is-giant .by-signs { left: 80px; width: 1120px; gap: 26px; }
+.is-giant .by-million { padding: 3px 26px 5px; }
+.by-million span { display: inline-flex; align-items: center; gap: 6px; font: 900 34px/1 var(--sign); }
+.is-giant .by-million :deep(.mc) { font-size: 31px; padding: 2px 6px; }
+.is-giant .by-note { max-width: 330px; font-size: 17px; }
+.is-giant .by-window { left: 80px; width: 1120px; }
+.is-giant .by-frame { padding: 14px 18px; }
+.is-giant .by-reel :deep(.cr-cell svg) { width: 112px; height: 112px; }
+.is-giant .by-arm { left: 1118px; top: -190px; height: 560px; }
+.is-giant .by-arm span { height: 500px; }
+.is-giant .by-arm b { width: 78px; height: 78px; left: -9px; }
+.is-giant .by-deck { left: 80px; right: 80px; }
+.is-giant .by-tray { left: 80px; width: 1120px; }
+.is-giant .by-explain { left: 180px; width: 920px; }
+
 /* phones, 480 x 850: the machine fills the screen, tray between glass and deck */
 .is-compact .by-body { left: 0; width: 480px; top: 60px; border-width: 6px; border-radius: 30px 30px 6px 6px; }
 .is-compact .by-lamp { display: none; }
@@ -488,4 +547,18 @@ onBeforeUnmount(() => {
 .is-compact .by-big { inset: 300px 0 auto; font-size: 68px; -webkit-text-stroke-width: 9px; }
 .is-compact .by-explain { left: 8px; width: 464px; top: 8px; }
 .is-compact .by-explain p { padding: 12px 18px; min-height: 226px; }
+
+.is-compact.is-giant .by-body { left: 0; width: 480px; }
+.is-compact.is-giant .by-top { left: 8px; width: 464px; }
+.is-compact.is-giant .by-logo { gap: 14px; padding-top: 12px; font-size: 46px; line-height: 52px; }
+.is-compact.is-giant .by-logo img { width: 74px; height: 74px; margin: -4px 0 -16px; }
+.is-compact.is-giant .by-tag { font-size: 14px; letter-spacing: 0; padding: 1px 10px 2px; }
+.is-compact.is-giant .by-signs { left: 12px; width: 456px; top: 130px; gap: 10px; }
+.is-compact.is-giant .by-million { padding: 6px 12px 8px; }
+.is-compact.is-giant .by-note { max-width: none; font-size: 17px; }
+.is-compact.is-giant .by-window { left: 8px; top: 292px; transform: scale(.38); }
+.is-compact.is-giant .by-arm { left: 1118px; width: 104px; }
+.is-compact.is-giant .by-tray { left: 10px; width: 460px; }
+.is-compact.is-giant .by-deck { left: 6px; right: 6px; }
+.is-compact.is-giant .by-explain { left: 8px; width: 464px; }
 </style>

@@ -3,7 +3,7 @@
 // standard shell, so cabinets can ship one at a time.
 import { defineAsyncComponent, type Component } from 'vue'
 
-// The two vintage Ballys share one cabinet; BALLY_THEMES sets them apart.
+// The two vintage Ballys and Big Lulu share one cabinet; BALLY_THEMES sets them apart.
 const bally = defineAsyncComponent(() => import('./bally/BallyCabinet.vue'))
 
 // Diamond Doubler and Sevens Ablaze share one too; CLASSIC_THEMES sets them apart.
@@ -16,6 +16,7 @@ export interface CabinetEntry {
 }
 
 const CABINETS: Record<string, CabinetEntry> = {
+  'big-lulu': { component: bally, backdrop: 'linear-gradient(#0f2f38, #16060c 900px)' },
   'canal-royale': {
     component: defineAsyncComponent(() => import('./canal-royale/CanalRoyaleCabinet.vue')),
     backdrop: 'linear-gradient(#0a1450, #061a3a 900px)'

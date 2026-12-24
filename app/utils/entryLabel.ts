@@ -63,7 +63,7 @@ type AnyPayEntry
     | { id: string, kind: 'allSame', symbol: string }
     | { id: string, kind: 'anyOf', symbols: string[] }
     | { id: string, kind: 'count', symbol: string, n: number }
-    | { id: string, kind: 'run', symbol: string, length: number }
+    | { id: string, kind: 'run', symbol: string, length: number, orMore?: true }
     | { id: string, kind: 'allOf', symbol: string }
     | { id: string, symbol: string, length: number }
 
@@ -99,7 +99,7 @@ export function entryLabel(def: MachineDef | null, entryId: string): string {
     case 'allSame': return `3× ${sym(entry.symbol)}`
     case 'anyOf': return `Any ${entry.symbols.map(sym).join(' / ')}`
     case 'count': return `${entry.n}× ${sym(entry.symbol)}`
-    case 'run': return `${entry.length}× ${sym(entry.symbol)}`
-    case 'allOf': return `3× ${sym(entry.symbol)}`
+    case 'run': return `${entry.length}${entry.orMore === true ? ' or more' : ''}× ${sym(entry.symbol)}`
+    case 'allOf': return `${def.family === 'bally-em' ? def.strips.length : 3}× ${sym(entry.symbol)}`
   }
 }

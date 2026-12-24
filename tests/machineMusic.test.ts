@@ -14,7 +14,7 @@ vi.mock('../app/utils/audio', () => ({
   closeChannel: vi.fn(),
   playInto: vi.fn((_g: unknown, make: () => void) => make())
 }))
-const VINTAGE = ['series-e-3line', 'series-e-multiplier']
+const VINTAGE = ['big-lulu', 'series-e-3line', 'series-e-multiplier']
 const notes = () => vi.mocked(audio.tone).mock.calls.length
 /** when the last sound of everything played so far starts */
 const lastAt = () => Math.max(...vi.mocked(audio.tone).mock.calls.map(c => c[4] ?? 0), ...vi.mocked(audio.bell).mock.calls.map(c => c[3] ?? 0))

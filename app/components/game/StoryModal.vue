@@ -24,6 +24,9 @@ const story = computed(() => def.value === null ? null : MACHINE_STORIES[def.val
       <div
         v-if="def"
         class="space-y-5 text-sm leading-relaxed text-neutral-200"
+        tabindex="0"
+        role="region"
+        aria-label="The story of this machine"
         data-test="story"
       >
         <template v-if="story">

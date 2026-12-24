@@ -327,7 +327,12 @@ const wheelTruth = computed(() => {
       <p class="text-xs text-neutral-300">
         Drawn the instant you pressed Spin, each out of the number after the slash. The turning reels only reveal them.
       </p>
-      <div class="max-h-36 overflow-y-auto font-mono text-sm divide-y divide-neutral-800/50">
+      <div
+        class="max-h-36 overflow-y-auto font-mono text-sm divide-y divide-neutral-800/50"
+        tabindex="0"
+        role="region"
+        aria-label="The random numbers behind the last spin"
+      >
         <div
           v-for="(d, i) in draws"
           :key="i"

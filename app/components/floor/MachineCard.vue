@@ -21,10 +21,13 @@ const FAMILY_LABEL: Record<MachineDef['family'], string> = {
 
 // Floor-card payline / ways signpost
 const tag = computed(() => payTag(props.def))
+const familyLabel = computed(() => props.def.id === 'big-lulu' ? 'Vintage giant' : FAMILY_LABEL[props.def.family])
 
 const jackpotCents = computed<number | null>(() => {
   const state = store.machineStates[props.def.id]
   const prog = state?.progressive ?? null
+  // the giant's prize never grows, but it is the whole reason she stands by the door
+  if (props.def.id === 'big-lulu' && props.def.family === 'bally-em') return props.def.paytable[0]!.pay * props.def.denominationCents
   if (props.def.progressive === null) return null
   if (prog === null) {
     const cfg = props.def.progressive
@@ -82,7 +85,7 @@ function play() {
     />
     <span class="mc-deck">
       <span class="mc-facts">
-        <span>{{ FAMILY_LABEL[def.family] }} · {{ formatCents(def.denominationCents) }}/credit</span>
+        <span>{{ familyLabel }} · {{ formatCents(def.denominationCents) }}/credit</span>
         <span :data-test="`paytag-${def.id}`">{{ tag }}</span>
       </span>
       <span class="mc-row">

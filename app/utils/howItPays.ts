@@ -72,6 +72,13 @@ export function howItPays(def: MachineDef): HowItPays | null {
         paths: [[1, 1, 1], [0, 0, 0], [2, 2, 2]]
       }
     }
+    if (def.maxCoins === 1) {
+      const top = def.paytable[0]!
+      return {
+        sentence: `Only the middle row counts. Three or more matching symbols, starting from the left, pay, and cherries pay from just one. The million needs ${pluralize(def.symbols[top.symbol]!.label)} on all ${def.strips.length} reels.`,
+        paths: [[1, 1, 1], [1, 1, 1, 1, 1], [1]]
+      }
+    }
     return {
       sentence: `Only the middle line counts. Three or more matching symbols, starting from the left, pay. Bars need all ${all}; cherries pay from just one. More coins multiply what you win, but ${def.strips.length} Sevens pay the jackpot only with ${def.maxCoins} coins in.`,
       paths: [[1, 1, 1], [1]]
