@@ -105,7 +105,9 @@ try {
 
     let textOk = false
     try {
-      await page.goto(BASE + check.path, { waitUntil: 'domcontentloaded', timeout: check.timeoutMs })
+      const res = await page.goto(BASE + check.path, { waitUntil: 'domcontentloaded', timeout: check.timeoutMs })
+      // without the header there is nothing to violate, and a broken build would pass
+      if (!res.headers()['content-security-policy']) problems.push('no Content-Security-Policy header: did pnpm generate finish?')
       await page.waitForFunction(
         (needle, extra) => document.body.innerText.includes(needle)
           && (extra === null || document.body.innerText.includes(extra)),
