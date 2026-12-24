@@ -69,7 +69,8 @@ export function unlockAudio(): void {
       ctx = new Ctor()
       buildMix(ctx)
     }
-    if (ctx.state === 'suspended') void ctx.resume()
+    // not just 'suspended': an iPhone calls it 'interrupted' after a call or a locked screen
+    if (ctx.state !== 'running') void ctx.resume()
     // The gesture that unlocks the context also pays for the sampled stings, so
     // the boot doesn't. Idempotent, fire-and-forget; failures are swallowed.
     warmSamples()
@@ -77,9 +78,32 @@ export function unlockAudio(): void {
   } catch { /* Web Audio unavailable — play on in silence */ }
 }
 
-/** True once the browser has really let sound start, which a scroll does not do. */
-export function isAudioAwake(): boolean {
-  return ctx?.state === 'running'
+/** The sound clock when last looked at, to catch one that has stopped. */
+let clock: { sound: number, at: number } | null = null
+function readClock(): void {
+  clock = ctx?.state === 'running' ? { sound: ctx.currentTime, at: performance.now() } : null
+}
+
+/**
+ * Call on every tap and key. A phone can take the sound away at any time (a call, a
+ * locked screen, another app), and often gives it back only for a touch. An iPhone may
+ * also say it is running when it has frozen: then the clock stands still, and only
+ * stopping and starting it again helps.
+ */
+export function wakeAudio(): void {
+  if (ctx === null || ctx.state !== 'running') {
+    unlockAudio()
+    clock = null
+    return
+  }
+  if (clock !== null && performance.now() - clock.at < 300) return // too soon to tell
+  if (clock !== null && ctx.currentTime === clock.sound) {
+    void ctx.suspend()
+    void ctx.resume()
+    clock = null
+    return
+  }
+  readClock()
 }
 
 /** The loudest input the peak curve can take; a wave shaper only reads -1 to 1. */
@@ -177,6 +201,7 @@ export function setPageHidden(hidden: boolean): void {
   if (ctx === null) return
   if (hidden) void ctx.suspend()
   else void ctx.resume()
+  clock = null
 }
 
 function syncFloor(): void {
@@ -566,6 +591,12 @@ export function sfxShatter(): void {
 export function sfxDrop(): void {
   tone(90, 0.12, 0.3, 'triangle')
   noiseBurst(0.06, 0.25, 'lowpass', 600, 1, 0.02)
+}
+
+/** A rubber stamp hitting the page. */
+export function sfxStamp(delay = 0): void {
+  tone(120, 0.2, 0.4, 'sine', delay, 45)
+  noiseBurst(0.12, 0.5, 'lowpass', 700, 1, delay)
 }
 
 /** A trophy: three quick rising notes and a sparkle, unlike anything a machine plays. */

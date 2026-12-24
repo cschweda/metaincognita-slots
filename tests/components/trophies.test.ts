@@ -3,6 +3,8 @@ import { readdirSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import AppPassportStamp from '../../app/components/AppPassportStamp.vue'
+import AppTrophySpin from '../../app/components/AppTrophySpin.vue'
 import AppTrophyToast from '../../app/components/AppTrophyToast.vue'
 import Trophies from '../../app/pages/trophies.vue'
 import { FLOOR } from '../../app/machines'
@@ -10,7 +12,7 @@ import { useSlotsStore } from '../../app/stores/slots'
 import { TROPHY_KEY, useTrophyStore } from '../../app/stores/trophies'
 import { LESSONS, TROPHIES } from '../../app/utils/trophies'
 
-const stubs = { AppTrophyCup: true, Transition: false }
+const stubs = { AppTrophyCup: true, AppTrophySpin: true, AppPassportStamp: true, Transition: false }
 enableAutoUnmount(afterEach)
 
 describe('trophies', () => {
@@ -91,6 +93,40 @@ describe('trophies', () => {
     store.revealDone()
     await w.vm.$nextTick()
     expect(useTrophyStore().stamps).toEqual(['sevens-ablaze', 'canal-royale'])
+  })
+
+  it('spins once per click, and can be spun again once it stops', async () => {
+    const w = mount(AppTrophySpin, { props: { tier: 'gold', name: 'Professor', earned: true }, global: { stubs: { AppTrophyCup: true } } })
+    const button = w.find('button')
+    expect(button.attributes('aria-label')).toBe('Spin the Professor trophy')
+    expect(w.find('.back').attributes('back')).toBe('777')
+    await button.trigger('click')
+    expect(button.classes()).toContain('is-spinning')
+    await w.find('.spark').trigger('animationend')
+    expect(button.classes()).toContain('is-spinning')
+    await w.find('.cup').trigger('animationend')
+    expect(button.classes()).not.toContain('is-spinning')
+    await button.trigger('click')
+    expect(button.classes()).toContain('is-spinning')
+  })
+
+  it('turns a stamp over to show its era, with ink only if you have it', async () => {
+    const make = (stamped: boolean) => mount(AppPassportStamp, { props: { name: 'Big Lulu', era: 'vintage', stamped, art: 'x.svg' } })
+    const [mine, empty] = [make(true), make(false)]
+    expect([mine.find('.back').text(), empty.find('.back').text()]).toEqual(['vintage', 'Not yet stamped'])
+    expect([mine.find('img').exists(), empty.find('img').exists()]).toEqual([true, false])
+    await mine.find('button').trigger('click')
+    await empty.find('button').trigger('click')
+    expect([mine.findAll('.drop').length, empty.findAll('.drop').length]).toEqual([10, 0])
+    await mine.find('.disc').trigger('animationend')
+    expect(mine.find('button').classes()).not.toContain('is-moving')
+  })
+
+  it('has a blank back and no sparkles until it is earned', async () => {
+    const w = mount(AppTrophySpin, { props: { tier: 'gold', name: 'Professor', earned: false }, global: { stubs: { AppTrophyCup: true } } })
+    expect(w.find('.back').attributes('back')).toBe('?')
+    await w.find('button').trigger('click')
+    expect(w.findAll('.spark')).toHaveLength(0)
   })
 
   it('shows the shelf, and clears it only after asking', async () => {

@@ -2,7 +2,8 @@
 <script setup lang="ts">
 import type { Tier } from '~/utils/trophies'
 
-defineProps<{ tier: Tier }>()
+/** `back` is the engraving; leave it out for the front. */
+defineProps<{ tier: Tier, back?: string }>()
 const METAL: Record<Tier, [string, string]> = {
   bronze: ['#d98a4e', '#8a4a1e'],
   silver: ['#e6edf2', '#8796a3'],
@@ -30,5 +31,19 @@ const METAL: Record<Tier, [string, string]> = {
       d="M27 3h12c0 18-4 28-15 30 6-6 5-18 3-30zM21 32h6v9h9v8H12v-8h9z"
       :fill="METAL[tier][1]"
     />
+    <template v-if="back !== undefined">
+      <path
+        d="M12 6h24c-.6 13-4 20-12 23C16 26 12.6 19 12 6z"
+        :fill="METAL[tier][1]"
+      />
+      <text
+        x="24"
+        y="18"
+        text-anchor="middle"
+        font-family="Bungee, sans-serif"
+        font-size="9.5"
+        :fill="METAL[tier][0]"
+      >{{ back }}</text>
+    </template>
   </svg>
 </template>
