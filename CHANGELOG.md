@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.26.0] - Unreleased
+## [0.26.0] - 2026-12-24
 
 ### Added
 - Big Lulu, the fifteenth machine: the 1970s giant by the casino door. Eight reels,
