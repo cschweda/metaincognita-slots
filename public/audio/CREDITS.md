@@ -33,7 +33,9 @@ sting is already in memory when it is needed.
 
 `casino-floor.m4a` is a 94-second seamless loop of people and machines on a casino
 floor, played under everything on the floor page and at every machine. It has its
-own switch, and it is fetched only after the first click on one of those pages.
+own switch, and it is fetched only after the first click on one of those pages. In the
+lobby it plays twice at once, the second copy slower and deeper, with synthesized
+machines (`app/utils/lobbyMachines.ts`) playing across the room.
 
 - **Original:** `freesound_community-bruit-2-casino-56939.mp3`, leveled and looped
 - **Artist:** freesound_community

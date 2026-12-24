@@ -20,6 +20,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - What "up to ×27" means: every multiplier Thunderhoof's wilds can make, and how often.
 
 ### Changed
+- The lobby sounds bigger and louder than the room around a machine: a deeper second crowd,
+  and other machines playing across the floor, with a jackpot bell now and then. The Crowd
+  switch turns all of it off.
 - The Sim Lab's math panel names its machine.
 
 ### Fixed

@@ -12,6 +12,7 @@
  */
 
 import { ref } from 'vue'
+import { nextLobbySound } from '~/utils/lobbyMachines'
 
 const MUTE_KEY = 'slots-sound-muted'
 const FLOOR_MUTE_KEY = 'slots-floor-muted'
@@ -23,10 +24,18 @@ const MACHINE_GAIN = 4.6
 // The machine in front of you sits a little above the crowd. Every sound was
 // measured against the recording at these two levels.
 const FLOOR_GAIN = 0.55
+// The lobby has no game to sit under, so the room itself is louder there: the crowd,
+// a second deeper crowd behind it, and the machines across the floor.
+const LOBBY_CROWD_GAIN = 0.95
+const LOBBY_GAIN = 1
+const LOBBY_MACHINE_GAIN = 2.4
 let machineBus: GainNode | null = null
 let floorBus: GainNode | null = null
+let lobbyBus: GainNode | null = null
 /** where the sound being made right now goes; see playInto */
 let target: AudioNode | null = null
+/** making a lobby sound: the crowd switch rules it, not the machine switch */
+let ambient = false
 
 let ctx: AudioContext | null = null
 // Reactive so cabinet mute buttons (label + aria-pressed) track it live;
@@ -82,6 +91,9 @@ function buildMix(c: AudioContext): void {
   floorBus = c.createGain()
   floorBus.gain.value = 0
   floorBus.connect(limiter)
+  lobbyBus = c.createGain()
+  lobbyBus.gain.value = 0
+  lobbyBus.connect(limiter)
 }
 
 /** A private channel for music, so it can be cut off in one move. Null when silent. */
@@ -111,10 +123,14 @@ let floorBuffer: AudioBuffer | null = null
 let floorSource: AudioBufferSourceNode | null = null
 let floorLoading = false
 let onFloor = false
+let inLobby = false
+let lobbyCrowd: AudioBufferSourceNode | null = null
+let lobbyTimer: ReturnType<typeof setTimeout> | null = null
 
 /** Pages where the casino is around you: the floor itself and every machine. */
-export function setOnFloor(here: boolean): void {
+export function setOnFloor(here: boolean, lobby = false): void {
   onFloor = here
+  inLobby = here && lobby
   syncFloor()
 }
 export function isFloorMuted(): boolean {
@@ -135,7 +151,11 @@ export function setPageHidden(hidden: boolean): void {
 function syncFloor(): void {
   if (ctx === null || floorBus === null) return
   const wanted = onFloor && !floorMuted.value
-  floorBus.gain.setTargetAtTime(wanted ? FLOOR_GAIN : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
+  const lobby = wanted && inLobby
+  floorBus.gain.setTargetAtTime(wanted ? (lobby ? LOBBY_CROWD_GAIN : FLOOR_GAIN) : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
+  lobbyBus?.gain.setTargetAtTime(lobby ? LOBBY_GAIN : 0, ctx.currentTime, lobby ? 0.5 : 0.2)
+  if (lobby) openLobby(ctx)
+  else closeLobby()
   if (!wanted || floorSource !== null) return
   if (floorBuffer === null) {
     void loadFloor(ctx)
@@ -147,6 +167,61 @@ function syncFloor(): void {
   floorSource.connect(floorBus)
   floorSource.start()
 }
+
+// ── The lobby: a bigger room, with machines playing across it ───────────────
+function openLobby(c: AudioContext): void {
+  // the same crowd from another part of the tape, slower and so deeper
+  if (lobbyCrowd === null && floorBuffer !== null) {
+    lobbyCrowd = c.createBufferSource()
+    lobbyCrowd.buffer = floorBuffer
+    lobbyCrowd.loop = true
+    lobbyCrowd.playbackRate.value = 0.86
+    const vol = c.createGain()
+    vol.gain.value = 0.5
+    lobbyCrowd.connect(vol).connect(lobbyBus!)
+    lobbyCrowd.start(0, floorBuffer.duration / 2)
+  }
+  lobbyTimer ??= setTimeout(playAcrossTheRoom, 400)
+}
+function closeLobby(): void {
+  if (lobbyTimer !== null) clearTimeout(lobbyTimer)
+  lobbyTimer = null
+}
+function playAcrossTheRoom(): void {
+  const c = ctx!
+  const { play, seconds, wait } = nextLobbySound()
+  if (c.state === 'running') {
+    // further away is quieter and duller, and everything has a little echo
+    const far = Math.random()
+    const dull = c.createBiquadFilter()
+    dull.type = 'lowpass'
+    dull.frequency.value = 6500 - far * 4800
+    const pan = c.createStereoPanner()
+    pan.pan.value = Math.random() * 1.7 - 0.85
+    const echo = c.createDelay(0.5)
+    echo.delayTime.value = 0.09 + far * 0.12
+    const echoVol = c.createGain()
+    echoVol.gain.value = 0.25 + far * 0.2
+    const channel = c.createGain()
+    channel.gain.value = LOBBY_MACHINE_GAIN * (1 - far * 0.6)
+    channel.connect(dull).connect(pan).connect(lobbyBus!)
+    dull.connect(echo).connect(echoVol).connect(pan)
+    echoVol.connect(echo)
+    ambient = true
+    try {
+      playInto(channel, play)
+    } finally {
+      ambient = false
+    }
+    setTimeout(() => {
+      channel.disconnect()
+      pan.disconnect()
+      echoVol.disconnect()
+    }, seconds * 1000 + 1500)
+  }
+  lobbyTimer = setTimeout(playAcrossTheRoom, wait * 1000)
+}
+
 async function loadFloor(c: AudioContext): Promise<void> {
   if (floorLoading) return
   floorLoading = true
@@ -181,7 +256,7 @@ export function isMuted(): boolean {
 
 /** True when a sound may actually play right now. */
 function live(): boolean {
-  return !muted.value && ctx !== null && ctx.state === 'running'
+  return (ambient || !muted.value) && ctx !== null && ctx.state === 'running'
 }
 
 /** A single oscillator note with an attack/decay envelope; optional pitch glide. */
