@@ -8,6 +8,7 @@ import { SERIES_E_3LINE } from '../../app/machines/series-e-3line'
 describe('pluralize', () => {
   it.each([
     ['King', 'Kings'], ['Cherry', 'Cherries'], ['Winged Lion', 'Winged Lions'],
+    ['Stack of Chips', 'Stacks of Chips'], ['Lucky Dice', 'Lucky Dice'], ['Skis', 'Skis'],
     ['Seven', 'Sevens'], ['Carnival Mask', 'Carnival Masks'], ['Ten', 'Tens']
   ])('%s -> %s', (a, b) => expect(pluralize(a)).toBe(b))
 })

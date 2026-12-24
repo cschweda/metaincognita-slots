@@ -4,9 +4,10 @@ import { buildBonusMoments, finalStreets, LOTS } from '../app/engine/buildBonus'
 import { nearMisses } from '../app/engine/nearMiss'
 import { validateMachineDef } from '../app/engine/validate'
 import { videoExactRtp } from '../app/engine/videoRtp'
+import { FLOOR } from '../app/machines'
 import { SUGAR_TOWN as S } from '../app/machines/sugar-town'
 import { YETI_PEAK as Y } from '../app/machines/yeti-peak'
-import { buildMessage, giantMessage, streetText } from '../app/utils/buildBonus'
+import { bonusHint, buildMessage, giantMessage, streetText } from '../app/utils/buildBonus'
 import { howItPays } from '../app/utils/howItPays'
 
 const build = S.buildBonus!
@@ -182,5 +183,16 @@ describe('Yeti Peak', () => {
     expect(() => validateMachineDef({ ...Y, freeSpins: { ...Y.freeSpins!, retrigger: true } })).toThrow()
     expect(() => validateMachineDef({ ...Y, giant: { ...giants, symbols: [{ symbol: 'SG', weight: 1 }] } })).toThrow()
     expect(() => validateMachineDef({ ...Y, giant: { ...giants, numer: 25 } })).toThrow()
+  })
+})
+
+describe('bonusHint', () => {
+  it('names the real trigger, and stays quiet on machines without one', () => {
+    const video = FLOOR.filter((m): m is VideoMachineDef => m.family === 'video')
+    const hints = Object.fromEntries(video.map(m => [m.id, bonusHint(m)]).filter(([, h]) => h !== null))
+    expect(hints).toEqual({
+      'sugar-town': '6 hammers in one spin start the building',
+      'high-roller-row': '3 dice in one spin start the board'
+    })
   })
 })

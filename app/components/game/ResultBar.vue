@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { formatCredits, formatCents, formatSignedCredits } from '~/utils/format'
 import { summariseWins } from '~/utils/winLines'
-import { bankrollSeries } from '~/utils/bankrollSeries'
+import { bankrollSeries, thisSitting } from '~/utils/bankrollSeries'
 import type { SeriesPoint, SpinKind } from '~/utils/bankrollSeries'
 import type { SpinOutcome } from '~/engine'
 
@@ -35,7 +35,7 @@ watch(
     held.value = out !== null && out.machineId === store.currentMachineId
       ? {
           out,
-          series: bankrollSeries(store.history, store.bankrollCents, 30),
+          series: bankrollSeries(thisSitting(store.history, out.machineId), store.bankrollCents, 30),
           // the balance belongs to the held result too: frozen with it
           credits: store.creditBalance,
           cents: store.bankrollCents
@@ -78,25 +78,30 @@ const spark = computed(() => {
   const min = Math.min(...cents)
   const max = Math.max(...cents)
   const rng = (max - min) || 1
+  const y = (c: number): number => h - pad - (h - 2 * pad) * ((c - min) / rng)
   const pts = series.map((p, i) => ({
     x: pad + (w - 2 * pad) * (i / (series.length - 1)),
-    y: h - pad - (h - 2 * pad) * ((p.cents - min) / rng),
+    y: y(p.cents),
+    cents: p.cents,
     kind: p.kind
   }))
   return {
     w,
     h,
+    min,
+    max,
+    startY: y(cents[0]!),
     line: pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
     // the line takes the trend's colour; the dots carry the per-spin truth
     color: cents[cents.length - 1]! >= cents[0]! ? '#34d399' : '#fb7185',
-    dots: pts.filter((p): p is { x: number, y: number, kind: SpinKind } => p.kind !== null)
+    dots: pts.filter((p): p is { x: number, y: number, cents: number, kind: SpinKind } => p.kind !== null)
   }
 })
 
 const sparkLabel = computed(() => {
   const dots = spark.value?.dots ?? []
   const n = (k: SpinKind) => dots.filter(d => d.kind === k).length
-  return `Bankroll across the last ${dots.length} ${dots.length === 1 ? 'spin' : 'spins'}: `
+  return `Your money over the last ${dots.length} ${dots.length === 1 ? 'spin' : 'spins'} on this machine, between ${formatCents(spark.value?.min ?? 0)} and ${formatCents(spark.value?.max ?? 0)}: `
     + `${n('win')} won, ${n('ldw')} paid no more than the bet, ${n('loss')} paid nothing.`
 })
 </script>
@@ -157,37 +162,64 @@ const sparkLabel = computed(() => {
         v-if="spark"
         class="flex shrink-0 flex-col items-end gap-1"
       >
-        <svg
-          :viewBox="`0 0 ${spark.w} ${spark.h}`"
-          :width="spark.w"
-          :height="spark.h"
-          class="h-auto w-28 sm:w-60"
-          role="img"
-          :aria-label="sparkLabel"
+        <div
+          data-test="spark-title"
+          class="whitespace-nowrap text-[10px] font-semibold text-neutral-300"
         >
-          <polyline
-            :points="spark.line"
-            fill="none"
-            :stroke="spark.color"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            opacity="0.55"
-          />
-          <circle
-            v-for="(d, i) in spark.dots"
-            :key="i"
-            data-test="spark-dot"
-            :data-kind="d.kind"
-            :cx="d.x"
-            :cy="d.y"
-            r="2.6"
-            :fill="DOT[d.kind]"
-            stroke="#05070d"
-            stroke-width="0.8"
-          ><title>{{ DOT_LABEL[d.kind] }}</title></circle>
-        </svg>
+          Your money<span class="max-sm:hidden"> here, last {{ spark.dots.length }} {{ spark.dots.length === 1 ? 'spin' : 'spins' }}</span>
+        </div>
+        <div class="flex items-stretch gap-1.5">
+          <div
+            data-test="spark-scale"
+            class="hidden flex-col justify-between text-right font-mono text-[10px] leading-none text-neutral-400 sm:flex"
+          >
+            <span>{{ formatCents(spark.max) }}</span>
+            <span v-if="spark.min !== spark.max">{{ formatCents(spark.min) }}</span>
+          </div>
+          <svg
+            :viewBox="`0 0 ${spark.w} ${spark.h}`"
+            :width="spark.w"
+            :height="spark.h"
+            class="h-auto w-28 sm:w-60"
+            role="img"
+            :aria-label="sparkLabel"
+          >
+            <line
+              data-test="spark-start"
+              x1="0"
+              :x2="spark.w"
+              :y1="spark.startY"
+              :y2="spark.startY"
+              stroke="#a3a3a3"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+              opacity="0.7"
+            />
+            <polyline
+              :points="spark.line"
+              fill="none"
+              :stroke="spark.color"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.55"
+            />
+            <circle
+              v-for="(d, i) in spark.dots"
+              :key="i"
+              data-test="spark-dot"
+              :data-kind="d.kind"
+              :cx="d.x"
+              :cy="d.y"
+              r="2.6"
+              :fill="DOT[d.kind]"
+              stroke="#05070d"
+              stroke-width="0.8"
+            ><title>{{ DOT_LABEL[d.kind] }}: {{ formatCents(d.cents) }} left</title></circle>
+          </svg>
+        </div>
         <div class="hidden items-center gap-2.5 text-[9px] font-semibold text-neutral-400 sm:flex">
+          <span class="rb-key"><i class="rb-dash" />where you started</span>
           <span class="rb-key"><i :style="{ background: DOT.win }" />win</span>
           <span class="rb-key"><i :style="{ background: DOT.ldw }" />paid, not ahead</span>
           <span class="rb-key"><i :style="{ background: DOT.loss }" />no pay</span>
@@ -228,7 +260,7 @@ const sparkLabel = computed(() => {
    card, and it must never move out from under a rattling finger. */
 .rb-body {
   margin-top: 4px;
-  min-height: 66px; /* sparkline (48) + its legend */
+  min-height: 86px; /* the graph's title, the graph (48) and its key */
 }
 
 .rb-chips {
@@ -252,5 +284,11 @@ const sparkLabel = computed(() => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+}
+.rb-key .rb-dash {
+  width: 12px;
+  height: 0;
+  border-top: 1px dashed #a3a3a3;
+  border-radius: 0;
 }
 </style>

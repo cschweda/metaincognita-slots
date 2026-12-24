@@ -132,9 +132,10 @@ describe('ResultBar — win/loss dots on the bankroll sparkline', () => {
   it('marks one dot per spin, colored by what it did to the BANKROLL', async () => {
     const { store, wrapper } = setup()
     store.history = [
-      { coinsInCents: 25, payoutCents: 0 }, // clean loss
-      { coinsInCents: 25, payoutCents: 10 }, // LDW: paid, still down
-      { coinsInCents: 25, payoutCents: 100 } // real win
+      { machineId: 'big-lulu', coinsInCents: 1000, payoutCents: 0 }, // another machine: not this graph's business
+      { machineId: 'canal-royale', coinsInCents: 25, payoutCents: 0 }, // clean loss
+      { machineId: 'canal-royale', coinsInCents: 25, payoutCents: 10 }, // LDW: paid, still down
+      { machineId: 'canal-royale', coinsInCents: 25, payoutCents: 100 } // real win
     ] as never
     store.spinning = false
     store.lastOutcome = { machineId: 'canal-royale', grid: [], totalPayout: 100, coinsIn: 25, wins: [] } as never
@@ -143,5 +144,9 @@ describe('ResultBar — win/loss dots on the bankroll sparkline', () => {
     const dots = wrapper.findAll('[data-test="spark-dot"]')
     expect(dots).toHaveLength(3) // the leading baseline point is a balance, not a spin
     expect(dots.map(d => d.attributes('data-kind'))).toEqual(['loss', 'ldw', 'win'])
+    expect(wrapper.get('[data-test="spark-title"]').text()).toContain('last 3 spins')
+    // $1,000 now, up 35 cents on this machine, 40 cents down at the worst
+    expect(wrapper.get('[data-test="spark-scale"]').text()).toBe('$1,000$999.25')
+    expect(wrapper.find('[data-test="spark-start"]').exists()).toBe(true)
   })
 })
