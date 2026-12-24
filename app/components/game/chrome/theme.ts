@@ -9,6 +9,7 @@ const CHROME_THEME: Record<string, ChromeTheme> = {
   'ruby-of-gargoyle': { accent: '#e11d48', secondary: '#475569', glow: '#fb7185', backdrop: '#0c0810' },
   'canal-royale': { accent: '#f59e0b', secondary: '#0e7490', glow: '#fcd34d', backdrop: '#06181d' },
   'potion-party': { accent: '#a855f7', secondary: '#22c55e', glow: '#d08aff', backdrop: '#12062a' },
+  'thunderhoof': { accent: '#ff8a2a', secondary: '#ffd23f', glow: '#ffc890', backdrop: '#2e0e06' },
   'high-roller-row': { accent: '#ff3fa0', secondary: '#35d8ff', glow: '#ffa0d0', backdrop: '#14042e' },
   'sugar-town': { accent: '#ff5ab4', secondary: '#35c8ff', glow: '#ffa8dc', backdrop: '#3a0828' },
   'yeti-peak': { accent: '#6ad8ff', secondary: '#a78bfa', glow: '#bfefff', backdrop: '#06143c' },

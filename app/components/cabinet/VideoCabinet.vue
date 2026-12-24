@@ -20,6 +20,7 @@ import { useReelSymbols } from '~/composables/useReelSymbols'
 import { useSpinControls } from '~/composables/useSpinControls'
 import { useStageLoop } from '~/composables/useStageLoop'
 import type { PotEffect, SpinOutcome, VideoMachineDef } from '~/engine'
+import { rowsOf } from '~/engine/videoAwards'
 import { useSlotsStore } from '~/stores/slots'
 import { boardMessage, startsBoard } from '~/utils/boardBonus'
 import { buildMessage, giantMessage, giantOf, startsBuilding, streetText } from '~/utils/buildBonus'
@@ -30,6 +31,7 @@ import { boardWorth, orbMessage, startsOrbBonus } from '~/utils/orbBoard'
 import { potMessage, startsPotBonus } from '~/utils/potBonus'
 import { Particles } from '~/utils/particles'
 import { sizedContext } from '~/utils/sizedContext'
+import { wildMessage } from '~/utils/wildMults'
 import { summariseWins } from '~/utils/winLines'
 import type { VideoTheme } from './videoTheme'
 
@@ -39,7 +41,6 @@ const DiceBoard = defineAsyncComponent(() => import('~/components/cabinet/DiceBo
 
 const WIDE = { w: 1280, h: 800 }
 const COMPACT = { w: 480, h: 760 }
-const CELL = 157
 /** Canvases are wider than the cabinet so nothing is cut off at its edges. */
 const BACK = { x: -400, w: 2080, h: 860 }
 const FRONT = { x: -240, w: 1760, h: 860 }
@@ -48,6 +49,10 @@ const REELS = 5
 const store = useSlotsStore()
 const def = computed(() => store.currentDef as VideoMachineDef | null)
 const { labelFor } = useReelSymbols(def)
+// a cabinet serves one machine for as long as it is on screen
+const ROWS = def.value === null ? [0, 1, 2] : rowsOf(def.value)
+/** The window is 471 px tall, however many boxes share it. */
+const CELL = 471 / ROWS.length
 const { canSpin, inFeature } = useSpinControls()
 
 const { board, street, trip, tries, grand, rows, boiled } = useOrbBoard()
@@ -72,14 +77,14 @@ const grid = computed<string[][]>(() => {
   const d = def.value
   if (d === null) return []
   const out = store.lastOutcome
-  if (out !== null && out.machineId === d.id && out.grid.length === REELS) return out.grid.map(col => col.slice(0, 3))
+  if (out !== null && out.machineId === d.id && out.grid.length === REELS) return out.grid.map(col => col.slice(0, ROWS.length))
   if (board.value !== null && lock.value !== null) { // a bonus resumed after a reload
     const { orbSymbol, emptySymbol } = lock.value
     return d.strips.map((_, r) => [0, 1, 2].map(row => board.value![r * rows.value + row] === null ? emptySymbol : orbSymbol))
   }
   // The first real resting place where nothing lines up: some strips open on
   // stacked symbols, which would greet the player with a win or a bonus nobody made.
-  const window = (from: number): string[][] => d.strips.map((s, r) => [0, 1, 2].map(row => s[(from + r + row) % s.length]!))
+  const window = (from: number): string[][] => d.strips.map((s, r) => ROWS.map(row => s[(from + r + row) % s.length]!))
   const quiet = (g: string[][]): boolean =>
     !g.flat().includes(lock.value?.orbSymbol ?? '')
     && g[0]!.every(s => [1, 2].some(r => !g[r]!.includes(s) && !(d.wildSymbol !== null && g[r]!.includes(d.wildSymbol))))
@@ -87,7 +92,7 @@ const grid = computed<string[][]>(() => {
 })
 const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
   reelCount: () => REELS,
-  visibleRows: 3,
+  visibleRows: ROWS.length,
   grid: () => grid.value,
   filler: () => {
     const hold = lock.value
@@ -146,7 +151,7 @@ function celebrate(out: SpinOutcome): void {
 const message = computed(() => {
   if (store.spinning) return 'Good luck…'
   if (demoStep.value !== null) return 'Just an example, not a spin'
-  const result = held.value === null ? '' : (def.value && (orbMessage(held.value, def.value) ?? potMessage(held.value, def.value) ?? buildMessage(held.value, def.value) ?? boardMessage(held.value, def.value) ?? giantMessage(held.value, def.value))) ?? cabinetMessage(held.value)
+  const result = held.value === null ? '' : (def.value && (orbMessage(held.value, def.value) ?? potMessage(held.value, def.value) ?? buildMessage(held.value, def.value) ?? boardMessage(held.value, def.value) ?? giantMessage(held.value, def.value) ?? wildMessage(held.value, def.value))) ?? cabinetMessage(held.value)
   if (!canSpin.value) return `${result} Out of credits${inFeature.value ? '. The bonus is waiting.' : '.'}`.trim()
   return result || `Press ${tries.value === null ? 'SPIN' : trip.value !== null ? 'ROLL' : 'RESPIN'} or the space bar`
 })

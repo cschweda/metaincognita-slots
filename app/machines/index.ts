@@ -16,6 +16,7 @@ import { STOP_AND_LOCK_777 } from './stop-and-lock-777'
 import { TEMPLE_OF_GOLD } from './temple-of-gold'
 import { SUGAR_TOWN } from './sugar-town'
 import { YETI_PEAK } from './yeti-peak'
+import { THUNDERHOOF } from './thunderhoof'
 import { WONDER_WHEEL } from './wonder-wheel'
 
 // The floor — the machines shown on the selection screen (and the ones the Sim Lab
@@ -23,6 +24,7 @@ import { WONDER_WHEEL } from './wonder-wheel'
 export const FLOOR: MachineDef[] = [
   WONDER_WHEEL, // the 1996 wheel archetype, wedge weights on the glass
   TEMPLE_OF_GOLD, // the free-play cascade trainer
+  THUNDERHOOF,
   HIGH_ROLLER_ROW,
   SUGAR_TOWN,
   YETI_PEAK,

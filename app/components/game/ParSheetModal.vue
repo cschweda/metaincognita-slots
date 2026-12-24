@@ -170,6 +170,9 @@ function videoFeatureRows(d: VideoMachineDef): { id: string, text: string, pay: 
         text: `${d.scatter.triggerCount}+ ${name(d.scatter.symbol)}: ${d.freeSpins.count} free spins${d.freeSpins.retrigger ? ', can retrigger' : ''}`,
         pay: `wins ×${d.freeSpins.multiplier}`
       })
+      const mults = d.freeSpins.wildMults ?? []
+      const total = mults.reduce((s, w) => s + w.weight, 0)
+      for (const w of mults) rows.push({ id: `wild-${w.symbol}`, text: `Free game wild ×${w.mult} · weight ${w.weight} of ${total}; wilds on different reels multiply each other`, pay: `×${w.mult} a way` })
     }
   }
   const h = d.holdAndSpin

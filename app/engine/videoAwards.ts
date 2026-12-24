@@ -13,7 +13,10 @@ export const LINES25: number[][] = [
   [2, 0, 2, 0, 2], [1, 0, 2, 0, 1], [1, 2, 0, 2, 1], [0, 2, 2, 2, 0], [2, 0, 0, 0, 2]
 ]
 
-/** Cell shown at `row` (0..2) when the reel stopped with `stop` as its top cell. */
+/** Row numbers a video machine shows, top first. */
+export const rowsOf = (def: Pick<VideoMachineDef, 'rows'>): number[] => def.rows === 4 ? [0, 1, 2, 3] : [0, 1, 2]
+
+/** Cell shown at `row` (0 = top) when the reel stopped with `stop` as its top cell. */
 export function cellAt(strip: SymbolId[], stop: number, row: number): SymbolId {
   return strip[(stop + row) % strip.length]!
 }
@@ -51,17 +54,24 @@ export function evalLine(
 
 export interface VideoWaysWin {
   entry: VideoPayEntry
+  /** routes across the reels, before any wild multiplier */
   ways: number
   payCredits: number
 }
 
 /**
- * 243-ways evaluation: per paying symbol, n[r] = count of symbol-or-wild cells
+ * Ways evaluation (243 on three rows, 1,024 on four): per paying symbol, n[r] = count of symbol-or-wild cells
  * in reel r's window; the maximal prefix with all n[r] >= 1 is the run; the
  * win is pay x prod(n[r]). Anchored: reel 1 must show the symbol itself
  * (wilds never appear on reel-1 strips). Each symbol pays only its longest run.
  */
 export function evalWays(def: VideoMachineDef, stops: number[]): VideoWaysWin[] {
+  return waysOnGrid(def, def.strips.map((strip, r) => rowsOf(def).map(row => cellAt(strip, stops[r]!, row))))
+}
+
+/** The same, on boxes already showing; free-game multiplier wilds count `mult` times over. */
+export function waysOnGrid(def: VideoMachineDef, grid: SymbolId[][]): VideoWaysWin[] {
+  const mults = new Map(def.freeSpins?.wildMults?.map(w => [w.symbol, w.mult]))
   const wins: VideoWaysWin[] = []
   const seen = new Set<SymbolId>()
   for (const probe of def.paytable) {
@@ -69,20 +79,24 @@ export function evalWays(def: VideoMachineDef, stops: number[]): VideoWaysWin[] 
     seen.add(probe.symbol)
     let run = 0
     let ways = 1
-    for (let r = 0; r < def.strips.length; r++) {
+    let worth = 1
+    for (const col of grid) {
       let n = 0
-      for (let row = 0; row < 3; row++) {
-        const c = cellAt(def.strips[r]!, stops[r]!, row)
-        if (c === probe.symbol || (def.wildSymbol !== null && c === def.wildSymbol)) n++
+      let w = 0
+      for (const c of col) {
+        const each = c === probe.symbol || (def.wildSymbol !== null && c === def.wildSymbol) ? 1 : mults.get(c) ?? 0
+        if (each > 0) n++
+        w += each
       }
       if (n === 0) break
       run++
       ways *= n
+      worth *= w
     }
     if (run < 3) continue
     const entry = def.paytable.find(e => e.symbol === probe.symbol && e.length === run)
     if (entry === undefined) continue
-    wins.push({ entry, ways, payCredits: entry.pay * ways })
+    wins.push({ entry, ways, payCredits: entry.pay * worth })
   }
   return wins
 }
@@ -92,7 +106,7 @@ export function scatterVisibleCount(def: VideoMachineDef, stops: number[]): numb
   if (def.scatter === null) return 0
   let k = 0
   for (let r = 0; r < def.strips.length; r++) {
-    for (let row = 0; row < 3; row++) {
+    for (const row of rowsOf(def)) {
       if (cellAt(def.strips[r]!, stops[r]!, row) === def.scatter.symbol) {
         k++
         break
