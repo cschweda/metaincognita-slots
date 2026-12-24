@@ -14,6 +14,8 @@ const props = defineProps<{ def: MachineDef }>()
 const store = useSlotsStore()
 const art = computed(() => FLOOR_ART[props.def.id] ?? FLOOR_ART['diamond-doubler']!)
 const free = computed(() => isFreePlay(props.def))
+/** the giant by the door: her card is as wide as the row */
+const giant = computed(() => props.def.id === 'big-lulu')
 
 const FAMILY_LABEL: Record<MachineDef['family'], string> = {
   'video': 'Video', 'stepper': 'Stepper', 'bally-em': 'Vintage Bally', 'pachislo': 'Pachislo', 'blackjack-reel': 'Crash reel', 'lock-reel': 'Stop & Lock', 'cascade': 'Cascade', 'wheel': 'Wheel bonus'
@@ -21,13 +23,13 @@ const FAMILY_LABEL: Record<MachineDef['family'], string> = {
 
 // Floor-card payline / ways signpost
 const tag = computed(() => payTag(props.def))
-const familyLabel = computed(() => props.def.id === 'big-lulu' ? 'Vintage giant' : FAMILY_LABEL[props.def.family])
+const familyLabel = computed(() => giant.value ? 'Vintage giant' : FAMILY_LABEL[props.def.family])
 
 const jackpotCents = computed<number | null>(() => {
   const state = store.machineStates[props.def.id]
   const prog = state?.progressive ?? null
   // the giant's prize never grows, but it is the whole reason she stands by the door
-  if (props.def.id === 'big-lulu' && props.def.family === 'bally-em') return props.def.paytable[0]!.pay * props.def.denominationCents
+  if (giant.value && props.def.family === 'bally-em') return props.def.paytable[0]!.pay * props.def.denominationCents
   if (props.def.progressive === null) return null
   if (prog === null) {
     const cfg = props.def.progressive
@@ -68,7 +70,7 @@ function play() {
        The accessible name IS the visible content — same stance as FeaturedMachine. -->
   <button
     class="mc"
-    :class="`is-${art.era}`"
+    :class="[`is-${art.era}`, { 'is-giant': giant }]"
     :style="{ '--trim': art.trim, '--glow': art.glow, '--logo': art.logo }"
     @click="play"
   >
@@ -155,12 +157,28 @@ function play() {
 .is-vintage .mc-deck { background: linear-gradient(#4a3426, #241812); }
 .is-vintage .mc-play { border-color: #c8b48a; background: #8a2c24; box-shadow: 0 4px 0 #3a1410; }
 
+/* the giant: worn brass, every bulb still lit, and the prize in lights */
+.mc.is-giant { background: linear-gradient(115deg, #f8e3a4, #a9782c 20%, #5a3a12 45%, #d8ab58 70%, #7a5218); box-shadow: 0 0 44px #e8963a88, 0 26px 34px -14px #c8702a, inset 0 -8px 14px #0007; }
+.is-giant .mc-marquee { min-height: 112px; background: radial-gradient(circle at 50% 110%, #d8803e, #8a2c24 45%, #3a1210); }
+.is-giant .mc-bulbs { border-width: 8px; border-color: #ffd98a; filter: drop-shadow(0 0 5px #ffb03a); opacity: 1; }
+.is-giant .mc-name { font-size: clamp(34px, 5vw, 58px); }
+.is-giant .mc-jackpot small { font-size: 14px; }
+.is-giant .mc-jackpot b { font-size: clamp(30px, 4.4vw, 50px); text-shadow: 0 0 22px #ff9a2a99; }
+@media (min-width: 820px) {
+  .is-giant .mc-screen { aspect-ratio: 3.4; }
+  .is-giant .mc-screen :deep(.ms-side) { left: 20cqw; }
+  .is-giant .mc-screen :deep(.ms-side + .ms-side) { left: auto; right: 20cqw; }
+  .is-giant .mc-play { padding: 14px 40px 12px; font-size: 26px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .mc.is-giant .mc-bulbs { animation: mc-old-chase 1.3s steps(2, jump-none) infinite alternate; }
   .mc:hover, .mc:focus-visible { transform: translateY(-7px) scale(1.015); }
   .mc:hover :deep(.ms-hero) { scale: 1.14; }
   .mc:active { transform: translateY(1px); }
   .mc:not(.is-vintage) .mc-bulbs { animation: mc-chase 1.1s steps(2, jump-none) infinite alternate; }
 }
 .mc:hover { box-shadow: 0 0 60px var(--glow), 0 30px 40px -12px var(--glow), inset 0 -8px 14px #0007; }
+@keyframes mc-old-chase { from { border-color: #ffe2a0; } to { border-color: #c8702a; } }
 @keyframes mc-chase { from { border-color: #ffe9a0; } to { border-color: #ff9ac8; } }
 </style>

@@ -17,6 +17,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   sundown. In its free games every wild carries ×2 or ×3, and wilds on different reels
   multiply each other, up to ×27. The X-ray shows how rare that is: 1 free game in
   13,824. It pays back 91.5491%.
+- Big Lulu looks and sounds like nothing else on the floor: a $1,000,000 sign in lights, a
+  chorus line, brass trim, passers-by a quarter of her height, a card as wide as the row,
+  and her own crank, siren, booms and fire bell.
 - Start over, on every page: clears the bankroll, records and machines for a completely
   new session. It always asks first, and offers a copy of the old session to keep.
 - Saved sessions are spreadsheet files (CSV) with totals, each machine and every spin.
