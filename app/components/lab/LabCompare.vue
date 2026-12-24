@@ -5,6 +5,8 @@ import type { SimLabResult } from '~/engine/sessions'
 import { COMPARE_COLORS, compareRows, compareSide, compareWords } from '~/utils/labCompare'
 import { formatPercent } from '~/utils/format'
 import type { ChartHelp } from '~/utils/chartHelp'
+import { PLAYING_AXIS, plotX, plotY, spinAxis, whole } from '~/utils/chartScale'
+import type { ChartKey, ChartPoint } from '~/utils/chartScale'
 import ChartFrame from './ChartFrame.vue'
 
 const props = defineProps<{ first: SimLabResult, second: SimLabResult, stale?: boolean }>()
@@ -24,19 +26,34 @@ const bars = computed(() => [a.value, b.value].map(s => ({
   ]
 })))
 
-// plot area inside the 320x170 viewBox, as on the other Lab charts
-const X0 = 34
-const X1 = 312
-const Y0 = 10
-const Y1 = 148
 const cap = computed(() => Math.max(props.first.spinCap, props.second.spinCap, 1))
 const lines = computed(() => runs.value.map((r, i) => ({
   color: COMPARE_COLORS[i]!,
   dash: i === 1 ? '6 3' : undefined,
-  points: r.survival.map(s =>
-    `${(X0 + (s.spins / cap.value) * (X1 - X0)).toFixed(1)},${(Y1 - s.fraction * (Y1 - Y0)).toFixed(1)}`
-  ).join(' ')
+  points: r.survival.map(s => `${plotX(s.spins / cap.value).toFixed(1)},${plotY(s.fraction).toFixed(1)}`).join(' ')
 })))
+const names = computed(() => [a.value.name, b.value.name])
+const keys = computed<ChartKey[]>(() => names.value.map((label, i) => ({ label, color: COMPARE_COLORS[i]!, kind: i === 1 ? 'dash' : 'line' })))
+// both runs share a spin cap, so their points line up
+const points = computed<ChartPoint[]>(() => props.first.survival.map((s, k) => {
+  const shares = runs.value.map(r => r.survival[k]?.fraction ?? 0)
+  return {
+    x: plotX(s.spins / cap.value),
+    heading: `Still playing at spin ${whole(s.spins)}`,
+    rows: shares.map((f, i) => ({ value: formatPercent(f, 1), label: `on ${names.value[i]}`, color: COMPARE_COLORS[i]!, dash: i === 1 })),
+    dots: shares.map((f, i) => ({ y: plotY(f), color: COMPARE_COLORS[i]! }))
+  }
+}))
+const numbers = computed(() => {
+  const n = points.value.length - 1
+  const every = Math.max(1, Math.round(n / 10))
+  return {
+    head: ['Spin', ...names.value],
+    rows: props.first.survival.flatMap((s, k) => k % every === 0 || k === n
+      ? [[whole(s.spins), ...points.value[k]!.rows.map(r => r.value)]]
+      : [])
+  }
+})
 const last = (r: SimLabResult): string => formatPercent(r.survival.at(-1)?.fraction ?? 0, 1)
 const summary = computed(() =>
   `After ${cap.value.toLocaleString('en-US')} spins, ${last(props.first)} of visitors still had money to play on ${a.value.name} and ${last(props.second)} on ${b.value.name}.`
@@ -181,12 +198,12 @@ const help = computed<ChartHelp>(() => ({
           title="Who is still playing"
           :summary="summary"
           :help="help"
+          :x="spinAxis(cap)"
+          :y="PLAYING_AXIS"
+          :points="points"
+          :numbers="numbers"
+          :keys="keys"
         >
-          <path
-            :d="`M${X0},${Y0} V${Y1} H${X1}`"
-            fill="none"
-            stroke="#404040"
-          />
           <polyline
             v-for="l in lines"
             :key="l.color"
@@ -197,33 +214,6 @@ const help = computed<ChartHelp>(() => ({
             :stroke-dasharray="l.dash"
             stroke-width="2"
           />
-          <text
-            :x="X0 - 4"
-            :y="Y0 + 4"
-            fill="#a3a3a3"
-            font-size="8"
-            text-anchor="end"
-          >
-            100%
-          </text>
-          <text
-            :x="X0 - 4"
-            :y="Y1"
-            fill="#a3a3a3"
-            font-size="8"
-            text-anchor="end"
-          >
-            0%
-          </text>
-          <text
-            :x="X1"
-            :y="Y1 + 12"
-            fill="#a3a3a3"
-            font-size="8"
-            text-anchor="end"
-          >
-            {{ cap.toLocaleString('en-US') }} spins
-          </text>
         </ChartFrame>
       </div>
     </div>
