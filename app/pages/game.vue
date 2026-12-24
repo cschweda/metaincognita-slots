@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { useBlackjackReel } from '~/composables/useBlackjackReel'
 import { useLockReel } from '~/composables/useLockReel'
 import { useMachineCall } from '~/composables/useMachineCall'
 import { useTheater } from '~/composables/useTheater'
+import { useTour } from '~/composables/useTour'
+import { beginVisit, endVisit } from '~/composables/useVisit'
 import { unlockAudio } from '~/utils/audio'
 import { isFreePlay } from '~/utils/freePlay'
 import { cabinetFor } from '~/components/cabinet/registry'
@@ -14,6 +16,7 @@ const route = useRoute()
 const { phase, canStop, canCash, stop, cashOut, playAgain } = useBlackjackReel()
 const lock = useLockReel()
 const theater = useTheater()
+const { step: tourStep } = useTour()
 useMachineCall()
 /** Machines with their own full cabinet; everything else uses the standard shell. */
 const cabinet = computed(() => cabinetFor(store.currentMachineId))
@@ -83,12 +86,17 @@ onMounted(() => {
   const def = store.currentDef
   const freePlay = def !== null && isFreePlay(def)
   if (!freePlay && (store.phase !== 'playing' || store.currentMachineId === null)) navigateTo('/')
+  beginVisit()
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('keyup', onKeyup)
 })
 
+// a link to another machine changes it without leaving the page
+watch(() => store.currentMachineId, beginVisit)
+
 onUnmounted(() => {
   store.revealDone() // never leave the session locked
+  void endVisit(tourStep.value === null ? undefined : 1) // the tour always prints one
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('keyup', onKeyup)
   theater.exit() // leaving /game must never strand the browser in fullscreen

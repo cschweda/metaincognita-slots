@@ -1,0 +1,165 @@
+<!-- app/pages/trophies.vue -->
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { FLOOR_ART } from '~/components/floor/floorArt'
+import { useTour } from '~/composables/useTour'
+import { FLOOR } from '~/machines'
+import { useTrophyStore } from '~/stores/trophies'
+import { LESSONS, TROPHIES } from '~/utils/trophies'
+
+const INKS = ['#b3123f', '#7a2a9a', '#0b6a5a', '#9a4500', '#1f4fa8']
+const trophies = useTrophyStore()
+const { start } = useTour()
+const pages = computed(() => FLOOR.map((d, i) => ({
+  id: d.id,
+  name: d.name,
+  art: FLOOR_ART[d.id]?.hero,
+  stamped: trophies.stamps.includes(d.id),
+  style: { '--ink': INKS[i % INKS.length], '--tilt': `${(i * 7) % 24 - 12}deg` }
+})))
+const shelf = computed(() => TROPHIES.map(t => ({
+  ...t,
+  earned: trophies.earned.includes(t.id),
+  progress: t.id === 'passport' ? `${trophies.stamps.length} of ${FLOOR.length}` : t.id === 'professor' ? `${trophies.lessons.length} of ${LESSONS.length}` : ''
+})))
+const asking = ref(false)
+function clear(): void {
+  trophies.clearAll()
+  asking.value = false
+}
+</script>
+
+<template>
+  <div class="trophies">
+    <div class="inner">
+      <h1>Passport and trophies</h1>
+      <p class="lead">
+        Play a machine once and it stamps your passport. Every trophy is for trying or learning something. None needs a bigger bet, a long session or a big win.
+      </p>
+
+      <section
+        class="book"
+        aria-labelledby="passport-h"
+      >
+        <h2 id="passport-h">
+          Your passport: {{ trophies.stamps.length }} of {{ FLOOR.length }}
+        </h2>
+        <ul class="stamps">
+          <li
+            v-for="p in pages"
+            :key="p.id"
+            :class="{ 'is-stamped': p.stamped }"
+            :style="p.style"
+            data-test="stamp"
+          >
+            <span class="mark">
+              <img
+                v-if="p.stamped && p.art"
+                :src="p.art"
+                alt=""
+              >
+            </span>
+            {{ p.name }}
+            <span class="sr-only">{{ p.stamped ? 'stamped' : 'not played yet' }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="shelf-h">
+        <h2 id="shelf-h">
+          Trophies: {{ trophies.earned.length }} of {{ TROPHIES.length }}
+        </h2>
+        <ul class="shelf">
+          <li
+            v-for="t in shelf"
+            :key="t.id"
+            :class="{ 'is-earned': t.earned }"
+            data-test="trophy"
+          >
+            <AppTrophyCup :tier="t.tier" />
+            <div>
+              <b>{{ t.name }}</b>
+              <p>{{ t.how }}</p>
+              <p class="tier">
+                {{ t.tier }}{{ t.earned ? ', earned' : t.progress ? `, ${t.progress} so far` : '' }}
+              </p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <div class="foot">
+        <button
+          type="button"
+          data-test="tour-replay"
+          @click="start"
+        >
+          Take Lulu's tour
+        </button>
+        <template v-if="trophies.earned.length + trophies.stamps.length > 0">
+          <button
+            v-if="!asking"
+            type="button"
+            data-test="trophies-clear"
+            @click="asking = true"
+          >
+            Clear passport and trophies
+          </button>
+          <span
+            v-else
+            class="ask"
+            role="group"
+            aria-label="Clear everything on this page?"
+          >
+            Clear everything on this page? It can't be undone.
+            <button
+              type="button"
+              data-test="trophies-clear-yes"
+              @click="clear"
+            >
+              Yes, clear it
+            </button>
+            <button
+              type="button"
+              @click="asking = false"
+            >
+              Keep them
+            </button>
+          </span>
+        </template>
+      </div>
+      <p class="lead">
+        They're saved in this browser, so your phone and your computer each keep their own. Start over clears your money, not these.
+      </p>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.trophies { min-height: 100%; background: #07323a; color: #fff; }
+.inner { max-width: 1080px; margin: 0 auto; padding: 34px 16px 48px; display: grid; gap: 22px; }
+h1 { font: clamp(28px, 6vw, 48px)/1.05 Bungee, sans-serif; }
+h2 { font: clamp(20px, 3.6vw, 28px)/1.1 Bungee, sans-serif; }
+.lead { max-width: 66ch; font-size: 16px; line-height: 1.5; }
+.book { padding: 22px; border: 6px solid #c9a44e; border-radius: 20px; background: #f3e6c4; color: #2c2140; }
+.stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px 10px; margin-top: 18px; }
+.stamps li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: #5d4f66; }
+.mark { display: grid; place-items: center; width: 84px; height: 84px; border: 2px dashed #6b5c74; border-radius: 50%; }
+.is-stamped { color: var(--ink) !important; }
+.is-stamped .mark { border: 5px double var(--ink); transform: rotate(var(--tilt)); }
+.mark img { width: 60px; height: 60px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
+.shelf li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: #0a3a43; }
+.shelf .is-earned { background: #0f5563; }
+.shelf li:not(.is-earned) svg { opacity: .35; }
+.shelf b { font-size: 18px; }
+.shelf p { font-size: 15px; line-height: 1.3; }
+.tier::first-letter { text-transform: uppercase; }
+.tier { color: #ffe27a; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.foot button { min-height: 44px; padding: 6px 20px; border: 2px solid #ffd24a; border-radius: 24px; font-weight: 600; cursor: pointer; }
+.foot button:hover { background: #0f5563; }
+.foot button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@media (max-width: 520px) { .book { padding: 16px 10px; } }
+</style>

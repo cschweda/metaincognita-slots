@@ -3,7 +3,18 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.28.0] - 2026-12-24
+
+### Added
+- A cash-out ticket. Leave a machine after ten spins or more and the floor shows how you did:
+  the money in and out, how many "wins" paid less than the bet, and what the machine keeps on
+  average from that much play. Vintage machines print on old, coffee-stained paper.
+- A tour for newcomers. Lulu walks you through one machine: a few spins, a look at the X-ray,
+  and your first ticket. It never starts by itself, and you can skip it at any time.
+- A passport with a stamp for each machine, and fourteen trophies that pop up once the reels
+  stop. All of them are for trying or learning something; none needs a bigger bet, a long
+  session or a big win. Start over keeps them, and they have their own reset.
+- Lessons you have read to the end are ticked on the Learn page.
 
 ### Fixed
 - The loudest moments no longer crackle. The first instant of a big win could go over full

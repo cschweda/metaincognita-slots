@@ -1,6 +1,6 @@
 <!-- app/components/learn/LearnTopicCard.vue -->
 <script setup lang="ts">
-defineProps<{ to: string, title: string, blurb: string, icon: string }>()
+defineProps<{ to: string, title: string, blurb: string, icon: string, /** read to the end */ done?: boolean }>()
 </script>
 
 <template>
@@ -14,6 +14,11 @@ defineProps<{ to: string, title: string, blurb: string, icon: string }>()
     />
     <div class="font-semibold text-neutral-100">
       {{ title }}
+      <span
+        v-if="done"
+        class="ml-1 text-sm font-normal text-emerald-400"
+        data-test="lesson-done"
+      >✓ Read</span>
     </div>
     <p class="text-sm text-neutral-400 leading-relaxed">
       {{ blurb }}
