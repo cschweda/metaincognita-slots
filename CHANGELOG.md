@@ -9,6 +9,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Compare two machines in the Sim Lab: pick a second one and the same bankroll, spin cap
   and number of sessions run on both. The results come side by side in plain words, a
   table, how the visits ended, and who is still playing after each spin.
+- Point at any Sim Lab graph, tap it, or use the arrow keys to read the exact values there.
+- Every Sim Lab graph has numbers and names on both axes, the question it answers under its
+  title, a key with the run's own figures, and a table of its numbers in "How do I read this?".
 - Three lessons for the three newest machines, each linked from its machine:
   - The million-dollar jackpot: what 1 in 25.6 billion means in years and dollars, and why
     even a $1 billion prize would hardly change what Big Lulu pays back.
@@ -18,6 +21,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - The Sim Lab's math panel names its machine.
+
+### Fixed
+- One lucky visit no longer squashes the Ending bankroll and Max drawdown graphs into a
+  single bar. The last bar takes the rare big winners, and a note says how far they went.
 
 ## [0.26.0] - 2026-12-24
 

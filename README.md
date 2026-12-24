@@ -5,7 +5,7 @@
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.27.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1015%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-1023%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -27,6 +27,7 @@ look like today's bright video slots, vintage ones look faded and scratched.
 
 - **0.27.0** compares **two machines on the same money** in the Sim Lab, and adds three
   lessons: the million-dollar jackpot, dice that have no memory, and what "up to ×27" means.
+  The Lab's graphs have real scales, and you can point at them to read any value.
 - **0.26.0** adds **Big Lulu**, a $10 giant with a $1,000,000 prize; **High Roller
   Row**, where dice send you round a neon Strip; **Thunderhoof**, 1,024 ways and wilds
   that multiply each other; a Story button on every machine; and
@@ -162,7 +163,7 @@ pnpm dev        # open http://localhost:3000
    empirical RTP — with the model's expected end overlaid on the measured
    histogram, and the gap explained honestly (bust truncation, not luck). Every
    graph has a "How do I read this?" button that explains it in plain words, using
-   your own run's numbers. Pick a second machine and the same bankroll runs on
+   your own run's numbers, and shows the exact values wherever you point. Pick a second machine and the same bankroll runs on
    both, with the results side by side.
 6. **History** — every game logged in plain English: machine names, awards
    like "5× Winged Lion" instead of paytable ids, and a takeaway line

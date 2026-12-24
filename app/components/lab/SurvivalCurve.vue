@@ -4,27 +4,40 @@ import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
 import { formatPercent } from '~/utils/format'
 import { chartHelp } from '~/utils/chartHelp'
+import { PLAYING_AXIS, plotX, plotY, spinAxis, whole } from '~/utils/chartScale'
+import type { ChartPoint } from '~/utils/chartScale'
 import ChartFrame from './ChartFrame.vue'
 
 const props = defineProps<{ result: SimLabResult }>()
+const COLOR = '#34d399'
+const cap = computed(() => props.result.spinCap || 1)
 
-// plot area inside the 320x170 viewBox
-const X0 = 34
-const X1 = 312
-const Y0 = 10
-const Y1 = 148
-const maxSpins = computed(() => props.result.spinCap || 1)
-
-const points = computed(() =>
-  props.result.survival.map((s) => {
-    const x = X0 + (s.spins / maxSpins.value) * (X1 - X0)
-    const y = Y1 - s.fraction * (Y1 - Y0)
-    return `${x.toFixed(1)},${y.toFixed(1)}`
-  }).join(' ')
-)
-const finalRate = computed(() => props.result.survival.at(-1)?.fraction ?? 0)
+const line = computed(() =>
+  props.result.survival.map(s => `${plotX(s.spins / cap.value).toFixed(1)},${plotY(s.fraction).toFixed(1)}`).join(' '))
+const points = computed<ChartPoint[]>(() => props.result.survival.map((s) => {
+  const left = Math.round(s.fraction * props.result.sessions)
+  return {
+    x: plotX(s.spins / cap.value),
+    heading: `At spin ${whole(s.spins)}`,
+    rows: [
+      { value: formatPercent(s.fraction, 1), label: 'still playing', color: COLOR },
+      { value: whole(left), label: `of ${whole(props.result.sessions)} players` },
+      { value: whole(props.result.sessions - left), label: 'out of money by then' }
+    ],
+    dots: [{ y: plotY(s.fraction), color: COLOR }]
+  }
+}))
+const numbers = computed(() => {
+  const s = props.result.survival
+  const every = Math.max(1, Math.round((s.length - 1) / 10))
+  return {
+    head: ['Spin', 'Still playing', 'Players'],
+    rows: s.filter((_, i) => i % every === 0 || i === s.length - 1)
+      .map(p => [whole(p.spins), formatPercent(p.fraction, 1), whole(p.fraction * props.result.sessions)])
+  }
+})
 const summary = computed(() =>
-  `Share of bankrolls still solvent over ${props.result.spinCap} spins, ending at ${formatPercent(finalRate.value)} survival.`
+  `Share of bankrolls still solvent over ${props.result.spinCap} spins, ending at ${formatPercent(props.result.survival.at(-1)?.fraction ?? 0)} survival.`
 )
 </script>
 
@@ -33,53 +46,16 @@ const summary = computed(() =>
     title="Survival curve"
     :summary="summary"
     :help="chartHelp('survival', result)"
+    :x="spinAxis(cap)"
+    :y="PLAYING_AXIS"
+    :points="points"
+    :numbers="numbers"
   >
-    <line
-      :x1="X0"
-      :y1="Y1"
-      :x2="X1"
-      :y2="Y1"
-      stroke="#404040"
-      stroke-width="1"
-    />
-    <line
-      :x1="X0"
-      :y1="Y0"
-      :x2="X0"
-      :y2="Y1"
-      stroke="#404040"
-      stroke-width="1"
-    />
     <polyline
-      :points="points"
+      :points="line"
       fill="none"
-      stroke="#34d399"
+      :stroke="COLOR"
       stroke-width="2"
     />
-    <text
-      :x="X0"
-      :y="Y0 - 2"
-      fill="#a3a3a3"
-      font-size="8"
-    >
-      100%
-    </text>
-    <text
-      :x="X0"
-      :y="Y1 + 10"
-      fill="#a3a3a3"
-      font-size="8"
-    >
-      0%
-    </text>
-    <text
-      :x="X1"
-      :y="Y1 + 12"
-      fill="#a3a3a3"
-      font-size="8"
-      text-anchor="end"
-    >
-      {{ result.spinCap }} spins
-    </text>
   </ChartFrame>
 </template>

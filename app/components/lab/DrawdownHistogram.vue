@@ -2,27 +2,29 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
-import { chartHelp, runMoney } from '~/utils/chartHelp'
+import { chartHelp } from '~/utils/chartHelp'
+import { whole } from '~/utils/chartScale'
+import type { ChartPoint } from '~/utils/chartScale'
+import { histogramView } from '~/utils/histogramView'
 import ChartFrame from './ChartFrame.vue'
-import MoneyAxis from './MoneyAxis.vue'
+import StartMark from './StartMark.vue'
 
 const props = defineProps<{ result: SimLabResult }>()
-const X0 = 34
-const X1 = 312
-const Y0 = 10
-const Y1 = 148
-
-const bars = computed(() => {
-  const h = props.result.drawdownHistogram
-  const max = Math.max(1, ...h.counts)
-  const bw = (X1 - X0) / h.counts.length
-  return h.counts.map((c, i) => ({
-    x: X0 + i * bw + 1,
-    y: Y1 - (c / max) * (Y1 - Y0),
-    w: Math.max(1, bw - 2),
-    h: (c / max) * (Y1 - Y0)
-  }))
-})
+const hist = computed(() => props.result.drawdownHistogram)
+const view = computed(() => histogramView(props.result, hist.value))
+const points = computed<ChartPoint[]>(() => view.value.bars.map(b => ({
+  x: b.x + b.w / 2,
+  band: { x: b.x, w: b.w },
+  heading: `Worst slide of ${b.range}`,
+  rows: [{ value: view.value.players(b.count), label: `(${b.share})` }]
+})))
+const numbers = computed(() => ({
+  head: ['Worst slide', 'Players', 'Share'],
+  rows: view.value.bars.filter(b => b.count > 0).map(b => [b.range, whole(b.count), b.share])
+}))
+const note = computed(() => hist.value.beyond === undefined
+  ? undefined
+  : `The last bar is everyone whose worst slide was ${view.value.bars.at(-1)!.range}. The biggest was ${view.value.money(hist.value.beyond)}.`)
 const summary = computed(() =>
   `Distribution of the worst peak-to-trough dip each of ${props.result.sessions} sessions suffered.`
 )
@@ -33,17 +35,14 @@ const summary = computed(() =>
     title="Max drawdown"
     :summary="summary"
     :help="chartHelp('drawdown', result)"
+    :x="view.x('Size of the worst slide')"
+    :y="view.y"
+    :points="points"
+    :numbers="numbers"
+    :note="note"
   >
-    <line
-      :x1="X0"
-      :y1="Y1"
-      :x2="X1"
-      :y2="Y1"
-      stroke="#404040"
-      stroke-width="1"
-    />
     <rect
-      v-for="(b, i) in bars"
+      v-for="(b, i) in view.bars"
       :key="i"
       :x="b.x"
       :y="b.y"
@@ -51,13 +50,10 @@ const summary = computed(() =>
       :height="b.h"
       fill="#a78bfa"
     />
-    <MoneyAxis
-      :x0="X0"
-      :x1="X1"
-      :y="Y1"
-      :max="result.drawdownHistogram.binEdges.at(-1) ?? 1"
+    <StartMark
+      :max="view.max"
       :start="result.startCredits"
-      :money="runMoney(result)"
+      :money="view.money"
     />
   </ChartFrame>
 </template>

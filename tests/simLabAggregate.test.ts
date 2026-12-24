@@ -56,6 +56,19 @@ describe('aggregateSessions', () => {
     expect(r.endHistogram.binEdges.length).toBe(r.endHistogram.counts.length + 1)
   })
 
+  it('one lucky visit does not squash everyone else into the first bar', () => {
+    const ends = Array.from({ length: 999 }, (_, i) => i % 200)
+    const visit = (endBalance: number): SessionRecord => ({ endBalance, maxDrawdown: 50, spinsPlayed: 10, busted: endBalance === 0, totalIn: 10 })
+    const h = aggregateSessions([...ends, 1_000_000].map(visit), [], ctx({ histogramBins: 40 })).endHistogram
+    expect(h.beyond).toBe(1_000_000)
+    expect(h.binEdges.slice(0, 3)).toEqual([0, 5, 10]) // round bars, wide enough for the usual visits
+    expect(h.counts.filter(c => c > 0).length).toBeGreaterThan(30)
+    expect(h.counts.reduce((x, y) => x + y, 0)).toBe(1000) // nobody is left out
+    expect(h.bustCounts).toHaveLength(h.counts.length)
+    // with nobody far out, the scale simply runs to the end
+    expect(aggregateSessions(ends.map(visit), [], ctx({ histogramBins: 40 })).endHistogram.beyond).toBeUndefined()
+  })
+
   it('passes through and caps sample trajectories', () => {
     const samples = [
       { busted: true, spins: 3, points: [100, 0] },

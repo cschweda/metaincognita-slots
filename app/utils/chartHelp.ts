@@ -1,4 +1,4 @@
-import type { SimLabResult } from '~/engine/sessions'
+import type { Histogram, SimLabResult } from '~/engine/sessions'
 import { FLOOR } from '~/machines'
 import { formatCents, formatPercent } from '~/utils/format'
 
@@ -28,7 +28,8 @@ export function runMoney(r: SimLabResult): (credits: number) => string {
 export function chartHelp(id: ChartId, r: SimLabResult): ChartHelp {
   const money = runMoney(r)
   const start = money(r.startCredits)
-  const top = (edges: number[]): string => money(edges.at(-1) ?? 0)
+  const top = (h: Histogram): string => `${money(h.binEdges.at(-1) ?? 0)} on the right.`
+    + (h.beyond === undefined ? '' : ` The last bar also takes everyone above that, up to ${money(h.beyond)}.`)
   const players = `${whole(r.sessions)} pretend players`
   const bust = r.endHistogram.bustCount
   const bustShare = formatPercent(r.riskOfRuin, 1)
@@ -45,8 +46,8 @@ export function chartHelp(id: ChartId, r: SimLabResult): ChartHelp {
     case 'ending':
       return {
         question: 'How much money did each player walk away with?',
-        across: `Money left at the end, from $0 on the left to ${top(r.endHistogram.binEdges)} on the right. This is not time.`,
-        up: 'How many players finished with about that much. A taller bar means more players.',
+        across: `Money left at the end, from $0 on the left to ${top(r.endHistogram)} This is not time.`,
+        up: 'How many players finished with about that much, as a share of everyone. A taller bar means more players.',
         marks: 'Pink is players who went bust. If the first bar is part gold, those players finished with very little but could still bet. The dashed gold line is the average the math predicts and the grey line is the average that happened. They usually sit almost on top of each other.',
         yourRun: `${whole(bust)} of ${players} went bust. The player in the middle of the pack left with ${money(r.medianEnd)}, and ${formatPercent(r.pctAhead, 1)} left with more than the ${start} they started with.`,
         mixUp: 'Pink on the left does not mean you went bust first and then kept playing. Every player is counted once, in one bar. The bars further right are different players, who finished with more.'
@@ -63,8 +64,8 @@ export function chartHelp(id: ChartId, r: SimLabResult): ChartHelp {
     case 'drawdown':
       return {
         question: 'How bad did the worst losing stretch get?',
-        across: `The size of each player's worst slide, from $0 on the left to ${top(r.drawdownHistogram.binEdges)} on the right. Further right is more painful.`,
-        up: 'How many players had a worst slide of about that size. A taller bar means more players.',
+        across: `The size of each player's worst slide, from $0 on the left to ${top(r.drawdownHistogram)} Further right is more painful.`,
+        up: 'How many players had a worst slide of about that size, as a share of everyone. A taller bar means more players.',
         marks: 'A slide is measured from a high point down to a later low point. Say you start with $50, climb to $80, then sink to $30. Your worst slide, or "max drawdown", is $50, even though you are only $20 down overall.',
         yourRun: `The average player's worst slide was ${money(r.avgMaxDrawdown)}, after starting with ${start}.`
           + (bust > 0 ? ` Players who went bust without ever getting ahead slid by about their whole ${start}, so there can be a tall bar near that amount.` : ''),
