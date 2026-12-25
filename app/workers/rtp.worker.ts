@@ -8,6 +8,7 @@ import { exactRtp } from '~/engine'
 import '~/engine/parked' // registers the parked families' exactRtp solvers
 import { runLdwExperiment } from '~/utils/ldwExperiment'
 import { runMythsExperiment } from '~/utils/mythsExperiment'
+import { runNights } from '~/utils/nightOut'
 import { runShortVisits } from '~/utils/shortVisits'
 import type { RtpWorkerIncoming, RtpWorkerOutgoing } from './rtp-worker-protocol'
 
@@ -23,6 +24,11 @@ self.onmessage = (e: MessageEvent<RtpWorkerIncoming>): void => {
     }
     if (msg.type === 'myths') {
       const out: RtpWorkerOutgoing = { type: 'mythsResult', reqId: msg.reqId, result: runMythsExperiment() }
+      self.postMessage(out)
+      return
+    }
+    if (msg.type === 'nights') {
+      const out: RtpWorkerOutgoing = { type: 'nightsResult', reqId: msg.reqId, result: runNights(msg.stops, msg.mineCents) }
       self.postMessage(out)
       return
     }

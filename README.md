@@ -5,7 +5,7 @@
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.30.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1119%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-1144%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.30.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.31.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.31.0** opens the **back room**, where the vintage machines now live, and adds a
+  **night out**: $200, four hours, and a postcard of how it went.
 - **0.30.0** lets you **spin your trophies** and **flip your passport
   stamps**: click one to see its back.
 - **0.29.0** adds **automatic spinning with a cost meter**, and a game where you **guess what
@@ -122,7 +124,7 @@ Older releases are in the [changelog](CHANGELOG.md).
 <td width="50%"><img src="docs/screenshots/high-roller-row.webp" alt="High Roller Row: a pink convertible drives round a board of neon spaces, two dice in the middle"><br><b>High Roller Row</b>: two fair dice, and they remember nothing</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/screenshots/big-lulu.webp" alt="Big Lulu: a giant eight-reel machine at a 1970s casino door, with passers-by for scale"><br><b>Big Lulu</b>: $10 a pull for $1,000,000, at 1 in 25.6 billion</td>
+<td colspan="2"><img src="docs/screenshots/big-lulu.webp" alt="Big Lulu: a giant eight-reel machine under a circus tent, with a million dollars on the counter in her crown"><br><b>Big Lulu</b>: $10 a pull for $1,000,000, at 1 in 25.6 billion</td>
 </tr>
 </table>
 
@@ -136,6 +138,14 @@ Every graph shows its scale, and gives the exact values wherever you point. This
 Thunderhoof with $50:
 
 <img src="docs/screenshots/lab-graphs.webp" alt="Four Sim Lab graphs: survival curve, ending bankroll, sample sessions with a readout of each player's money at spin 269, and max drawdown">
+
+### The back room and a night out
+
+<img src="docs/screenshots/back-room.webp" alt="The back room: Big Lulu between two 1979 Ballys, under a neon sign, eight photographs of 1972 Las Vegas, a broken keno board and an old buffet sign">
+
+A night out starts with $200 at 8 o'clock and ends at midnight, or when the money's gone:
+
+<img src="docs/screenshots/postcard.webp" alt="A postcard, Greetings from Metaincognita Casino: what the night cost, the best moment, and a bar chart of how 1,000 other people did with the same bets">
 
 ### The ticket, the passport and the trophies
 
@@ -177,8 +187,8 @@ pnpm dev        # open http://localhost:3000
 
 1. **Floor** — a neon casino where every machine is a lit cabinet showing its
    own world. The Featured headliner is at the top; the rest are grouped by look:
-   the bright lights (modern video slots), classics with a shine, and the vintage
-   corner. Turn on **X-ray** during a session to see each machine's exact RTP, hit
+   the bright lights (modern video slots), and classics with a shine. The
+   three from the 1970s are behind a bead curtain, in the **back room**. Turn on **X-ray** during a session to see each machine's exact RTP, hit
    frequency, volatility and top-award odds. Dial a bankroll and
    walking into a betting cabinet opens the session on entry; Temple of Gold,
    the free-play trainer, needs no bankroll at all. New here? **Start here** has Lulu
@@ -238,7 +248,7 @@ pnpm dev        # open http://localhost:3000
    how many "wins" paid less than the bet, and what the machine keeps on average from
    that much play. Free games count toward the spin that set them off.
 9. **Passport and trophies** — a stamp for each machine, your payback guesses, and
-   sixteen trophies. None needs a
+   eighteen trophies. None needs a
    bigger bet, a long session or a big win. They survive **Start over**, and have their
    own reset.
 10. **Auto** — pick 10, 25 or 50 spins, and stop early if you're down 5 or 10 bets. A meter
@@ -246,20 +256,24 @@ pnpm dev        # open http://localhost:3000
     hour at the machine's real speed. It pauses when a window covers the machine or you
     leave the tab. Stock Rush, whose reels you stop by hand, and Temple of Gold, which is
     free, don't have it.
-11. **Guess the payback** — after 25 spins on a machine, one guess at how much of every $100
+11. **A night out** — $200 and four hours, about a minute a spin, with your usual bankroll
+    put away untouched. It ends in a postcard: what the night cost, what that much betting
+    costs on average, and how 1,000 other people did with the same stops and the same bets,
+    played by the real engine in a background worker.
+12. **Guess the payback** — after 25 spins on a machine, one guess at how much of every $100
     comes back. The answer comes with 4,000 pretend visits of 25 spins, played by the same
     engine. If you have already seen the payback in the X-ray, the PAR sheet or Machine
     intel, it goes straight to the answer.
-12. Everything persists in **localStorage** — reload mid-feature and your
+13. Everything persists in **localStorage** — reload mid-feature and your
     free spins are still waiting exactly where you left them.
-13. **A way out, always.** The gold **METAINCOGNITA** wordmark at the far left of
+14. **A way out, always.** The gold **METAINCOGNITA** wordmark at the far left of
    the top bar is on every page — floor, cabinet, Sim Lab, Learn — and leaves for
    [metaincognita.com](https://metaincognita.com), the floor where all nine
    Metaincognita games live. It never hides and never asks you to confirm: your
    session is saved, so walking out costs you nothing. It is deliberately *not*
    the **Floor** link beside it, which only goes back to this app's own machine
    index.
-14. **Theater mode.** Hit **⛶ Theater** on any cabinet to throw the machine
+15. **Theater mode.** Hit **⛶ Theater** on any cabinet to throw the machine
     full-screen — the big icons and colour fill the glass, the chrome falls away.
     It stays honest: **hold `` ` ``** (or press-and-hold the glass) for a
     translucent truth layer — winning lines, pays, and the full X-ray — and **tap**
@@ -408,7 +422,8 @@ It is loud on purpose, like standing in front of the real thing. Nearly all of i
 is made in the browser by a CSP-clean Web Audio synth: each machine has a tune
 that runs while the reels turn, a count-up when it pays, and a call when it sits
 idle. Every reel makes its own noise until it stops, so the racket thins out reel
-by reel. (The 1979 Ballys have no tune; the real ones had only motors and bells.)
+by reel. (The 1979 Ballys have no tune; the real ones had only motors and bells.) In the back
+room you hear the crowd through the wall, old reels, coins and an out-of-tune organ.
 The audio files in `public/audio/` are a looped casino crowd and three recorded
 stings: two feature-arming hits and a jackpot. Four period-authentic voices: steppers thunk
 mechanically and rattle coins into the tray, the 1979 Bally EMs hum and ring

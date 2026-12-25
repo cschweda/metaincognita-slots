@@ -9,6 +9,7 @@ import { useTour } from '~/composables/useTour'
 import { beginVisit, endVisit } from '~/composables/useVisit'
 import { unlockAudio } from '~/utils/audio'
 import { isFreePlay } from '~/utils/freePlay'
+import NightBar from '~/components/night/NightBar.vue'
 import { cabinetFor } from '~/components/cabinet/registry'
 
 const store = useSlotsStore()
@@ -111,6 +112,7 @@ onUnmounted(() => {
   >
     <!-- ── Temple of Gold: free play, so no bankroll, bet or session panels ── -->
     <div class="own-cab-bar">
+      <NightBar />
       <GameCabinetToolbar />
     </div>
     <GameTheaterStage :narrow="false">
@@ -165,10 +167,17 @@ onUnmounted(() => {
   <div
     v-else-if="store.currentDef && cabinet"
     class="own-cab"
+    :class="{ 'is-night': store.night !== null }"
     :style="{ background: cabinet.backdrop }"
   >
     <!-- ── Machines with a cabinet of their own (see components/cabinet) ── -->
-    <div class="own-cab-bar">
+    <div
+      v-if="store.night !== null"
+      class="own-cab-bar"
+    >
+      <NightBar />
+    </div>
+    <div class="own-cab-bar own-cab-tools">
       <GameCabinetToolbar />
     </div>
     <GameTheaterStage :narrow="false">
@@ -275,9 +284,19 @@ onUnmounted(() => {
 .own-cab-sound { position: relative; z-index: 1; justify-content: center; padding: 14px 14px 0; }
 @media (min-width: 1200px) { /* beside the logo, where the scene has room */
   .own-cab-sound { position: absolute; left: 14px; top: 10px; flex-direction: column; align-items: flex-start; padding: 0; }
+  .is-night > .own-cab-sound { top: 90px; } /* below the night's clock */
 }
 .own-cab-free { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; padding: 14px 14px 0; }
 .own-cab-bar { padding: 8px 14px; }
+.own-cab-bar + .own-cab-tools { padding-top: 0; }
+/* a night on a phone: the tools wait below the machine, so Spin stays on the screen */
+@media (max-width: 520px) {
+  .is-night { display: flex; flex-direction: column; }
+  .is-night > * { flex: none; width: 100%; }
+  .is-night > .own-cab-tools { order: 1; padding-top: 14px; }
+  .is-night > .own-cab-sound { order: 2; }
+  .is-night > .own-cab-panels { order: 3; }
+}
 .own-cab-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .own-cab-solid { border-radius: .75rem; background: #0a0a0a; }
 .own-cab-panels { padding: 20px 14px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }

@@ -8,7 +8,10 @@ import { isFreePlay } from '~/utils/freePlay'
 import CasinoRoom from '~/components/floor/CasinoRoom.vue'
 import { FLOOR_ART } from '~/components/floor/floorArt'
 import FloorWelcome from '~/components/floor/FloorWelcome.vue'
+import BackRoomDoor from '~/components/floor/BackRoomDoor.vue'
 import VisitTicket from '~/components/floor/VisitTicket.vue'
+import NightBar from '~/components/night/NightBar.vue'
+import NightInvite from '~/components/night/NightInvite.vue'
 import type { Era } from '~/utils/era'
 
 const store = useSlotsStore()
@@ -19,11 +22,10 @@ onMounted(() => {
 })
 
 // The floor is laid out by look, the way a casino mixes them: big bright
-// screens first, polished classics next, the old-timers in their own corner.
+// screens first, polished classics next. The old-timers are through the door, in the back room.
 const ZONES: { era: Era, heading: string, about: string }[] = [
   { era: 'modern', heading: 'The bright lights', about: 'Today\'s video slots: big screens, big characters, bonus rounds.' },
-  { era: 'classic', heading: 'Classics with a shine', about: 'Spinning reels, sevens and bars, from the 1980s on.' },
-  { era: 'vintage', heading: 'The vintage corner', about: '1970s machines, faded and scratched.' }
+  { era: 'classic', heading: 'Classics with a shine', about: 'Spinning reels, sevens and bars, from the 1980s on.' }
 ]
 
 // The Featured headliner changes on every load and every new session. The grid
@@ -36,7 +38,6 @@ const featured = computed(() => FLOOR.find(def => def.id === featuredId.value) ?
 const zones = computed(() => ZONES.map(zone => ({
   ...zone,
   machines: FLOOR.filter(def => def.id !== featuredId.value && (FLOOR_ART[def.id]?.era ?? 'classic') === zone.era)
-    .sort((a, b) => Number(b.id === 'big-lulu') - Number(a.id === 'big-lulu')) // the giant stands in front
 })).filter(zone => zone.machines.length > 0))
 
 // The walk-up machine — named in the free-play pointer so the copy can't drift
@@ -48,6 +49,7 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
   <div class="floor-page">
     <CasinoRoom />
     <div class="relative px-4 py-8 max-w-[1240px] mx-auto space-y-8">
+      <NightBar />
       <VisitTicket />
       <div class="sign">
         <h1 class="sign-title">
@@ -87,9 +89,9 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
         </div>
       </template>
 
-      <!-- Seated player: the running session bar -->
+      <!-- Seated player: the running session bar. A night out has its own, at the top. -->
       <div
-        v-else
+        v-else-if="store.night === null"
         class="session"
       >
         <div class="text-sm">
@@ -118,6 +120,8 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
         :key="featured.id"
         :def="featured"
       />
+
+      <NightInvite v-if="store.night === null" />
 
       <template v-if="store.phase === 'floor' && freePlayTrainer">
         <p class="floor-note">
@@ -159,6 +163,14 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
           />
         </div>
       </section>
+
+      <section class="zone is-vintage">
+        <div class="zone-sign">
+          <h3>And through that door</h3>
+          <p>Three machines from the 1970s, a dead keno board, and a buffet that closed years ago.</p>
+        </div>
+        <BackRoomDoor />
+      </section>
     </div>
   </div>
 </template>
@@ -182,7 +194,6 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
 .is-vintage .zone-sign h3 { color: #ecdcb0; text-shadow: none; }
 .floor-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 28px; }
 .floor-grid > * { flex: 0 1 370px; }
-.floor-grid > .is-giant { flex: 0 1 1166px; }
 @media (max-width: 640px) {
   .sign { padding: 16px 14px 14px; border-width: 5px; }
   .floor-grid > * { flex-basis: 100%; }

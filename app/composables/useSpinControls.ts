@@ -15,15 +15,17 @@ export function useSpinControls() {
   })
   const canSpin = computed(() => {
     const d = store.currentDef
-    return d !== null && !store.spinning && costCredits.value * d.denominationCents <= store.bankrollCents
+    return d !== null && !store.spinning && !store.nightClosed && costCredits.value * d.denominationCents <= store.bankrollCents
   })
   const inFeature = computed(() => {
     const s = store.currentState
     return s !== null && (s.videoFeature !== null || (s.pachislo !== null && s.pachislo.bonus !== null))
   })
+  /** why Spin is off, in words */
+  const stuck = computed(() => store.nightClosed ? 'The night is over.' : 'Out of credits at this bet.')
   function spin(): void {
     unlockAudio() // the click is the gesture that wakes the AudioContext
     store.spinOnce()
   }
-  return { costCredits, canSpin, inFeature, spin }
+  return { costCredits, canSpin, inFeature, stuck, spin }
 }

@@ -6,6 +6,7 @@ import { useTour } from '~/composables/useTour'
 import { FLOOR } from '~/machines'
 import { useTrophyStore } from '~/stores/trophies'
 import { eraOf } from '~/utils/era'
+import { formatCents } from '~/utils/format'
 import { LESSONS, TROPHIES } from '~/utils/trophies'
 
 const INKS = ['#b3123f', '#7a2a9a', '#0b6a5a', '#9a4500', '#1f4fa8']
@@ -28,6 +29,11 @@ const guesses = computed(() => FLOOR.flatMap((d) => {
   const a = trophies.answers[d.id]
   return a ? [{ id: d.id, name: d.name, guess: a.guess, real: a.real.toFixed(2), off: Math.abs(a.guess - a.real).toFixed(2) }] : []
 }))
+const cards = computed(() => trophies.postcards.map(c => ({
+  id: c.id,
+  date: new Date(c.id).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
+  result: c.netCents > 0 ? `${formatCents(c.netCents)} ahead` : c.netCents < 0 ? `Cost you ${formatCents(-c.netCents)}` : 'Broke even'
+})).reverse())
 const asking = ref(false)
 function clear(): void {
   trophies.clearAll()
@@ -67,6 +73,35 @@ function clear(): void {
             />
             {{ p.name }}
             <span class="sr-only">{{ p.stamped ? 'stamped' : 'not played yet' }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="postcards-h">
+        <h2 id="postcards-h">
+          Your postcards: {{ cards.length }}
+        </h2>
+        <p class="lead">
+          One from every night out: $200, four hours, and how it ended.
+        </p>
+        <ul class="cards">
+          <li
+            v-for="c in cards"
+            :key="c.id"
+          >
+            <NuxtLink
+              :to="`/night?card=${c.id}`"
+              data-test="postcard-link"
+            >
+              <span aria-hidden="true">Metaincognita</span>
+              <b>{{ c.result }}</b> {{ c.date }}
+            </NuxtLink>
+          </li>
+          <li v-if="cards.length === 0">
+            <NuxtLink to="/night">
+              <span aria-hidden="true">Wish you were here</span>
+              <b>Have a night out</b> Get your first postcard
+            </NuxtLink>
           </li>
         </ul>
       </section>
@@ -128,14 +163,14 @@ function clear(): void {
         >
           Take Lulu's tour
         </button>
-        <template v-if="trophies.earned.length + trophies.stamps.length + Object.keys(trophies.answers).length > 0">
+        <template v-if="trophies.earned.length + trophies.stamps.length + Object.keys(trophies.answers).length + cards.length > 0">
           <button
             v-if="!asking"
             type="button"
             data-test="trophies-clear"
             @click="asking = true"
           >
-            Clear passport and trophies
+            Clear passport, postcards and trophies
           </button>
           <span
             v-else
@@ -177,6 +212,12 @@ h2 { font: clamp(20px, 3.6vw, 28px)/1.1 Bungee, sans-serif; }
 .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px 10px; margin-top: 18px; }
 .stamps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.15; text-align: center; color: #5d4f66; }
 .is-stamped { color: var(--ink) !important; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
+.cards a { display: block; padding: 8px 8px 11px; background: #fbf0d3; color: #3a1a10; font-size: 15px; box-shadow: 0 6px 16px #0007; }
+.cards a:hover { background: #fff; }
+.cards a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.cards span { display: grid; place-items: center; height: 100px; margin-bottom: 8px; background: linear-gradient(#5a100a55, #2a060099), url('/photos/vegas-nugget.webp') center 45% / cover; color: #ffe9b0; font: 22px/1.1 var(--font-sign); text-shadow: 0 2px 0 #a8281a; }
+.cards b { display: block; font-size: 17px; }
 .guesses { display: grid; gap: 8px; margin-top: 12px; }
 .guesses li { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 10px 16px; border-radius: 12px; background: #0f5563; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 14px; }

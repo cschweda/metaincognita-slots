@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { mulberry32 } from '../../app/engine'
+import { setLiveRand } from '../../app/utils/liveRand'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -46,6 +48,7 @@ describe('the cabinet\'s animation loop', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     localStorage.clear()
+    setLiveRand(mulberry32(7)) // an unlucky seedless spin could start a bonus
     vi.useFakeTimers()
     vi.spyOn(window, 'matchMedia').mockImplementation(q => ({
       matches: motionOff, media: q, addEventListener: () => {}, removeEventListener: () => {}
