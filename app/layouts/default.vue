@@ -4,11 +4,16 @@ import { useTour } from '~/composables/useTour'
 import { useSlotsStore } from '~/stores/slots'
 import { useTrophyStore } from '~/stores/trophies'
 import { setOnFloor, setPageHidden, wakeAudio } from '~/utils/audio'
+import { eraOf } from '~/utils/era'
 import { APP_VERSION } from '~/utils/version'
 
 const store = useSlotsStore()
 const route = useRoute()
-const onFloor = computed(() => route.path === '/')
+const path = computed(() => route.path.replace(/(.)\/$/, '$1'))
+const onFloor = computed(() => path.value === '/')
+/** at one of the back room's machines */
+const atVintage = computed(() => path.value === '/game' && store.currentMachineId !== null && eraOf(store.currentMachineId) === 'vintage')
+const inBack = computed(() => path.value === '/back-room' || atVintage.value)
 
 // The main area is the scroller and outlives page changes, so without this a
 // machine opened from low on the floor starts scrolled past its own title.
@@ -37,9 +42,9 @@ watch(() => store.liveAnnouncement, (msg) => {
   })
 })
 
-// The casino is around you on the floor, at every machine and by the trophies. Browsers allow
+// The casino is around you on the floor, in the back room, at every machine and by the trophies. Browsers allow
 // sound only after a first click or key, so that is when the room comes alive.
-watch(() => route.path, path => setOnFloor(['/', '/game', '/trophies'].includes(path.replace(/(.)\/$/, '$1')), path !== '/game'), { immediate: true })
+watch([path, inBack], ([at, back]) => setOnFloor(['/', '/back-room', '/night', '/game', '/trophies'].includes(at), at !== '/game', back), { immediate: true })
 // Not every touch counts (a scroll on a phone is refused), and a phone can take the sound
 // away again later. So this listens for as long as the page is open.
 const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const
@@ -81,14 +86,14 @@ const navItems = [
         />
         <NuxtLink
           v-if="!onFloor"
-          to="/"
+          :to="atVintage ? '/back-room' : '/'"
           class="flex items-center gap-1 text-xs text-neutral-400 hover:text-neutral-200 transition-colors"
         >
           <UIcon
             name="i-lucide-arrow-left"
             class="w-3.5 h-3.5"
           />
-          <span>Floor</span>
+          <span>{{ atVintage ? 'Back room' : 'Floor' }}</span>
         </NuxtLink>
         <span
           v-else
@@ -102,7 +107,7 @@ const navItems = [
         <template v-if="route.path !== '/game'">
           <AppSoundToggle :tight="!onFloor" />
           <AppSoundToggle
-            v-if="onFloor || route.path.startsWith('/trophies')"
+            v-if="onFloor || ['/trophies', '/back-room', '/night'].includes(path)"
             crowd
             :tight="!onFloor"
           />

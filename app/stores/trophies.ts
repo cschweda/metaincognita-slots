@@ -5,8 +5,12 @@ import { defineStore } from 'pinia'
 import { FLOOR } from '~/machines'
 import { followsFrom, GUESS_MAX, GUESS_MIN, LESSONS, TROPHIES } from '~/utils/trophies'
 import type { Answers } from '~/utils/trophies'
+import { readPostcard } from '~/utils/nightOut'
+import type { Postcard } from '~/utils/nightOut'
 
 export const TROPHY_KEY = 'slots-trophies'
+/** the oldest postcards make way for new ones */
+export const POSTCARDS_KEPT = 24
 
 const known = (raw: unknown, allowed: readonly string[]): string[] =>
   Array.isArray(raw) ? allowed.filter(id => raw.includes(id)) : []
@@ -24,17 +28,18 @@ function knownAnswers(raw: unknown): Answers {
   return out
 }
 
-function load(): { stamps: string[], lessons: string[], earned: string[], answers: Answers } {
+function load(): { stamps: string[], lessons: string[], earned: string[], answers: Answers, postcards: Postcard[] } {
   try {
     const raw = JSON.parse(localStorage.getItem(TROPHY_KEY) ?? '{}') as Record<string, unknown> | null
     return {
       stamps: known(raw?.stamps, FLOOR.map(d => d.id)),
       lessons: known(raw?.lessons, LESSONS),
       earned: known(raw?.earned, TROPHIES.map(t => t.id)),
-      answers: knownAnswers(raw?.answers)
+      answers: knownAnswers(raw?.answers),
+      postcards: Array.isArray(raw?.postcards) ? raw.postcards.map(readPostcard).filter(p => p !== null).slice(-POSTCARDS_KEPT) : []
     }
   } catch {
-    return { stamps: [], lessons: [], earned: [], answers: {} }
+    return { stamps: [], lessons: [], earned: [], answers: {}, postcards: [] }
   }
 }
 
@@ -67,6 +72,17 @@ export const useTrophyStore = defineStore('trophies', {
       this.answers[machineId] = null
       this.settle([])
     },
+    keepPostcard(card: Postcard) {
+      this.postcards = [...this.postcards, card].slice(-POSTCARDS_KEPT)
+      this.save()
+    },
+    /** What the worker found out about that night. */
+    finishPostcard(id: number, found: Pick<Postcard, 'averageCents' | 'crowd'>) {
+      const card = this.postcards.find(p => p.id === id)
+      if (card === undefined) return
+      Object.assign(card, found)
+      this.save()
+    },
     earn(id: string) {
       if (this.earned.includes(id) || !TROPHIES.some(t => t.id === id)) return
       this.settle([id])
@@ -83,6 +99,7 @@ export const useTrophyStore = defineStore('trophies', {
       this.lessons = []
       this.earned = []
       this.answers = {}
+      this.postcards = []
       this.waiting = []
       try {
         localStorage.removeItem(TROPHY_KEY)
@@ -90,7 +107,7 @@ export const useTrophyStore = defineStore('trophies', {
     },
     save() {
       try {
-        localStorage.setItem(TROPHY_KEY, JSON.stringify({ stamps: this.stamps, lessons: this.lessons, earned: this.earned, answers: this.answers }))
+        localStorage.setItem(TROPHY_KEY, JSON.stringify({ stamps: this.stamps, lessons: this.lessons, earned: this.earned, answers: this.answers, postcards: this.postcards }))
       } catch { /* storage unavailable: they last until the page closes */ }
     }
   }

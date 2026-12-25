@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import IndexPage from '../../app/pages/index.vue'
 import { FLOOR } from '../../app/machines'
+import { eraOf } from '../../app/utils/era'
 import { featuredId } from '../../app/utils/featured'
 
 const stubs = {
@@ -37,9 +38,11 @@ describe('floor first-run (no session yet)', () => {
     const w = mount(IndexPage, { global: { stubs } })
     const cards = ids(w, 'machine-card')
     // the headliner is on the big card, everyone else is on the grid: all visible
-    expect(cards).toHaveLength(FLOOR.length - 1)
+    const out = FLOOR.filter(d => eraOf(d.id) !== 'vintage') // the vintage ones are through the door
+    expect(cards).toHaveLength(out.length - 1)
     expect(cards).not.toContain(featuredId.value)
-    expect([...cards, featuredId.value].sort()).toEqual(FLOOR.map(d => d.id).sort())
+    expect([...cards, featuredId.value].sort()).toEqual(out.map(d => d.id).sort())
+    expect(w.find('[data-test="back-room-door"]').exists()).toBe(true)
   })
 
   it('the free-play trainer rides the grid like any other machine', () => {

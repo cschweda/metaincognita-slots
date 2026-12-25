@@ -53,7 +53,7 @@ const { labelFor } = useReelSymbols(def)
 const ROWS = def.value === null ? [0, 1, 2] : rowsOf(def.value)
 /** The window is 471 px tall, however many boxes share it. */
 const CELL = 471 / ROWS.length
-const { canSpin, inFeature } = useSpinControls()
+const { canSpin, inFeature, stuck } = useSpinControls()
 
 const { board, street, trip, tries, grand, rows, boiled } = useOrbBoard()
 
@@ -153,7 +153,7 @@ const message = computed(() => {
   if (store.spinning) return 'Good luck…'
   if (demoStep.value !== null) return 'Just an example, not a spin'
   const result = held.value === null ? '' : (def.value && (orbMessage(held.value, def.value) ?? potMessage(held.value, def.value) ?? buildMessage(held.value, def.value) ?? boardMessage(held.value, def.value) ?? giantMessage(held.value, def.value) ?? wildMessage(held.value, def.value))) ?? cabinetMessage(held.value)
-  if (!canSpin.value) return `${result} Out of credits${inFeature.value ? '. The bonus is waiting.' : '.'}`.trim()
+  if (!canSpin.value) return `${result} ${store.nightClosed ? stuck.value : `Out of credits${inFeature.value ? '. The bonus is waiting.' : '.'}`}`.trim()
   return result || `Press ${tries.value === null ? 'SPIN' : trip.value !== null ? 'ROLL' : 'RESPIN'} or the space bar`
 })
 

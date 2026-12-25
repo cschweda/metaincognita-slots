@@ -35,7 +35,7 @@ describe('trophies', () => {
     for (const d of FLOOR) t.stamp(d.id)
     for (const l of LESSONS) t.read(l)
     for (const d of FLOOR) t.guess(d.id, 80, 90)
-    for (const id of ['tour', 'xray', 'par', 'story', 'short-pay', 'lab']) t.earn(id)
+    for (const id of ['tour', 'xray', 'par', 'story', 'short-pay', 'lab', 'beads', 'night-owl']) t.earn(id)
     expect(t.earned).not.toContain('legend')
     t.earn('compare')
     expect([...t.earned].sort()).toEqual(TROPHIES.map(x => x.id).sort())

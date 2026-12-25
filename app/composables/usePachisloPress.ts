@@ -36,7 +36,7 @@ export function usePachisloPress() {
     const state = store.currentState
     if (def === null || state === null || def.family !== 'pachislo' || armed.value || store.spinning) return
     const cost = nextSpinCost(def, state, store.currentBet) * def.denominationCents
-    if (cost > store.bankrollCents) return
+    if (cost > store.bankrollCents || store.nightClosed) return
     unlockAudio() // arm IS the user gesture — wake the AudioContext here
     pressed.value = [null, null, null]
     armed.value = true
@@ -99,7 +99,7 @@ export function usePachisloPress() {
     const def = store.currentDef
     const state = store.currentState
     if (def === null || state === null || def.family !== 'pachislo' || armed.value || store.spinning) return false
-    return nextSpinCost(def, state, store.currentBet) * def.denominationCents <= store.bankrollCents
+    return !store.nightClosed && nextSpinCost(def, state, store.currentBet) * def.denominationCents <= store.bankrollCents
   })
 
   return { armed, positions, pressed, arm, press, pressForMe, cancelPress, canArm }

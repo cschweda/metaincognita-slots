@@ -80,7 +80,7 @@ const message = computed(() => {
   if (has('replay-granted')) parts.push('Replay! The next game is free.')
   else if (out !== null) parts.push(cabinetMessage(out))
   if (has('bonus-ended')) parts.push('Bonus over.')
-  if (!canArm.value) parts.push('Out of credits.')
+  if (!canArm.value) parts.push(store.nightClosed ? 'The night is over.' : 'Out of credits.')
   return parts.join(' ') || 'Press SPIN or the space bar, then stop each reel'
 })
 const winNames = computed(() => {
