@@ -7,14 +7,17 @@ import { clearTicket } from '~/composables/useVisit'
 import { useSlotsStore } from '~/stores/slots'
 import { useTrophyStore } from '~/stores/trophies'
 import { nextFeatured } from '~/utils/featured'
+import { saveKeepsakes } from '~/utils/trophyFile'
 
 const PHRASE = 'clear all postcards'
 const store = useSlotsStore()
 const trophies = useTrophyStore()
 const open = ref(false)
 const typed = ref('')
+const saved = ref('')
 watch(open, () => {
   typed.value = ''
+  saved.value = ''
 })
 const sure = computed(() => typed.value.trim().replace(/\s+/g, ' ').toLowerCase() === PHRASE)
 const count = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
@@ -72,6 +75,23 @@ function clear(): void {
               </li>
             </ul>
           </div>
+          <UButton
+            block
+            color="primary"
+            icon="i-lucide-download"
+            data-test="clear-all-save"
+            @click="saved = saveKeepsakes(trophies)"
+          >
+            Save a copy of your postcards and trophies first
+          </UButton>
+          <p
+            role="status"
+            class="text-emerald-400 break-words"
+          >
+            <template v-if="saved">
+              Sent to your downloads: {{ saved }}
+            </template>
+          </p>
           <label class="block">
             To go ahead, type <strong class="text-white whitespace-nowrap">{{ PHRASE }}</strong>
             <input

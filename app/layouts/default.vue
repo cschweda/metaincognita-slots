@@ -142,6 +142,7 @@ const navItems = [
       {{ announced }}
     </div>
 
+    <AppStorageNotice />
     <!-- relative: without it, hidden screen-reader text deep in a long page makes
          the window itself scroll, and the bottom bar slides up with it -->
     <main

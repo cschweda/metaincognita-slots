@@ -14,7 +14,7 @@ import { TROPHY_KEY, useTrophyStore } from '../../app/stores/trophies'
 import { readPostcard } from '../../app/utils/nightOut'
 import { LESSONS, TROPHIES } from '../../app/utils/trophies'
 
-const stubs = { AppTrophyCup: true, AppTrophySpin: true, AppPassportStamp: true, AppClearAll: true, Transition: false }
+const stubs = { AppTrophyCup: true, AppTrophySpin: true, AppPassportStamp: true, AppClearAll: true, AppKeepsakes: true, Transition: false }
 enableAutoUnmount(afterEach)
 
 describe('trophies', () => {

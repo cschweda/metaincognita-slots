@@ -171,7 +171,9 @@ home. Point at a stamp and it turns over to show the machine's era; click it, or
 circle, and you're at that machine.
 
 Every night out leaves a postcard, and all of them are kept, with a running total. To start
-again from nothing you have to type *clear all postcards*.
+again from nothing you have to type *clear all postcards*. They live in your browser, so
+*Save a copy* and *Load a copy* move them between devices, and the page warns you if the
+browser's storage is running out.
 
 ### The cost meter and the guessing game
 

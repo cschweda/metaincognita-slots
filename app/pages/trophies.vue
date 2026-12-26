@@ -192,8 +192,9 @@ function visit(id: string): void {
         </button>
       </div>
       <p class="lead">
-        Your passport, postcards and trophies are saved in this browser, so your phone and your computer each keep their own. Start over clears your money, not these.
+        Your passport, postcards and trophies are saved in this browser, so your phone and your computer each keep their own. Start over clears your money, not these. To move them, or to be safe, save a copy. Loading one adds to what is here and never takes anything away.
       </p>
+      <AppKeepsakes />
       <!-- Well away from the way out, and plain, so nobody presses it by mistake -->
       <div
         v-if="trophies.earned.length + trophies.stamps.length + Object.keys(trophies.answers).length + cards.length > 0"

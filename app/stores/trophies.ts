@@ -7,6 +7,9 @@ import { followsFrom, GUESS_MAX, GUESS_MIN, LESSONS, TROPHIES } from '~/utils/tr
 import type { Answers } from '~/utils/trophies'
 import { readPostcard } from '~/utils/nightOut'
 import type { Postcard } from '~/utils/nightOut'
+import { checkRoom, saveRefused } from '~/utils/storageRoom'
+import { readKeepsakes } from '~/utils/trophyFile'
+import type { Keepsakes } from '~/utils/trophyFile'
 
 export const TROPHY_KEY = 'slots-trophies'
 /** Every postcard is kept. The limit is only there so the browser's storage can't fill up. */
@@ -28,16 +31,20 @@ function knownAnswers(raw: unknown): Answers {
   return out
 }
 
-function load(): { stamps: string[], lessons: string[], earned: string[], answers: Answers, postcards: Postcard[] } {
+/** Only what checks out: a save can be old, and a file can hold anything. */
+function sound(raw: Record<string, unknown> | null): Keepsakes {
+  return {
+    stamps: known(raw?.stamps, FLOOR.map(d => d.id)),
+    lessons: known(raw?.lessons, LESSONS),
+    earned: known(raw?.earned, TROPHIES.map(t => t.id)),
+    answers: knownAnswers(raw?.answers),
+    postcards: Array.isArray(raw?.postcards) ? raw.postcards.map(readPostcard).filter(p => p !== null).slice(-POSTCARDS_KEPT) : []
+  }
+}
+
+function load(): Keepsakes {
   try {
-    const raw = JSON.parse(localStorage.getItem(TROPHY_KEY) ?? '{}') as Record<string, unknown> | null
-    return {
-      stamps: known(raw?.stamps, FLOOR.map(d => d.id)),
-      lessons: known(raw?.lessons, LESSONS),
-      earned: known(raw?.earned, TROPHIES.map(t => t.id)),
-      answers: knownAnswers(raw?.answers),
-      postcards: Array.isArray(raw?.postcards) ? raw.postcards.map(readPostcard).filter(p => p !== null).slice(-POSTCARDS_KEPT) : []
-    }
+    return sound(JSON.parse(localStorage.getItem(TROPHY_KEY) ?? '{}') as Record<string, unknown> | null)
   } catch {
     return { stamps: [], lessons: [], earned: [], answers: {}, postcards: [] }
   }
@@ -98,6 +105,22 @@ export const useTrophyStore = defineStore('trophies', {
     reload() {
       this.$patch(load())
     },
+    /** Add what a saved copy holds to what is here. How much was new, or null if it isn't a copy. */
+    addFrom(text: string): { postcards: number, stamps: number, trophies: number } | null {
+      const raw = readKeepsakes(text)
+      if (raw === null) return null
+      const theirs = sound(raw)
+      const before = { postcards: this.postcards.length, stamps: this.stamps.length, trophies: this.earned.length }
+      const both = (mine: string[], more: string[]): string[] => [...new Set([...mine, ...more])]
+      this.stamps = both(this.stamps, theirs.stamps)
+      this.lessons = both(this.lessons, theirs.lessons)
+      this.earned = both(this.earned, theirs.earned)
+      this.answers = { ...theirs.answers, ...this.answers }
+      const here = new Set(this.postcards.map(p => p.id))
+      this.postcards = [...this.postcards, ...theirs.postcards.filter(p => !here.has(p.id))].sort((a, b) => a.id - b.id).slice(-POSTCARDS_KEPT)
+      this.settle([]) // the two together may finish a set
+      return { postcards: this.postcards.length - before.postcards, stamps: this.stamps.length - before.stamps, trophies: this.earned.length - before.trophies }
+    },
     clearAll() {
       this.stamps = []
       this.lessons = []
@@ -107,12 +130,16 @@ export const useTrophyStore = defineStore('trophies', {
       this.waiting = []
       try {
         localStorage.removeItem(TROPHY_KEY)
+        checkRoom()
       } catch { /* storage unavailable */ }
     },
     save() {
       try {
         localStorage.setItem(TROPHY_KEY, JSON.stringify({ stamps: this.stamps, lessons: this.lessons, earned: this.earned, answers: this.answers, postcards: this.postcards }))
-      } catch { /* storage unavailable: they last until the page closes */ }
+        checkRoom()
+      } catch (e) { // they last until the page closes
+        saveRefused(e)
+      }
     }
   }
 })

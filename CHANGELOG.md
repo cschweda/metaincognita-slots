@@ -11,6 +11,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A clear way back to the floor: a big button at the end of the trophies page, and *Floor* first
   in the bottom bar on every page.
 
+- *Save a copy* and *Load a copy* for your postcards, passport and trophies, to keep them safe or
+  move them to another device. Loading adds to what is here and never takes anything away.
+- A warning when the browser's storage is nearly full, and another if it fills up and new
+  postcards can't be saved. Both offer to save a copy.
 - Your nights add up. With two postcards or more, the page says how many nights you came home
   ahead from, and how much you're up or down altogether.
 
