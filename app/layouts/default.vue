@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useTour } from '~/composables/useTour'
 import { useSlotsStore } from '~/stores/slots'
-import { useTrophyStore } from '~/stores/trophies'
+import { TROPHY_KEY, useTrophyStore } from '~/stores/trophies'
 import { setOnFloor, setPageHidden, wakeAudio } from '~/utils/audio'
 import { eraOf } from '~/utils/era'
 import { APP_VERSION } from '~/utils/version'
@@ -50,18 +50,24 @@ watch([path, inBack], ([at, back]) => setOnFloor(['/', '/back-room', '/night', '
 const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const
 const LISTEN = { capture: true, passive: true }
 const onHide = (): void => setPageHidden(document.hidden)
+const onStorage = (e: StorageEvent): void => {
+  if (e.key === TROPHY_KEY || e.key === null) trophies.reload()
+}
 onMounted(() => {
+  window.addEventListener('storage', onStorage)
   for (const g of GESTURES) window.addEventListener(g, wakeAudio, LISTEN)
   document.addEventListener('visibilitychange', onHide)
   window.addEventListener('pageshow', onHide) // back from another page, kept in memory
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('storage', onStorage)
   for (const g of GESTURES) window.removeEventListener(g, wakeAudio, LISTEN)
   window.removeEventListener('pageshow', onHide)
   document.removeEventListener('visibilitychange', onHide)
 })
 
 const navItems = [
+  { to: '/', icon: 'i-lucide-store', label: 'Floor' },
   { to: '/sim-lab', icon: 'i-lucide-flask-conical', label: 'Sim Lab' },
   { to: '/learn', icon: 'i-lucide-book-open', label: 'Learn' },
   { to: '/learn/glossary', icon: 'i-lucide-book-a', label: 'Glossary' },
@@ -153,7 +159,7 @@ const navItems = [
       aria-label="Pages"
       class="h-9 flex items-center justify-between px-3 bg-neutral-900 border-t border-neutral-800 shrink-0"
     >
-      <div class="flex items-center gap-4 max-sm:gap-3">
+      <div class="flex items-center gap-4 max-sm:gap-3 max-[359px]:gap-2.5 whitespace-nowrap">
         <NuxtLink
           v-for="item in navItems"
           :key="item.to"
@@ -183,7 +189,7 @@ const navItems = [
           href="https://github.com/cschweda/metaincognita-slots"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-neutral-600 hover:text-neutral-400 transition-colors"
+          class="text-neutral-600 hover:text-neutral-400 transition-colors max-[359px]:hidden"
           aria-label="Source on GitHub"
         >
           <UIcon

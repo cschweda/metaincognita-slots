@@ -9,8 +9,8 @@ import { readPostcard } from '~/utils/nightOut'
 import type { Postcard } from '~/utils/nightOut'
 
 export const TROPHY_KEY = 'slots-trophies'
-/** the oldest postcards make way for new ones */
-export const POSTCARDS_KEPT = 24
+/** Every postcard is kept. The limit is only there so the browser's storage can't fill up. */
+export const POSTCARDS_KEPT = 1000
 
 const known = (raw: unknown, allowed: readonly string[]): string[] =>
   Array.isArray(raw) ? allowed.filter(id => raw.includes(id)) : []
@@ -93,6 +93,10 @@ export const useTrophyStore = defineStore('trophies', {
       this.earned.push(...fresh)
       this.waiting.push(...fresh)
       this.save()
+    },
+    /** Another tab saved: take what it has, or the next save here would undo it. */
+    reload() {
+      this.$patch(load())
     },
     clearAll() {
       this.stamps = []

@@ -3,16 +3,18 @@ import { readdirSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import AppClearAll from '../../app/components/AppClearAll.vue'
 import AppPassportStamp from '../../app/components/AppPassportStamp.vue'
 import AppTrophySpin from '../../app/components/AppTrophySpin.vue'
 import AppTrophyToast from '../../app/components/AppTrophyToast.vue'
 import Trophies from '../../app/pages/trophies.vue'
 import { FLOOR } from '../../app/machines'
-import { useSlotsStore } from '../../app/stores/slots'
+import { STORAGE_KEY, useSlotsStore } from '../../app/stores/slots'
 import { TROPHY_KEY, useTrophyStore } from '../../app/stores/trophies'
+import { readPostcard } from '../../app/utils/nightOut'
 import { LESSONS, TROPHIES } from '../../app/utils/trophies'
 
-const stubs = { AppTrophyCup: true, AppTrophySpin: true, AppPassportStamp: true, Transition: false }
+const stubs = { AppTrophyCup: true, AppTrophySpin: true, AppPassportStamp: true, AppClearAll: true, Transition: false }
 enableAutoUnmount(afterEach)
 
 describe('trophies', () => {
@@ -110,16 +112,39 @@ describe('trophies', () => {
     expect(button.classes()).toContain('is-spinning')
   })
 
-  it('turns a stamp over to show its era, with ink only if you have it', async () => {
+  it('names the machine a stamp leads to, and shows art only if you have the stamp', () => {
     const make = (stamped: boolean) => mount(AppPassportStamp, { props: { name: 'Big Lulu', era: 'vintage', stamped, art: 'x.svg' } })
     const [mine, empty] = [make(true), make(false)]
-    expect([mine.find('.back').text(), empty.find('.back').text()]).toEqual(['vintage', 'Not yet stamped'])
+    expect([mine.find('.back').text(), empty.find('.back').text()]).toEqual(['vintage', 'Play me'])
     expect([mine.find('img').exists(), empty.find('img').exists()]).toEqual([true, false])
-    await mine.find('button').trigger('click')
-    await empty.find('button').trigger('click')
-    expect([mine.findAll('.drop').length, empty.findAll('.drop').length]).toEqual([10, 0])
-    await mine.find('.disc').trigger('animationend')
-    expect(mine.find('button').classes()).not.toContain('is-moving')
+    expect(empty.find('button').attributes('aria-label')).toBe('Big Lulu: not stamped yet. Go to the machine')
+  })
+
+  it('takes you to the machine from any stamp, played or not, and keeps the saved session', async () => {
+    const go = vi.fn()
+    vi.stubGlobal('navigateTo', go)
+    const store = useSlotsStore()
+    store.startSession(12_300)
+    store.saveToLocalStorage()
+    setActivePinia(createPinia())
+    useTrophyStore().stamp('big-lulu')
+    const w = mount(Trophies, { global: { stubs: { ...stubs, AppPassportStamp: false }, components: { AppPassportStamp } } })
+    const stamps = w.findAll('[data-test="stamp-go"]')
+    for (const id of ['big-lulu', 'canal-royale']) {
+      await stamps[FLOOR.findIndex(d => d.id === id)]!.trigger('click')
+      expect(useSlotsStore().currentMachineId).toBe(id)
+      expect(go).toHaveBeenLastCalledWith('/game')
+    }
+    expect(useSlotsStore().bankrollCents).toBe(12_300)
+    vi.unstubAllGlobals()
+  })
+
+  it('has a way back to the floor, apart from the button that clears the page', () => {
+    useTrophyStore().stamp('big-lulu')
+    const w = mount(Trophies, { global: { stubs } })
+    expect(w.find('[data-test="back-to-floor"]').attributes('to')).toBe('/')
+    expect(w.find('.foot app-clear-all-stub').exists()).toBe(false)
+    expect(w.find('[data-test="wipe"] app-clear-all-stub').exists()).toBe(true)
   })
 
   it('has a blank back and no sparkles until it is earned', async () => {
@@ -129,16 +154,61 @@ describe('trophies', () => {
     expect(w.findAll('.spark')).toHaveLength(0)
   })
 
-  it('shows the shelf, and clears it only after asking', async () => {
+  it('shows the shelf', () => {
     const t = useTrophyStore()
     t.stamp('big-lulu')
     const w = mount(Trophies, { global: { stubs } })
     expect(w.findAll('[data-test="stamp"].is-stamped')).toHaveLength(1)
     expect(w.findAll('[data-test="stamp"]')).toHaveLength(FLOOR.length)
     expect(w.findAll('[data-test="trophy"].is-earned')).toHaveLength(2)
-    await w.find('[data-test="trophies-clear"]').trigger('click')
-    expect(t.stamps).toHaveLength(1)
-    await w.find('[data-test="trophies-clear-yes"]').trigger('click')
-    expect([t.stamps, t.earned, localStorage.getItem(TROPHY_KEY)]).toEqual([[], [], null])
+  })
+
+  const card = (id: number, netCents: number) => readPostcard({ id, spins: 5, stops: [], betCents: 500, netCents, goalCents: null, best: null, averageCents: null, crowd: null })!
+
+  it('keeps every postcard, and adds the nights up', () => {
+    const t = useTrophyStore()
+    for (let i = 1; i <= 60; i++) t.keepPostcard(card(1_798_000_000_000 + i, i % 4 === 0 ? 5000 : -3000))
+    setActivePinia(createPinia())
+    expect(useTrophyStore().postcards).toHaveLength(60)
+    const w = mount(Trophies, { global: { stubs } })
+    expect(w.findAll('.cards li')).toHaveLength(60)
+    expect(w.find('[data-test="nights-total"]').text()).toBe('You came home ahead from 15 of 60 nights. Altogether you\'re $600 down.')
+  })
+
+  it('takes in a postcard another tab wrote', () => {
+    const here = useTrophyStore()
+    here.keepPostcard(card(1, -100))
+    setActivePinia(createPinia())
+    useTrophyStore().keepPostcard(card(2, -100))
+    here.reload()
+    here.earn('beads')
+    setActivePinia(createPinia())
+    expect(useTrophyStore().postcards.map(c => c.id)).toEqual([1, 2])
+  })
+
+  it('clears everything only once the words are typed', async () => {
+    const [store, t] = [useSlotsStore(), useTrophyStore()]
+    store.startSession(12_300)
+    store.saveToLocalStorage()
+    t.stamp('big-lulu')
+    t.keepPostcard(card(1, -100))
+    const w = mount(AppClearAll, { global: { stubs: {
+      UModal: { props: ['open'], template: '<div v-if="open"><slot name="body" /></div>' },
+      UButton: { props: ['disabled'], template: '<button :disabled="disabled"><slot /></button>' }
+    } } })
+    await w.find('[data-test="clear-all"]').trigger('click')
+    expect(w.text()).toContain('1 postcard')
+    const go = () => w.find('[data-test="clear-all-confirm"]')
+    for (const wrong of ['', 'clear', 'clear all']) {
+      await w.find('[data-test="clear-all-phrase"]').setValue(wrong)
+      expect(go().attributes('disabled')).toBeDefined()
+      await w.find('form').trigger('submit')
+      expect([t.postcards.length, store.bankrollCents]).toEqual([1, 12_300])
+    }
+    await w.find('[data-test="clear-all-phrase"]').setValue(' Clear all postcards ')
+    expect(go().attributes('disabled')).toBeUndefined()
+    await w.find('form').trigger('submit')
+    expect([t.postcards, t.stamps, t.earned, store.phase]).toEqual([[], [], [], 'floor'])
+    expect([localStorage.getItem(TROPHY_KEY), localStorage.getItem(STORAGE_KEY)]).toEqual([null, null])
   })
 })

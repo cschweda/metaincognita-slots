@@ -167,7 +167,11 @@ Every machine stamps your passport, and trophies reward trying and learning thin
 <img src="docs/screenshots/passport.webp" alt="The passport page: 5 of 17 machines stamped, and a shelf of bronze, silver, gold and platinum trophies">
 
 Click a trophy and it spins one way to show its engraved back, then the other way
-home. Click a stamp and it lifts off, turns over to show the machine's era, and slams back down.
+home. Point at a stamp and it turns over to show the machine's era; click it, or an empty
+circle, and you're at that machine.
+
+Every night out leaves a postcard, and all of them are kept, with a running total. To start
+again from nothing you have to type *clear all postcards*.
 
 ### The cost meter and the guessing game
 
