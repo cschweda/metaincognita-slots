@@ -1,9 +1,10 @@
 <!-- app/pages/trophies.vue -->
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { FLOOR_ART } from '~/components/floor/floorArt'
 import { useTour } from '~/composables/useTour'
 import { FLOOR } from '~/machines'
+import { useSlotsStore } from '~/stores/slots'
 import { useTrophyStore } from '~/stores/trophies'
 import { eraOf } from '~/utils/era'
 import { formatCents } from '~/utils/format'
@@ -31,13 +32,24 @@ const guesses = computed(() => FLOOR.flatMap((d) => {
 }))
 const cards = computed(() => trophies.postcards.map(c => ({
   id: c.id,
-  date: new Date(c.id).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
+  date: new Date(c.id).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
   result: c.netCents > 0 ? `${formatCents(c.netCents)} ahead` : c.netCents < 0 ? `Cost you ${formatCents(-c.netCents)}` : 'Broke even'
 })).reverse())
-const asking = ref(false)
-function clear(): void {
-  trophies.clearAll()
-  asking.value = false
+/** All the nights together: any one of them can be lucky. */
+const nights = computed(() => {
+  const all = trophies.postcards
+  const net = all.reduce((sum, c) => sum + c.netCents, 0)
+  const ahead = all.filter(c => c.netCents > 0).length
+  return `You came home ahead from ${ahead} of ${all.length} nights. Altogether ${net === 0 ? 'you\'re even' : `you're ${formatCents(Math.abs(net))} ${net > 0 ? 'ahead' : 'down'}`}.`
+})
+const store = useSlotsStore()
+onMounted(() => {
+  // Without this, a stamp clicked after a reload would open a new session over the saved one.
+  if (store.phase === 'floor' && store.peekSavedSession()) store.resume()
+})
+function visit(id: string): void {
+  store.enterMachine(id)
+  void navigateTo('/game')
 }
 </script>
 
@@ -56,7 +68,7 @@ function clear(): void {
         <h2 id="passport-h">
           Your passport: {{ trophies.stamps.length }} of {{ FLOOR.length }}
         </h2>
-        <p>Click a stamp to turn it over.</p>
+        <p>Click a circle to go to its machine.</p>
         <ul class="stamps">
           <li
             v-for="p in pages"
@@ -70,9 +82,9 @@ function clear(): void {
               :era="p.era"
               :stamped="p.stamped"
               :art="p.art"
+              @click="visit(p.id)"
             />
-            {{ p.name }}
-            <span class="sr-only">{{ p.stamped ? 'stamped' : 'not played yet' }}</span>
+            <span aria-hidden="true">{{ p.name }}</span>
           </li>
         </ul>
       </section>
@@ -83,6 +95,10 @@ function clear(): void {
         </h2>
         <p class="lead">
           One from every night out: $200, four hours, and how it ended.
+          <strong
+            v-if="cards.length > 1"
+            data-test="nights-total"
+          >{{ nights }}</strong>
         </p>
         <ul class="cards">
           <li
@@ -156,6 +172,17 @@ function clear(): void {
       </section>
 
       <div class="foot">
+        <NuxtLink
+          to="/"
+          class="to-floor"
+          data-test="back-to-floor"
+        >
+          <UIcon
+            name="i-lucide-arrow-left"
+            aria-hidden="true"
+          />
+          Back to the floor
+        </NuxtLink>
         <button
           type="button"
           data-test="tour-replay"
@@ -163,41 +190,19 @@ function clear(): void {
         >
           Take Lulu's tour
         </button>
-        <template v-if="trophies.earned.length + trophies.stamps.length + Object.keys(trophies.answers).length + cards.length > 0">
-          <button
-            v-if="!asking"
-            type="button"
-            data-test="trophies-clear"
-            @click="asking = true"
-          >
-            Clear passport, postcards and trophies
-          </button>
-          <span
-            v-else
-            class="ask"
-            role="group"
-            aria-label="Clear everything on this page?"
-          >
-            Clear everything on this page? It can't be undone.
-            <button
-              type="button"
-              data-test="trophies-clear-yes"
-              @click="clear"
-            >
-              Yes, clear it
-            </button>
-            <button
-              type="button"
-              @click="asking = false"
-            >
-              Keep them
-            </button>
-          </span>
-        </template>
       </div>
       <p class="lead">
-        They're saved in this browser, so your phone and your computer each keep their own. Start over clears your money, not these.
+        Your passport, postcards and trophies are saved in this browser, so your phone and your computer each keep their own. Start over clears your money, not these. To move them, or to be safe, save a copy. Loading one adds to what is here and never takes anything away.
       </p>
+      <AppKeepsakes />
+      <!-- Well away from the way out, and plain, so nobody presses it by mistake -->
+      <div
+        v-if="trophies.earned.length + trophies.stamps.length + Object.keys(trophies.answers).length + cards.length > 0"
+        class="wipe"
+        data-test="wipe"
+      >
+        <AppClearAll />
+      </div>
     </div>
   </div>
 </template>
@@ -228,9 +233,11 @@ h2 { font: clamp(20px, 3.6vw, 28px)/1.1 Bungee, sans-serif; }
 .tier::first-letter { text-transform: uppercase; }
 .tier { color: #ffe27a; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.foot button { min-height: 44px; padding: 6px 20px; border: 2px solid #ffd24a; border-radius: 24px; font-weight: 600; cursor: pointer; }
+.foot button, .to-floor { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 22px; border: 2px solid #ffd24a; border-radius: 26px; font-weight: 600; cursor: pointer; }
 .foot button:hover { background: #0f5563; }
-.foot button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.foot .to-floor { background: #ffd24a; color: #2c2140; font-size: 18px; font-weight: 700; }
+.foot .to-floor:hover { background: #ffe27a; }
+.wipe { margin-top: 26px; padding-top: 18px; border-top: 1px solid #ffffff33; }
+.foot button:focus-visible, .to-floor:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (max-width: 520px) { .book { padding: 16px 10px; } }
 </style>

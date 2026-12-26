@@ -12,6 +12,7 @@ import { asFiniteNumber, asNonNegativeInt, sanitizeMachineState } from '~/engine
 import { describeOutcome } from '~/utils/outcomeText'
 import { bookNight, CHEAPEST_CENTS, freshNight, midBonus, NIGHT_MINUTES, PURSE_CENTS, readNight } from '~/utils/nightOut'
 import type { Night } from '~/utils/nightOut'
+import { saveRefused } from '~/utils/storageRoom'
 import type { Goal } from '~/utils/nightGoal'
 
 export const STORAGE_KEY = 'slots-simulator-session'
@@ -278,7 +279,9 @@ export const useSlotsStore = defineStore('slots', {
     saveToLocalStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.saveData()))
-      } catch { /* storage unavailable — play on without persistence */ }
+      } catch (e) { // play on without persistence
+        saveRefused(e)
+      }
     },
 
     loadFromLocalStorage(): boolean {

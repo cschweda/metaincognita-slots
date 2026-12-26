@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.33.0] - 2026-12-26
+
+### Added
+- Every circle in the passport, stamped or empty, takes you to its machine. Point at one and it
+  still turns over.
+- A clear way back to the floor: a big button at the end of the trophies page, and *Floor* first
+  in the bottom bar on every page.
+
+- *Save a copy* and *Load a copy* for your postcards, passport and trophies, to keep them safe or
+  move them to another device. Loading adds to what is here and never takes anything away.
+- A warning when the browser's storage is nearly full, and another if it fills up and new
+  postcards can't be saved. Both offer to save a copy.
+- Your nights add up. With two postcards or more, the page says how many nights you came home
+  ahead from, and how much you're up or down altogether.
+
+### Changed
+- Every postcard is kept. Before, the oldest made way after 24.
+- Clearing now resets everything: postcards, passport, trophies, guesses, bankroll and records.
+  It's a small link below a line, away from the other buttons. It lists what you'd lose, and
+  you have to type *clear all postcards* before it does anything.
+
+### Fixed
+- With the game open in two tabs, one could wipe a postcard or trophy the other had just saved.
+
 ## [0.32.0] - 2026-12-26
 
 ### Added
