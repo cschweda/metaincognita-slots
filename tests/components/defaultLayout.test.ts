@@ -43,8 +43,13 @@ describe('default layout', () => {
   it('leaves "Floor" meaning this app\'s machine index — hidden on the floor, shown in a cabinet', () => {
     // Guards the collision the design turns on: the hub exit must not have
     // become a second "Floor", and must not have displaced the first one.
-    expect(mountAt('/').text()).not.toMatch(/Floor/)
-    expect(mountAt('/game').text()).toMatch(/Floor/)
+    const top = (path: string) => mountAt(path).find('nav[aria-label="App"]').text()
+    expect(top('/')).not.toMatch(/Floor/)
+    expect(top('/game')).toMatch(/Floor/)
+  })
+
+  it('has the floor first in the bottom bar, on every page', () => {
+    for (const path of ['/', '/game', '/trophies']) expect(mountAt(path).find('nav[aria-label="Pages"]').text()).toMatch(/^Floor/)
   })
 
   it('keeps hidden text inside the scrolling area, so the bottom bar stays put', () => {

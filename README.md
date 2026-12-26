@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.32.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.33.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.33.0** keeps **every postcard**, with a copy you can save and load, and makes the
+  passport a way in: click a circle and you're at that machine.
 - **0.32.0** gives a night out a **goal**, with the odds of making it, and of going
   broke trying, on every machine.
 - **0.31.0** opens the **back room**, where the vintage machines now live, and adds a
@@ -167,7 +169,13 @@ Every machine stamps your passport, and trophies reward trying and learning thin
 <img src="docs/screenshots/passport.webp" alt="The passport page: 5 of 17 machines stamped, and a shelf of bronze, silver, gold and platinum trophies">
 
 Click a trophy and it spins one way to show its engraved back, then the other way
-home. Click a stamp and it lifts off, turns over to show the machine's era, and slams back down.
+home. Point at a stamp and it turns over to show the machine's era; click it, or an empty
+circle, and you're at that machine.
+
+Every night out leaves a postcard, and all of them are kept, with a running total. To start
+again from nothing you have to type *clear all postcards*. They live in your browser, so
+*Save a copy* and *Load a copy* move them between devices, and the page warns you if the
+browser's storage is running out.
 
 ### The cost meter and the guessing game
 
