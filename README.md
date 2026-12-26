@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.31.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.32.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.32.0** gives a night out a **goal**, with the odds of making it, and of going
+  broke trying, on every machine.
 - **0.31.0** opens the **back room**, where the vintage machines now live, and adds a
   **night out**: $200, four hours, and a postcard of how it went.
 - **0.30.0** lets you **spin your trophies** and **flip your passport
@@ -143,7 +145,13 @@ Thunderhoof with $50:
 
 <img src="docs/screenshots/back-room.webp" alt="The back room: Big Lulu between two 1979 Ballys, under a neon sign, eight photographs of 1972 Las Vegas, a broken keno board and an old buffet sign">
 
-A night out starts with $200 at 8 o'clock and ends at midnight, or when the money's gone:
+A night out starts with $200 and a goal: go home with $220, $250 or $300. Before you walk in
+you see how many people in 100 make it on each machine, and how many go broke trying. It ends
+at midnight, or when the money's gone.
+
+<img src="docs/screenshots/night-goal.webp" alt="The invitation to a night out: $200, a choice of three goals or none, and a table of how many people in 100 make the goal and how many go broke on each machine">
+
+Then you get a postcard:
 
 <img src="docs/screenshots/postcard.webp" alt="A postcard, Greetings from Metaincognita Casino: what the night cost, the best moment, and a bar chart of how 1,000 other people did with the same bets">
 
@@ -256,7 +264,7 @@ pnpm dev        # open http://localhost:3000
     hour at the machine's real speed. It pauses when a window covers the machine or you
     leave the tab. Stock Rush, whose reels you stop by hand, and Temple of Gold, which is
     free, don't have it.
-11. **A night out** — $200 and four hours, about a minute a spin, with your usual bankroll
+11. **A night out** — $200, a goal and four hours, about a minute a spin, with your usual bankroll
     put away untouched. It ends in a postcard: what the night cost, what that much betting
     costs on average, and how 1,000 other people did with the same stops and the same bets,
     played by the real engine in a background worker.

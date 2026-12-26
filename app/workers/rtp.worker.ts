@@ -28,7 +28,7 @@ self.onmessage = (e: MessageEvent<RtpWorkerIncoming>): void => {
       return
     }
     if (msg.type === 'nights') {
-      const out: RtpWorkerOutgoing = { type: 'nightsResult', reqId: msg.reqId, result: runNights(msg.stops, msg.mineCents) }
+      const out: RtpWorkerOutgoing = { type: 'nightsResult', reqId: msg.reqId, result: runNights(msg.stops, msg.mineCents, undefined, msg.goalCents) }
       self.postMessage(out)
       return
     }

@@ -12,6 +12,7 @@ import { asFiniteNumber, asNonNegativeInt, sanitizeMachineState } from '~/engine
 import { describeOutcome } from '~/utils/outcomeText'
 import { bookNight, CHEAPEST_CENTS, freshNight, midBonus, NIGHT_MINUTES, PURSE_CENTS, readNight } from '~/utils/nightOut'
 import type { Night } from '~/utils/nightOut'
+import type { Goal } from '~/utils/nightGoal'
 
 export const STORAGE_KEY = 'slots-simulator-session'
 /** your usual session, put away while you are out for the night */
@@ -135,6 +136,11 @@ export const useSlotsStore = defineStore('slots', {
       if (!def) return 0
       return Math.floor((state.bankrollCents - state.unrevealedPayoutCents) / def.denominationCents)
     },
+    /** You have your goal, and the reels have shown it. */
+    goalMade(state): boolean {
+      const goal = state.night?.goalCents ?? null
+      return goal !== null && !state.spinning && state.bankrollCents >= goal
+    },
     /** Midnight, or not enough money left for any machine in the place. */
     nightOver(state): boolean {
       return state.night !== null && (state.night.minutes >= NIGHT_MINUTES || state.bankrollCents < CHEAPEST_CENTS)
@@ -166,7 +172,7 @@ export const useSlotsStore = defineStore('slots', {
     },
 
     /** Put the usual session away, untouched, and walk in with $200. */
-    startNight() {
+    startNight(goalCents: Goal | null = null) {
       if (this.night !== null || this.spinning) return
       if (this.phase === 'floor' && this.peekSavedSession()) this.loadFromLocalStorage()
       dayInMemory = JSON.stringify(this.saveData())
@@ -176,7 +182,7 @@ export const useSlotsStore = defineStore('slots', {
       this.$reset()
       this.bankrollCents = PURSE_CENTS
       this.phase = 'playing'
-      this.night = freshNight()
+      this.night = freshNight(goalCents)
       this.saveToLocalStorage()
     },
 

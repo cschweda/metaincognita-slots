@@ -11,7 +11,7 @@ export type RtpWorkerIncoming
     | { type: 'ldw', reqId: number }
     | { type: 'myths', reqId: number }
     | { type: 'visits', reqId: number, machineId: string, opts: { coins?: number, oddsLevel?: number } }
-    | { type: 'nights', reqId: number, stops: NightStop[], mineCents: number }
+    | { type: 'nights', reqId: number, stops: NightStop[], mineCents: number, goalCents: number | null }
 
 export type RtpWorkerOutgoing
   = | { type: 'result', reqId: number, report: ExactRtpReport }

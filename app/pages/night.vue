@@ -35,7 +35,7 @@ const card = computed(() => trophies.postcards.find(p => String(p.id) === route.
         v-if="card && store.night === null"
         type="button"
         data-test="again"
-        @click="walkIn"
+        @click="walkIn(card.goalCents)"
       >
         Have another night
       </button>

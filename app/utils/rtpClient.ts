@@ -217,14 +217,14 @@ export function shortVisitsAsync(def: MachineDef, opts: FloorIntelOptions = {}):
 }
 
 /** A thousand other people have your night, played off the main thread. */
-export function nightsAsync(stops: NightStop[], mineCents: number): Promise<Crowd> {
+export function nightsAsync(stops: NightStop[], mineCents: number, goalCents: number | null = null): Promise<Crowd> {
   const plain = stops.map(s => ({ ...s })) // a worker can't be sent the store's live objects
   const w = getWorker()
-  if (w === null) return Promise.resolve(runNights(plain, mineCents))
+  if (w === null) return Promise.resolve(runNights(plain, mineCents, undefined, goalCents))
   const reqId = nextReqId++
   return new Promise<Crowd>((resolve, reject) => {
     waiters.set(reqId, { resolveNights: resolve, reject })
-    const msg: RtpWorkerIncoming = { type: 'nights', reqId, stops: plain, mineCents }
+    const msg: RtpWorkerIncoming = { type: 'nights', reqId, stops: plain, mineCents, goalCents }
     w.postMessage(msg)
-  }).catch(() => runNights(plain, mineCents))
+  }).catch(() => runNights(plain, mineCents, undefined, goalCents))
 }

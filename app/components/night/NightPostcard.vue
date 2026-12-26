@@ -6,7 +6,7 @@ import { computed, onMounted } from 'vue'
 import { finishCard } from '~/composables/useNight'
 import { FLOOR } from '~/machines'
 import { formatCents } from '~/utils/format'
-import { barOfNight, PEOPLE } from '~/utils/nightOut'
+import { barOfNight, PEOPLE, PURSE_CENTS } from '~/utils/nightOut'
 import type { Postcard } from '~/utils/nightOut'
 
 const props = defineProps<{ card: Postcard }>()
@@ -20,6 +20,7 @@ const date = computed(() => new Date(props.card.id).toLocaleDateString('en-US', 
 const places = computed(() => [...new Set(props.card.stops.map(s => s.id))])
 /** Steady to the nearest dollar: an average, not a bill. */
 const average = computed(() => props.card.averageCents === null ? null : Math.round(props.card.averageCents / 100) * 100)
+const madeIt = computed(() => props.card.goalCents !== null && net.value + PURSE_CENTS >= props.card.goalCents)
 const crowd = computed(() => props.card.crowd)
 const skewed = computed(() => crowd.value !== null && average.value !== null && average.value > 0 && crowd.value.medianCents < -average.value * 1.3)
 const middle = computed(() => {
@@ -51,6 +52,15 @@ const even = computed(() => crowd.value === null ? 0 : -crowd.value.from / crowd
         <h2 data-test="postcard-net">
           {{ headline }}
         </h2>
+        <p
+          v-if="card.goalCents !== null"
+          data-test="postcard-goal"
+        >
+          <b>Your goal was {{ formatCents(card.goalCents) }}.</b> {{ madeIt ? 'You made it!' : 'Not this time.' }}
+          <template v-if="crowd?.made !== undefined">
+            Of 1,000 other people, {{ crowd.made }} went home with that much.
+          </template>
+        </p>
         <p v-if="card.best && card.best.cents > 0">
           <b>Best moment:</b> {{ formatCents(card.best.cents) }} on {{ nameOf(card.best.id) }}, spin {{ card.best.spin }}.
         </p>

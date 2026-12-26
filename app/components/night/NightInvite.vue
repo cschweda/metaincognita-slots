@@ -1,11 +1,16 @@
 <!-- app/components/night/NightInvite.vue -->
 <!-- An envelope of money and four hours to spend it. -->
 <script setup lang="ts">
+import { ref } from 'vue'
+import NightGoals from '~/components/night/NightGoals.vue'
 import { walkIn } from '~/composables/useNight'
 import { useSlotsStore } from '~/stores/slots'
 import { formatCents } from '~/utils/format'
+import { DEFAULT_GOAL } from '~/utils/nightGoal'
+import type { Goal } from '~/utils/nightGoal'
 
 const store = useSlotsStore()
+const goal = ref<Goal | null>(DEFAULT_GOAL)
 </script>
 
 <template>
@@ -21,15 +26,16 @@ const store = useSlotsStore()
       <p>
         Have a night out. Wander wherever you like until midnight. When the money's gone, it's gone: there's no cash machine. At the end you get a postcard of your night.
       </p>
+      <NightGoals v-model="goal" />
       <p v-if="store.phase === 'playing'">
         Your usual {{ formatCents(store.bankrollCents) }} waits for you, untouched.
       </p>
       <button
         type="button"
         data-test="walk-in"
-        @click="walkIn"
+        @click="walkIn(goal)"
       >
-        Walk in
+        Walk in with $200
       </button>
     </div>
     <div
@@ -44,7 +50,7 @@ const store = useSlotsStore()
 </template>
 
 <style scoped>
-.invite { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px 36px; align-items: center; padding: 26px 34px; border: 4px solid #ffb24a; border-radius: 26px; background: linear-gradient(#1b0b2e, #3b1230 60%, #5a1c22); color: #f7e3b5; box-shadow: 0 0 34px #ff8a2a66; }
+.invite { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px 36px; align-items: center; padding: 26px 34px; border: 4px solid #ffb24a; border-radius: 26px; background: linear-gradient(#1b0b2e, #3b1230 60%, #5a1c22); color: #f7e3b5; box-shadow: 0 0 34px #ff8a2a66; }
 h2 { font: clamp(28px, 4.2vw, 44px)/1.08 var(--font-sign); }
 p { max-width: 48ch; margin-top: 10px; font-size: 17px; line-height: 1.5; }
 button { min-height: 48px; margin-top: 18px; padding: 8px 34px; border-radius: 26px; background: #ffb24a; color: #2b130a; font-size: 19px; font-weight: 700; cursor: pointer; }

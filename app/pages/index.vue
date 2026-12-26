@@ -114,14 +114,15 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
         </div>
       </div>
 
-      <!-- The headliner fronts the floor in both states -->
+      <!-- What it's all about comes first: some money, and something to go home with -->
+      <NightInvite v-if="store.night === null" />
+
+      <!-- The headliner fronts the machines in both states -->
       <FloorFeaturedMachine
         v-if="featured"
         :key="featured.id"
         :def="featured"
       />
-
-      <NightInvite v-if="store.night === null" />
 
       <template v-if="store.phase === 'floor' && freePlayTrainer">
         <p class="floor-note">
