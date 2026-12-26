@@ -6,6 +6,7 @@ import { BALLY_DEFS } from '../../app/components/cabinet/bally/art'
 import BallyCabinet from '../../app/components/cabinet/bally/BallyCabinet.vue'
 import { GIANT, multiplier, neon, ROOM_DEFS, threeLine } from '../../app/components/cabinet/bally/roomArt'
 import NightBar from '../../app/components/night/NightBar.vue'
+import NightInvite from '../../app/components/night/NightInvite.vue'
 import NightPostcard from '../../app/components/night/NightPostcard.vue'
 import { mulberry32 } from '../../app/engine'
 import { FLOOR } from '../../app/machines'
@@ -130,11 +131,34 @@ describe('the night, on screen', () => {
     expect(w.text()).toContain('Time to go home')
   })
 
+  it('the invitation gives the chance of going broke with every chance of making it', async () => {
+    const w = mount(NightInvite)
+    expect(w.find('[data-test="goal-odds"]').text()).toMatch(/62 make it and 29 go broke/)
+    await w.findAll('input')[1]!.setValue(true) // $250
+    expect(w.find('[data-test="goal-odds"]').text()).toMatch(/47 make it and 35 go broke.*almost nobody makes it and almost nobody goes broke/s)
+    expect(w.findAll('tbody tr')).toHaveLength(16)
+    await w.find('[data-test="walk-in"]').trigger('click')
+    expect(useSlotsStore().night!.goalCents).toBe(25_000)
+  })
+
+  it('the bar says how far you are, and offers to take it home once you are there', async () => {
+    const store = useSlotsStore()
+    store.startNight(25_000)
+    store.bankrollCents = 18_000
+    const w = mount(NightBar)
+    expect(w.find('[data-test="night-net"]').text()).toMatch(/Down \$20\s+Goal \$250/)
+    store.bankrollCents = 26_000
+    await flushPromises()
+    expect(w.find('[data-test="night-net"]').text()).toMatch(/Up \$60\s+You made it!/)
+    expect(w.find('[data-test="night-call"]').text()).toBe('Take it home')
+  })
+
   it('the postcard states the night plainly and marks you among the thousand', () => {
     const stops = [{ id: 'big-lulu', coins: 1, spins: 20, betCents: 20_000, paidCents: 3000 }]
     const crowd = runNights(stops, -17_000)
-    const w = mount(NightPostcard, { props: { card: { id: 1_798_000_000_000, spins: 20, stops, betCents: 20_000, netCents: -17_000, best: { cents: 3000, id: 'big-lulu', spin: 4 }, averageCents: 2767, crowd } } })
+    const w = mount(NightPostcard, { props: { card: { id: 1_798_000_000_000, spins: 20, stops, betCents: 20_000, netCents: -17_000, goalCents: 25_000, best: { cents: 3000, id: 'big-lulu', spin: 4 }, averageCents: 2767, crowd } } })
     expect(w.find('[data-test="postcard-net"]').text()).toMatch(/^The night cost you \$170/)
+    expect(w.find('[data-test="postcard-goal"]').text()).toContain('Your goal was $250. Not this time.')
     expect(w.text()).toContain('on Big Lulu, spin 4')
     expect(w.text()).toContain('over 20 spins on 1 machine')
     expect(w.text()).toContain('costs $28')

@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.32.0] - 2026-12-26
+
+### Added
+- A goal for your night out. You bring $200 and pick what you'd like to go home with: $220,
+  $250, $300, or no goal at all.
+- The odds, before you walk in. For every machine: how many people in 100 make the goal, and
+  right beside it how many go broke trying.
+- The postcard says whether you made it, and how many of the 1,000 other people did.
+
+### Changed
+- Your money is the biggest thing in the night's bar, with how far up or down you are and how
+  far the goal is. Wins roll up. Once you have your goal, the bar turns green and offers to
+  let you take it home.
+- The invitation to a night out is the first thing on the floor, above the featured machine.
+
 ## [0.31.0] - 2026-12-24
 
 ### Added

@@ -5,6 +5,8 @@ import { feedProgressive, initMachineState, mulberry32, nextSpinCost, spin } fro
 import type { MachineDef, MachineSessionState, SpinOutcome } from '~/engine'
 import { FLOOR } from '~/machines'
 import { isFreePlay } from '~/utils/freePlay'
+import { isGoal } from '~/utils/nightGoal'
+import type { Goal } from '~/utils/nightGoal'
 import { isOwnSpin } from '~/utils/shortVisits'
 
 export const PURSE_CENTS = 20_000
@@ -20,6 +22,8 @@ export const PEOPLE = 1000
 export interface NightStop { id: string, coins: number, spins: number, betCents: number, paidCents: number, oddsLevel?: number }
 export interface NightMoment { cents: number, id: string, spin: number }
 export interface Night {
+  /** what you'd like to go home with; null for just a night out */
+  goalCents: Goal | null
   minutes: number
   spins: number
   stops: NightStop[]
@@ -34,6 +38,8 @@ export interface Crowd {
   medianCents: number
   /** how many you did better than */
   beaten: number
+  /** how many went home with your goal or more; only when you had one */
+  made?: number
   /** people per bar; the first bar starts at `from` bars from even, the last takes everything above */
   bars: number[]
   from: number
@@ -46,14 +52,15 @@ export interface Postcard {
   stops: NightStop[]
   betCents: number
   netCents: number
+  goalCents: Goal | null
   best: NightMoment | null
   /** what this much betting costs on average; null until worked out */
   averageCents: number | null
   crowd: Crowd | null
 }
 
-export function freshNight(): Night {
-  return { minutes: 0, spins: 0, stops: [], best: null, run: null }
+export function freshNight(goalCents: Goal | null = null): Night {
+  return { goalCents, minutes: 0, spins: 0, stops: [], best: null, run: null }
 }
 
 /** Some machines take one bet only. */
@@ -105,6 +112,7 @@ export function postcardFrom(night: Night, cashCents: number, id: number): Postc
     stops: night.stops.map(s => ({ ...s })),
     betCents: night.stops.reduce((a, s) => a + s.betCents, 0),
     netCents: cashCents - PURSE_CENTS,
+    goalCents: night.goalCents,
     best: night.best === null ? null : { ...night.best },
     averageCents: null,
     crowd: null
@@ -138,7 +146,7 @@ function oneNight(stops: readonly NightStop[], rand: () => number): number {
   return cash - PURSE_CENTS
 }
 
-export function runNights(stops: readonly NightStop[], mineCents: number, people = PEOPLE): Crowd {
+export function runNights(stops: readonly NightStop[], mineCents: number, people = PEOPLE, goalCents: number | null = null): Crowd {
   const rand = mulberry32(20261225)
   const nets = Array.from({ length: people }, () => oneNight(stops, rand)).sort((a, b) => a - b)
   // steps of whole $5s, about twenty bars, with the few luckiest gathered in the last one
@@ -150,6 +158,7 @@ export function runNights(stops: readonly NightStop[], mineCents: number, people
     ahead: nets.filter(n => n > 0).length,
     medianCents: nets[Math.floor(people / 2)]!,
     beaten: nets.filter(n => n < mineCents).length,
+    ...(goalCents === null ? {} : { made: nets.filter(n => n + PURSE_CENTS >= goalCents).length }),
     bars,
     from,
     stepCents
@@ -181,17 +190,17 @@ function readMoment(raw: unknown): NightMoment | null {
 }
 export function readNight(raw: unknown): Night | null {
   if (!obj(raw) || !num(raw.minutes) || !num(raw.spins)) return null
-  return { minutes: raw.minutes, spins: raw.spins, stops: readStops(raw.stops), best: readMoment(raw.best), run: readMoment(raw.run) }
+  return { goalCents: isGoal(raw.goalCents) ? raw.goalCents : null, minutes: raw.minutes, spins: raw.spins, stops: readStops(raw.stops), best: readMoment(raw.best), run: readMoment(raw.run) }
 }
 export function readPostcard(raw: unknown): Postcard | null {
   if (!obj(raw) || !num(raw.id, 1, 1e14) || !num(raw.spins, 1) || !num(raw.betCents) || !num(raw.netCents, -PURSE_CENTS)) return null
   const c = raw.crowd
   const crowd = obj(c) && num(c.ahead) && num(c.medianCents, -1e12) && num(c.beaten) && num(c.from, -1e6) && num(c.stepCents, 1)
     && Array.isArray(c.bars) && c.bars.length > 0 && c.bars.length < 200 && c.bars.every(b => num(b))
-    ? { ahead: c.ahead, medianCents: c.medianCents, beaten: c.beaten, bars: c.bars as number[], from: c.from, stepCents: c.stepCents }
+    ? { ahead: c.ahead, medianCents: c.medianCents, beaten: c.beaten, ...(num(c.made) ? { made: c.made } : {}), bars: c.bars as number[], from: c.from, stepCents: c.stepCents }
     : null
   return {
     id: raw.id, spins: raw.spins, stops: readStops(raw.stops), betCents: raw.betCents, netCents: raw.netCents,
-    best: readMoment(raw.best), averageCents: num(raw.averageCents, -1e12) ? raw.averageCents : null, crowd
+    goalCents: isGoal(raw.goalCents) ? raw.goalCents : null, best: readMoment(raw.best), averageCents: num(raw.averageCents, -1e12) ? raw.averageCents : null, crowd
   }
 }

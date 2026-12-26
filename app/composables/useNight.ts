@@ -6,11 +6,12 @@ import { useTrophyStore } from '~/stores/trophies'
 import { FLOOR } from '~/machines'
 import { postcardFrom } from '~/utils/nightOut'
 import type { Postcard } from '~/utils/nightOut'
+import type { Goal } from '~/utils/nightGoal'
 import { nightsAsync } from '~/utils/rtpClient'
 import { averageKeep } from '~/utils/visitTicket'
 
-export async function walkIn(): Promise<void> {
-  useSlotsStore().startNight()
+export async function walkIn(goalCents: Goal | null = null): Promise<void> {
+  useSlotsStore().startNight(goalCents)
   clearTicket()
   await navigateTo('/')
   document.querySelector('main')?.scrollTo({ top: 0 }) // you may have been standing at the door already
@@ -42,6 +43,6 @@ export async function finishCard(card: Postcard): Promise<void> {
   } catch {
     averageCents = null // the card reads fine without it
   }
-  const crowd = await nightsAsync(card.stops, card.netCents)
+  const crowd = await nightsAsync(card.stops, card.netCents, card.goalCents)
   useTrophyStore().finishPostcard(card.id, { averageCents, crowd })
 }

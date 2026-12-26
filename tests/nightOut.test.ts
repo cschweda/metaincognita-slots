@@ -6,7 +6,10 @@ import { mulberry32 } from '../app/engine'
 import { DAY_KEY, STORAGE_KEY, useSlotsStore } from '../app/stores/slots'
 import { TROPHY_KEY, useTrophyStore } from '../app/stores/trophies'
 import { finishCard, goHome, walkIn } from '../app/composables/useNight'
+import { isFreePlay } from '../app/utils/freePlay'
 import { setLiveRand } from '../app/utils/liveRand'
+import { GOAL_ODDS, GOALS } from '../app/utils/nightGoal'
+import { nightsInHundred } from '../app/utils/nightGoalSim'
 import { barOfNight, CHEAPEST_CENTS, NIGHT_MINUTES, nightClock, PURSE_CENTS, readNight, readPostcard, runNights } from '../app/utils/nightOut'
 
 const spinOn = (id: string, times = 1, bet?: number) => {
@@ -161,5 +164,50 @@ describe('a night out', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, phase: 'playing', bankrollCents: 10, night: 'junk' }))
     expect(useSlotsStore().resume()).toBe(true)
     expect(useSlotsStore().night).toBeNull()
+  })
+
+  it('carries the goal from the door to the postcard, and drops one it does not know', async () => {
+    await walkIn(25_000)
+    const store = spinOn('series-e-3line', 3, 1)
+    setActivePinia(createPinia())
+    const again = useSlotsStore()
+    again.resume()
+    expect(again.night!.goalCents).toBe(25_000)
+    again.bankrollCents = 25_000
+    expect(again.goalMade).toBe(true)
+    again.spinning = true // the reels must show it first
+    expect(again.goalMade).toBe(false)
+    again.spinning = false
+    await goHome()
+    const card = useTrophyStore().postcards[0]!
+    expect([card.goalCents, card.netCents]).toEqual([25_000, 5000])
+    await finishCard(card)
+    const crowd = useTrophyStore().postcards[0]!.crowd!
+    expect(crowd.made).toBeGreaterThanOrEqual(0)
+    expect(crowd.made).toBeLessThanOrEqual(crowd.ahead)
+    expect(readPostcard(JSON.parse(JSON.stringify(useTrophyStore().postcards[0])))!.crowd!.made).toBe(crowd.made)
+    expect(readNight({ ...store.night, goalCents: 1 })!.goalCents).toBeNull()
+  })
+})
+
+describe('the odds on the invitation', () => {
+  it('cover every machine you can bet on, and a bigger goal is never easier', () => {
+    expect(Object.keys(GOAL_ODDS).sort()).toEqual(FLOOR.filter(d => !isFreePlay(d)).map(d => d.id).sort())
+    for (const odds of Object.values(GOAL_ODDS)) {
+      expect(odds).toHaveLength(GOALS.length)
+      odds.forEach(([made, broke], i) => {
+        expect(made + broke).toBeLessThanOrEqual(100)
+        expect(made).toBeLessThanOrEqual(odds[i - 1]?.[0] ?? 100)
+      })
+    }
+  })
+
+  it.each(FLOOR.filter(d => !isFreePlay(d)).map(d => d.id))('%s still plays the way they say', (id) => {
+    const people = 400
+    nightsInHundred(FLOOR.find(d => d.id === id)!, GOALS, people, 5).forEach((got, g) => got.forEach((n, i) => {
+      const said = GOAL_ODDS[id]![g]![i]!
+      const sigma = Math.sqrt(Math.max(1, said) * (100 - said) / people)
+      expect(Math.abs(n - said), `goal ${GOALS[g]}: ${n} against ${said}`).toBeLessThanOrEqual(1 + 4 * sigma)
+    }))
   })
 })
