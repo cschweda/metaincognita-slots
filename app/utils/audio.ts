@@ -12,7 +12,7 @@
  */
 
 import { ref } from 'vue'
-import { nextLobbySound } from '~/utils/lobbyMachines'
+import { nextBackRoomSound, nextLobbySound } from '~/utils/lobbyMachines'
 
 const MUTE_KEY = 'slots-sound-muted'
 const FLOOR_MUTE_KEY = 'slots-floor-muted'
@@ -29,9 +29,13 @@ const FLOOR_GAIN = 0.55
 const LOBBY_CROWD_GAIN = 0.95
 const LOBBY_GAIN = 1
 const LOBBY_MACHINE_GAIN = 2.4
+/** the casino's crowd, heard through the back room's wall */
+const BACK_ROOM_GAIN = 0.8
 let machineBus: GainNode | null = null
 let floorBus: GainNode | null = null
 let lobbyBus: GainNode | null = null
+/** made the first time you go through the door */
+let backBus: GainNode | null = null
 /** where the sound being made right now goes; see playInto */
 let target: AudioNode | null = null
 /** making a lobby sound: the crowd switch rules it, not the machine switch */
@@ -124,6 +128,8 @@ function peakCurve(): Float32Array<ArrayBuffer> {
   return Float32Array.from({ length: n }, (_, i) => roundPeak((i / (n - 1) * 2 - 1) * PEAK_RANGE))
 }
 
+/** where every room and machine meets */
+let roomOut: AudioNode | null = null
 function buildMix(c: AudioContext): void {
   const limiter = c.createDynamicsCompressor()
   limiter.threshold.value = -10
@@ -147,6 +153,7 @@ function buildMix(c: AudioContext): void {
   const rounder = c.createWaveShaper()
   rounder.curve = peakCurve()
   limiter.connect(halve)
+  roomOut = limiter
   halve.connect(rounder)
   rounder.connect(c.destination)
 }
@@ -179,13 +186,15 @@ let floorSource: AudioBufferSourceNode | null = null
 let floorLoading = false
 let onFloor = false
 let inLobby = false
+let inBack = false
 let lobbyCrowd: AudioBufferSourceNode | null = null
 let lobbyTimer: ReturnType<typeof setTimeout> | null = null
 
-/** Pages where the casino is around you: the floor itself and every machine. */
-export function setOnFloor(here: boolean, lobby = false): void {
+/** Pages where the casino is around you: the floor, the back room and every machine. */
+export function setOnFloor(here: boolean, lobby = false, back = false): void {
   onFloor = here
   inLobby = here && lobby
+  inBack = here && back
   syncFloor()
 }
 export function isFloorMuted(): boolean {
@@ -208,8 +217,10 @@ function syncFloor(): void {
   if (ctx === null || floorBus === null) return
   const wanted = onFloor && !floorMuted.value
   const lobby = wanted && inLobby
-  floorBus.gain.setTargetAtTime(wanted ? (lobby ? LOBBY_CROWD_GAIN : FLOOR_GAIN) : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
+  floorBus.gain.setTargetAtTime(wanted && !inBack ? (lobby ? LOBBY_CROWD_GAIN : FLOOR_GAIN) : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
   lobbyBus?.gain.setTargetAtTime(lobby ? LOBBY_GAIN : 0, ctx.currentTime, lobby ? 0.5 : 0.2)
+  if (wanted && inBack) buildBackRoom(ctx)
+  backBus?.gain.setTargetAtTime(wanted && inBack ? BACK_ROOM_GAIN : 0, ctx.currentTime, wanted ? 0.5 : 0.12)
   if (lobby) openLobby(ctx)
   else closeLobby()
   if (!wanted || floorSource !== null) return
@@ -221,20 +232,49 @@ function syncFloor(): void {
   floorSource.buffer = floorBuffer
   floorSource.loop = true
   floorSource.connect(floorBus)
+  if (wallIn !== null) floorSource.connect(wallIn)
   floorSource.start()
 }
 
+// ── The back room: the same crowd through the wall ──────────────────────────
+let wallIn: BiquadFilterNode | null = null
+function buildBackRoom(c: AudioContext): void {
+  if (backBus !== null) return
+  backBus = c.createGain()
+  backBus.gain.value = 0
+  backBus.connect(roomOut!)
+  const filter = (type: BiquadFilterType, freq: number): BiquadFilterNode => {
+    const f = c.createBiquadFilter()
+    f.type = type
+    f.frequency.value = freq
+    return f
+  }
+  // With the high voices gone, the crowd's slow swells sound like surf. This
+  // leveller moves slowly enough to flatten them and nothing else.
+  const level = c.createDynamicsCompressor()
+  level.threshold.value = -36
+  level.ratio.value = 12
+  level.attack.value = 0.2
+  level.release.value = 1
+  wallIn = filter('highpass', 110)
+  wallIn.connect(filter('lowpass', 700)).connect(filter('lowpass', 900)).connect(level).connect(backBus)
+  floorSource?.connect(wallIn)
+}
+
 // ── The lobby: a bigger room, with machines playing across it ───────────────
+const LOBBY_SECOND = 0.5
+let lobbyVol: GainNode | null = null
 function openLobby(c: AudioContext): void {
   // the same crowd from another part of the tape, slower and so deeper
-  if (lobbyCrowd === null && floorBuffer !== null) {
+  if (lobbyVol !== null) lobbyVol.gain.value = inBack ? 0 : LOBBY_SECOND
+  if (!inBack && lobbyCrowd === null && floorBuffer !== null) {
     lobbyCrowd = c.createBufferSource()
     lobbyCrowd.buffer = floorBuffer
     lobbyCrowd.loop = true
     lobbyCrowd.playbackRate.value = 0.86
-    const vol = c.createGain()
-    vol.gain.value = 0.5
-    lobbyCrowd.connect(vol).connect(lobbyBus!)
+    lobbyVol = c.createGain()
+    lobbyVol.gain.value = LOBBY_SECOND
+    lobbyCrowd.connect(lobbyVol).connect(lobbyBus!)
     lobbyCrowd.start(0, floorBuffer.duration / 2)
   }
   lobbyTimer ??= setTimeout(playAcrossTheRoom, 400)
@@ -245,7 +285,7 @@ function closeLobby(): void {
 }
 function playAcrossTheRoom(): void {
   const c = ctx!
-  const { play, seconds, wait } = nextLobbySound()
+  const { play, seconds, wait } = inBack ? nextBackRoomSound() : nextLobbySound()
   if (c.state === 'running') {
     // further away is quieter and duller, and everything has a little echo
     const far = Math.random()

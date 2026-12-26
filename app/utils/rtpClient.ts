@@ -13,6 +13,8 @@ import type { LdwExperimentResult } from '~/utils/ldwExperiment'
 import { runMythsExperiment } from '~/utils/mythsExperiment'
 import type { MythsExperimentResult } from '~/utils/mythsExperiment'
 import type { FloorIntelOptions } from '~/utils/floorIntel'
+import { runNights } from '~/utils/nightOut'
+import type { Crowd, NightStop } from '~/utils/nightOut'
 import { runShortVisits } from '~/utils/shortVisits'
 import type { ShortVisits } from '~/utils/shortVisits'
 import type { RtpWorkerIncoming, RtpWorkerOutgoing } from '~/workers/rtp-worker-protocol'
@@ -42,6 +44,7 @@ interface Waiter {
   resolveLdw?: (r: LdwExperimentResult) => void
   resolveMyths?: (r: MythsExperimentResult) => void
   resolveVisits?: (r: ShortVisits) => void
+  resolveNights?: (r: Crowd) => void
   reject: (e: Error) => void
 }
 
@@ -66,6 +69,7 @@ function getWorker(): Worker | null {
     else if (msg.type === 'ldwResult') w.resolveLdw?.(msg.result)
     else if (msg.type === 'mythsResult') w.resolveMyths?.(msg.result)
     else if (msg.type === 'visitsResult') w.resolveVisits?.(msg.result)
+    else if (msg.type === 'nightsResult') w.resolveNights?.(msg.result)
     else w.reject(new Error(msg.message))
   }
   worker.onerror = () => {
@@ -210,4 +214,17 @@ export function shortVisitsAsync(def: MachineDef, opts: FloorIntelOptions = {}):
       }).catch(() => runShortVisits(def, opts))
   visits.set(key, p)
   return p
+}
+
+/** A thousand other people have your night, played off the main thread. */
+export function nightsAsync(stops: NightStop[], mineCents: number): Promise<Crowd> {
+  const plain = stops.map(s => ({ ...s })) // a worker can't be sent the store's live objects
+  const w = getWorker()
+  if (w === null) return Promise.resolve(runNights(plain, mineCents))
+  const reqId = nextReqId++
+  return new Promise<Crowd>((resolve, reject) => {
+    waiters.set(reqId, { resolveNights: resolve, reject })
+    const msg: RtpWorkerIncoming = { type: 'nights', reqId, stops: plain, mineCents }
+    w.postMessage(msg)
+  }).catch(() => runNights(plain, mineCents))
 }

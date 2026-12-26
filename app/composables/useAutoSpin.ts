@@ -109,6 +109,7 @@ export function useAutoRun() {
     const cost = nextSpinCost(def, state, store.currentBet) * def.denominationCents
     if (cost > 0) {
       const down = inCents.value - outCents.value
+      if (store.nightClosed) return finish(`Stopped after ${played()}: the night is over.`)
       if (left.value === 0) return finish(`Done: ${played()} played.`)
       if (limitBets.value > 0 && down >= limitBets.value * betCents.value) return finish(`Stopped after ${played()}: you're down ${formatMeter(down)}.`)
       if (cost > store.bankrollCents) return finish(`Stopped after ${played()}: not enough money for another.`)

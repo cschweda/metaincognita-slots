@@ -26,7 +26,7 @@ const store = useSlotsStore()
 const def = computed(() => store.currentDef as StepperMachineDef | null)
 const theme = CLASSIC_THEMES[store.currentMachineId ?? ''] ?? CLASSIC_THEMES['diamond-doubler']!
 const { labelFor } = useReelSymbols(def)
-const { canSpin } = useSpinControls()
+const { canSpin, stuck } = useSpinControls()
 const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
   reelCount: () => REELS,
   visibleRows: 3,
@@ -62,7 +62,7 @@ const message = computed(() => {
   if (demoStep.value !== null) return 'Just an example, not a spin'
   let text = held.value === null ? '' : cabinetMessage(held.value)
   if (held.value !== null && held.value.progressiveEvents.length > 0) text = `The jackpot! ${text}`
-  if (!canSpin.value) return `${text} Out of credits at this bet.`.trim()
+  if (!canSpin.value) return `${text} ${stuck.value}`.trim()
   return text || 'Press SPIN or the space bar'
 })
 const winNames = computed(() =>

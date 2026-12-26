@@ -10,8 +10,12 @@ import { liveRand } from '~/utils/liveRand'
 import { isFreePlay } from '~/utils/freePlay'
 import { asFiniteNumber, asNonNegativeInt, sanitizeMachineState } from '~/engine/restore'
 import { describeOutcome } from '~/utils/outcomeText'
+import { bookNight, CHEAPEST_CENTS, freshNight, midBonus, NIGHT_MINUTES, PURSE_CENTS, readNight } from '~/utils/nightOut'
+import type { Night } from '~/utils/nightOut'
 
 export const STORAGE_KEY = 'slots-simulator-session'
+/** your usual session, put away while you are out for the night */
+export const DAY_KEY = 'slots-day-session'
 const STORAGE_VERSION = 1
 export const HISTORY_LIMIT = 1000
 const SPARKLINE_EVERY = 10
@@ -69,6 +73,9 @@ function defaultSettings(): SlotsSettings {
 /** The only gameKind values the engine emits — anything else loads as 'base'. */
 const GAME_KINDS = new Set(['base', 'normal', 'free-spin', 'respin', 'jac', 'interlude', 'deal', 'wheel'])
 
+/** The same, for browsers that won't store anything. */
+let dayInMemory: string | null = null
+
 export const useSlotsStore = defineStore('slots', {
   state: () => ({
     phase: 'floor' as 'floor' | 'playing',
@@ -96,7 +103,9 @@ export const useSlotsStore = defineStore('slots', {
     // A saved session existed but its storage version didn't match — it was
     // left alone (not loaded); the floor shows a one-time explanation.
     // Transient: never persisted, cleared by dismiss or any $reset.
-    storageNotice: false
+    storageNotice: false,
+    /** A night out: its own $200, clock and records. Null on an ordinary day. */
+    night: null as Night | null
   }),
 
   getters: {
@@ -125,6 +134,17 @@ export const useSlotsStore = defineStore('slots', {
       const def = state.currentMachineId === null ? null : MACHINES.get(state.currentMachineId)
       if (!def) return 0
       return Math.floor((state.bankrollCents - state.unrevealedPayoutCents) / def.denominationCents)
+    },
+    /** Midnight, or not enough money left for any machine in the place. */
+    nightOver(state): boolean {
+      return state.night !== null && (state.night.minutes >= NIGHT_MINUTES || state.bankrollCents < CHEAPEST_CENTS)
+    },
+    /** The night is over, and there's no bonus here still to be played out. */
+    nightClosed(state): boolean {
+      if (!this.nightOver) return false
+      const def = state.currentMachineId === null ? undefined : MACHINES.get(state.currentMachineId)
+      const at = state.currentMachineId === null ? undefined : state.machineStates[state.currentMachineId]
+      return def === undefined || at === undefined || !midBonus(def, at, state.settings.betsByMachine[def.id] ?? def.maxCoins)
     }
   },
 
@@ -140,6 +160,39 @@ export const useSlotsStore = defineStore('slots', {
       this.$reset()
       try {
         localStorage.removeItem(STORAGE_KEY)
+        localStorage.removeItem(DAY_KEY)
+      } catch { /* storage unavailable */ }
+      dayInMemory = null
+    },
+
+    /** Put the usual session away, untouched, and walk in with $200. */
+    startNight() {
+      if (this.night !== null || this.spinning) return
+      if (this.phase === 'floor' && this.peekSavedSession()) this.loadFromLocalStorage()
+      dayInMemory = JSON.stringify(this.saveData())
+      try {
+        localStorage.setItem(DAY_KEY, dayInMemory)
+      } catch { /* storage unavailable: kept in memory */ }
+      this.$reset()
+      this.bankrollCents = PURSE_CENTS
+      this.phase = 'playing'
+      this.night = freshNight()
+      this.saveToLocalStorage()
+    },
+
+    /** Go home: the night's money and records go, and the usual session comes back. */
+    endNight() {
+      if (this.night === null) return
+      let day = dayInMemory
+      try {
+        day = localStorage.getItem(DAY_KEY) ?? day
+      } catch { /* storage unavailable */ }
+      this.$reset()
+      if (day !== null) this.applySave(day)
+      this.saveToLocalStorage()
+      dayInMemory = null
+      try {
+        localStorage.removeItem(DAY_KEY)
       } catch { /* storage unavailable */ }
     },
 
@@ -200,28 +253,39 @@ export const useSlotsStore = defineStore('slots', {
       this.saveToLocalStorage()
     },
 
+    saveData() {
+      return {
+        v: STORAGE_VERSION,
+        bankrollCents: this.bankrollCents,
+        currentMachineId: this.currentMachineId,
+        machineStates: this.machineStates,
+        history: this.history,
+        stats: this.stats,
+        perMachine: this.perMachine,
+        settings: this.settings,
+        phase: this.phase,
+        nextRecordId: this.nextRecordId,
+        night: this.night
+      }
+    },
+
     saveToLocalStorage() {
       try {
-        const data = {
-          v: STORAGE_VERSION,
-          bankrollCents: this.bankrollCents,
-          currentMachineId: this.currentMachineId,
-          machineStates: this.machineStates,
-          history: this.history,
-          stats: this.stats,
-          perMachine: this.perMachine,
-          settings: this.settings,
-          phase: this.phase,
-          nextRecordId: this.nextRecordId
-        }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.saveData()))
       } catch { /* storage unavailable — play on without persistence */ }
     },
 
     loadFromLocalStorage(): boolean {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
-        if (raw === null) return false
+        return raw !== null && this.applySave(raw)
+      } catch {
+        return false
+      }
+    },
+
+    applySave(raw: string): boolean {
+      try {
         const data = JSON.parse(raw) as Record<string, unknown>
         if (data === null || typeof data !== 'object') return false
         if (data.v !== STORAGE_VERSION) {
@@ -314,6 +378,7 @@ export const useSlotsStore = defineStore('slots', {
           }
         }
         this.settings = { xray: false, betsByMachine: bets } // X-ray starts off on every visit
+        this.night = readNight(data.night)
         return true
       } catch {
         return false
@@ -342,6 +407,11 @@ export const useSlotsStore = defineStore('slots', {
             return
           }
         }
+      }
+
+      if (this.nightClosed) {
+        this.liveAnnouncement = this.night!.minutes >= NIGHT_MINUTES ? 'It\'s midnight. Time to go home.' : 'That\'s all your money. Time to go home.'
+        return
       }
 
       const coins = this.currentBet
@@ -390,6 +460,7 @@ export const useSlotsStore = defineStore('slots', {
       const inCents = Math.round(out.coinsIn * def.denominationCents)
       const outCents = Math.round(out.totalPayout * def.denominationCents)
       this.bankrollCents += outCents - inCents
+      if (this.night !== null) bookNight(this.night, def, out, this.currentBet, this.currentState?.pachislo?.oddsLevel)
       if (this.spinning) this.unrevealedPayoutCents += outCents
 
       this.history.push({

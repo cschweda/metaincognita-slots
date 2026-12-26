@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.31.0] - 2026-12-24
+
+### Added
+- The back room. A bead curtain on the floor leads to a paneled, orange-carpeted room with
+  nobody in it: Big Lulu, the two 1979 Ballys, eight photographs of Las Vegas in 1972, a
+  keno board that died years ago and the sign from a buffet that closed. Click a machine
+  and you pull its handle, so the first click is the first spin.
+- The room has its own sound: the casino's crowd through the wall, old reels, coins, and a
+  lounge organ nobody has tuned.
+- A night out. Walk in with $200 at 8 o'clock and wander until midnight; each spin takes
+  about a minute, and there is no cash machine. Your usual bankroll, records and jackpots
+  are put away and come back untouched. A bonus you've already paid for always plays to the
+  end, even past midnight.
+- A postcard from every night: what it cost, your best moment, what that much betting costs
+  on average, and how a thousand other people did with the same stops and the same bets.
+  They're kept with your passport.
+- Two trophies: Behind the Beads, for finding the room, and Night Owl, for finishing a night.
+- Every page and machine has its own title, description and canonical address for search
+  engines and link previews. Also new: a sitemap, robots.txt, structured data (schema.org)
+  with the author and dates, and an llms.txt guide for AI assistants.
+
+### Changed
+- The three vintage machines live only in the back room. Links straight to them work as before.
+- All three have new cabinets. The 3-Line is square and brass, the Multiplier taller and
+  framed in silver, both after the drawings in Bally's own parts catalog. Big Lulu wears a
+  crown with the million on a counter, under a circus tent. Odds and prizes are the same.
+- The street and the passers-by behind Big Lulu are gone. She stands in the back room now.
+
 ## [0.30.0] - 2026-12-24
 
 ### Added

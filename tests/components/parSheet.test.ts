@@ -115,10 +115,10 @@ describe('ParSheetModal', () => {
   })
 
   it('lock-reel: math tab shows the exact computed RTP and friendly breakdown labels', async () => {
+    await import('../../app/engine/parked') // the parked families' math loads on demand
     const { store, wrapper } = setup('stop-and-lock-777')
     await wrapper.find('[data-test="tab-math"]').trigger('click')
-    await new Promise(resolve => setTimeout(resolve, 80))
-    await wrapper.vm.$nextTick()
+    await vi.waitFor(() => expect(wrapper.text()).toMatch(/Base collect/i), 10_000)
     const text = wrapper.text()
     // Derived the way the modal computes it; engine-side frozen value lives
     // in machines-lockreel.test.ts ('freezes the exact rtpPerCoin').

@@ -4,7 +4,7 @@
      tray, and forty years of wear. Display only: the store and engine decide
      everything. -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabinetDeck from '~/components/cabinet/CabinetDeck.vue'
 import CabinetReel from '~/components/cabinet/CabinetReel.vue'
 import CabinetStage from '~/components/cabinet/CabinetStage.vue'
@@ -19,36 +19,39 @@ import { useStageLoop } from '~/composables/useStageLoop'
 import type { BallyEmMachineDef, ProgressiveState, SpinOutcome } from '~/engine'
 import { useSlotsStore } from '~/stores/slots'
 import { cabinetMessage } from '~/utils/cabinetMessage'
+import { takePull } from '~/utils/firstPull'
 import { formatCredits } from '~/utils/format'
 import { howItPays } from '~/utils/howItPays'
 import { Particles } from '~/utils/particles'
 import { sizedContext } from '~/utils/sizedContext'
 import { pluralize, summariseWins } from '~/utils/winLines'
 import { BALLY_DEFS, BALLY_SYMBOLS, DOLLAR, LULU } from './art'
-import LuluEntrance from './LuluEntrance.vue'
 import MechCounter from './MechCounter.vue'
 import PhotoWall from './PhotoWall.vue'
+import { burst, ROOM_DEFS, tent } from './roomArt'
 import { BALLY_THEMES } from './theme'
 
 const WIDE = { w: 1280, h: 800 }
-/** the giant needs headroom for her prize */
-const TALL = { w: 1280, h: 880 }
+/** the silver one has a taller top glass */
+const TALLER = { w: 1280, h: 850 }
+/** and the giant wears a crown over a circus tent */
+const TALL = { w: 1280, h: 1040 }
 const COMPACT = { w: 480, h: 850 }
 const CELL = 118
-const FRONT = { w: 1760, h: 860 }
+const FRONT = { w: 1760, h: 1080 }
 /** which row each coin lights on the 3-Line: middle, top, bottom */
 const ROW_OF_COIN = [1, 0, 2]
 const COIN = artUri('', DOLLAR)
 const LULU_FACE = artUri(BALLY_DEFS, LULU)
 const BULBS = 34
-/** the giant's chorus line, either side of her name */
-const CHORUS = [18, 122, 890, 994]
+/** the giant's crown and tent, in stage px */
+const CROWN = `<circle cx="640" cy="170" r="230" fill="url(#rm-halo)" opacity=".7"/>${burst(640, 176, 178)}<path d="M332 300V206Q332 166 376 166H478Q640 84 802 166H904Q948 166 948 206V300z" fill="url(#rm-red)" stroke="url(#rm-gold)" stroke-width="10"/><svg x="524" y="-44" width="232" height="216" viewBox="6 2 88 82" preserveAspectRatio="xMidYMax meet">${LULU}</svg>${tent([330, 950], [40, 1240], 296, 376, 14)}`
 
 const store = useSlotsStore()
 const def = computed(() => store.currentDef as BallyEmMachineDef | null)
 const theme = BALLY_THEMES[store.currentMachineId ?? ''] ?? BALLY_THEMES['series-e-3line']!
 const { labelFor } = useReelSymbols(def)
-const { canSpin, spin } = useSpinControls()
+const { canSpin, spin, stuck } = useSpinControls()
 const reels = def.value?.strips.length ?? 5
 
 const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
@@ -70,6 +73,12 @@ let release: ReturnType<typeof setTimeout> | undefined
 function pull(): void {
   if (canSpin.value) spin()
 }
+// the handle was pulled in the back room: this is that spin
+const ARRIVE_MS = 350
+let arrive: ReturnType<typeof setTimeout> | undefined
+onMounted(() => {
+  if (takePull(store.currentMachineId)) arrive = setTimeout(pull, ARRIVE_MS)
+})
 
 // ── result ──
 const big = ref<string | null>(null)
@@ -99,7 +108,7 @@ function landed(out: SpinOutcome): void {
   }, 3200)
   if (reduced.value) return
   const compact = stageWidth() < 700
-  front.coins(stageWidth() / 2, compact ? 480 : 640, compact ? 220 : 420, Math.min(170, 12 + out.totalPayout))
+  front.coins(stageWidth() / 2, compact ? 480 : theme.shape === 'giant' ? 960 : 640, compact ? 220 : 420, Math.min(170, 12 + out.totalPayout))
 }
 const ahead = computed(() => !store.spinning && held.value !== null && held.value.totalPayout > held.value.coinsIn)
 const wins = computed(() =>
@@ -110,7 +119,7 @@ const message = computed(() => {
   if (demoStep.value !== null) return 'Just an example, not a spin'
   let text = held.value === null ? '' : cabinetMessage(held.value)
   if (held.value !== null && held.value.progressiveEvents.length > 0) text = `The jackpot! ${text}`
-  if (!canSpin.value) return `${text} Out of credits at this bet.`.trim()
+  if (!canSpin.value) return `${text} ${stuck.value}`.trim()
   return text || 'Pull the handle, or press SPIN'
 })
 const winNames = computed(() =>
@@ -175,6 +184,7 @@ const { reduced } = useStageLoop(frontEl, (t, dt) => {
   front.draw(f, t)
 })
 onBeforeUnmount(() => {
+  clearTimeout(arrive)
   clearTimeout(release)
   clearTimeout(bigTimer)
 })
@@ -184,12 +194,12 @@ onBeforeUnmount(() => {
   <CabinetStage
     v-if="def"
     v-slot="{ compact }"
-    :wide="theme.giant ? TALL : WIDE"
+    :wide="theme.shape === 'giant' ? TALL : theme.shape === 'silver' ? TALLER : WIDE"
     :compact="COMPACT"
   >
     <div
       class="by"
-      :class="{ 'is-compact': compact, 'is-spinning': store.spinning, 'is-ahead': ahead, 'is-giant': theme.giant }"
+      :class="{ 'is-compact': compact, 'is-spinning': store.spinning, 'is-ahead': ahead, [`is-${theme.shape}`]: true }"
       :style="{ '--body': theme.body, '--glass': theme.glass, '--rays': theme.rays, '--ink': theme.ink, '--edge': theme.edge, '--deck-bg': theme.deck, '--react': theme.glow, '--wear': theme.wear }"
     >
       <!-- eslint-disable vue/no-v-html -->
@@ -198,14 +208,8 @@ onBeforeUnmount(() => {
         width="0"
         height="0"
         aria-hidden="true"
-      ><defs v-html="BALLY_DEFS" /></svg>
-      <!-- eslint-enable vue/no-v-html -->
-      <LuluEntrance
-        v-if="theme.giant"
-        :spinning="store.spinning"
-      />
+      ><defs v-html="BALLY_DEFS + ROOM_DEFS" /></svg>
       <PhotoWall
-        v-else
         :theme="theme"
         :spinning="store.spinning"
       />
@@ -223,46 +227,45 @@ onBeforeUnmount(() => {
         aria-hidden="true"
       />
 
-      <template v-if="theme.giant && !compact">
+      <template v-if="theme.shape === 'giant' && !compact">
+        <svg
+          class="by-crown"
+          viewBox="0 0 1280 420"
+          aria-hidden="true"
+          v-html="CROWN"
+        />
         <i
-          class="by-column is-left"
+          v-for="side in ['left', 'right']"
+          :key="side"
+          class="by-column"
+          :class="`is-${side}`"
           aria-hidden="true"
         />
         <i
-          class="by-column is-right"
+          class="by-step"
           aria-hidden="true"
         />
       </template>
+      <!-- eslint-enable vue/no-v-html -->
 
       <div class="by-top">
         <i
           class="by-rays"
           aria-hidden="true"
         />
-        <span
-          v-if="theme.giant && !compact"
-          class="by-chorus"
-          aria-hidden="true"
-        ><img
-          v-for="(x, i) in CHORUS"
-          :key="x"
-          :src="LULU_FACE"
-          alt=""
-          :style="{ left: `${x}px`, animationDelay: `-${(i % 2) * 0.35}s` }"
-        ></span>
         <h1 class="by-logo">
           <img
-            v-if="theme.giant"
+            v-if="theme.shape === 'giant'"
             :src="LULU_FACE"
             alt=""
           >{{ def.name }}<img
-            v-if="theme.giant"
+            v-if="theme.shape === 'giant'"
             :src="LULU_FACE"
             alt=""
           >
         </h1>
         <p class="by-tag">
-          {{ theme.giant ? 'The biggest machine in town · Eight reels · Ten dollars a pull' : byLines ? 'Five reels · Three lines · Dollar play' : 'Play one to three dollars' }}
+          {{ theme.shape === 'giant' ? 'Eight reels · Ten dollars a pull' : byLines ? 'Five reels · Three lines · Dollar play' : 'Play one to three dollars' }}
         </p>
         <span
           class="by-bulbs"
@@ -449,28 +452,29 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .by {
-  --sign: "Cooper Black", "Bookman Old Style", Rockwell, Georgia, serif;
+  --sign: var(--font-sign);
+  --hi: #f2ead4; --mid: #cdb98c; --lo: #7d745f; --y: 0px; --r: 46px;
   --type: "Courier New", Courier, monospace;
   --metal: linear-gradient(100deg, #5d574c, #cfc6b0 9%, #f2ead4 15%, #978e7b 28%, #6f6756 44%, #c6bca4 58%, #efe6cf 64%, #8d8471 80%, #4c463b);
   --deck-edge: #cdb98c; --deck-glow: #ff9a3a55; --lcd-edge: #8f7d5a; --lcd-glow: #ff7a2a44; --lcd-num: #ffb35c;
   position: absolute; inset: 0; color: #fff4d8;
 }
 .by-defs, .by-front { position: absolute; max-width: none; }
-.by-front { left: calc(50% - 880px); top: 0; width: 1760px; height: 860px; z-index: 9; pointer-events: none; }
+.by-front { left: calc(50% - 880px); top: 0; width: 1760px; height: 1080px; z-index: 9; pointer-events: none; }
 
 /* the cabinet itself: wood cheeks, chrome rails */
-.by-body { position: absolute; left: 216px; width: 848px; top: 72px; bottom: -24px; border-radius: 46px 46px 6px 6px; border: 13px solid; border-image: none; border-color: #d8cfb9 #6d6554 #6d6554 #e9e1cb; background: linear-gradient(90deg, #0009, #0000 7%, #fff2 12%, #0000 18%, #0000 80%, #0007), var(--body); box-shadow: 0 30px 80px #000d, inset 0 0 60px #000a; }
-.by-lamp { position: absolute; left: 600px; top: -22px; width: 80px; height: 52px; border-radius: 26px 26px 4px 4px; background: linear-gradient(90deg, #fff5, #0000 30%, #0004), linear-gradient(#8a2a1a, #4d120a); box-shadow: 0 8px 0 #8d8471; }
-.is-ahead .by-lamp { background: linear-gradient(90deg, #fff8, #0000 40%), linear-gradient(#ffe08a, #ff6a2a); box-shadow: 0 8px 0 #8d8471, 0 0 70px 26px #ff8a2acc; }
+.by-body { position: absolute; left: 216px; width: 848px; top: 72px; bottom: -24px; border-radius: var(--r) var(--r) 6px 6px; border: 13px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); background: linear-gradient(90deg, #0009, #0000 7%, #fff2 12%, #0000 18%, #0000 80%, #0007), var(--body); box-shadow: 0 30px 80px #000d, inset 0 0 60px #000a; }
+.by-lamp { position: absolute; left: 603px; top: -40px; width: 74px; height: 58px; border: solid; border-width: 7px 0 8px; border-color: var(--hi) #0000 var(--lo); background: linear-gradient(90deg, #fff6, #0000 30%, #0005), linear-gradient(#c98a2a 50%, #cfc6b0 50%); }
+.is-ahead .by-lamp { background: linear-gradient(90deg, #fff8, #0000 40%), linear-gradient(#ffd45a 50%, #fffbe8 50%); box-shadow: 0 0 70px 26px #ff8a2acc; }
 
-.by-top { position: absolute; left: 236px; width: 808px; top: 14px; height: 136px; overflow: hidden; border: 9px solid; border-color: #f2ead4 #7d745f #7d745f #e0d7bf; border-radius: 70px 70px 14px 14px; background: var(--glass); box-shadow: 0 0 70px var(--react), inset 0 0 40px #3a0d0499; text-align: center; }
+.by-top { position: absolute; left: 236px; width: 808px; top: 14px; height: calc(136px + var(--y)); overflow: hidden; border: 9px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); border-radius: calc(var(--r) * 1.4) calc(var(--r) * 1.4) 14px 14px; background: var(--glass); box-shadow: 0 0 70px var(--react), inset 0 0 40px #3a0d0499; text-align: center; }
 .by-rays { position: absolute; left: 50%; top: 100%; width: 1000px; height: 1000px; margin: -500px; border-radius: 50%; background: repeating-conic-gradient(var(--rays) 0 6deg, #0000 6deg 12deg); opacity: .34; }
 .by-logo { position: relative; padding-top: 24px; font: 900 55px/1 var(--sign); color: var(--ink); white-space: nowrap; -webkit-text-stroke: 9px var(--edge); paint-order: stroke fill; filter: drop-shadow(0 4px 0 #2a0d06aa); }
 .by-tag { position: relative; display: inline-block; margin-top: 5px; padding: 1px 16px 2px; border-radius: 99px; background: #26100acc; font: 700 15px/1.35 Georgia, serif; letter-spacing: .5px; color: #ffe9b8; }
 .by-bulbs { position: absolute; left: 34px; right: 34px; top: 4px; height: 12px; }
 .by-bulbs i { position: absolute; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #ffdc7a 55%, #d8862a); box-shadow: 0 0 10px 2px #ffc85a; }
 
-.by-signs { position: absolute; left: 258px; width: 764px; top: 158px; display: flex; align-items: center; justify-content: center; gap: 12px; height: 74px; }
+.by-signs { position: absolute; left: 258px; width: 764px; top: calc(158px + var(--y)); display: flex; align-items: center; justify-content: center; gap: 12px; height: 74px; }
 .by-sign { flex: none; padding: 5px 16px 7px; border: 3px solid #857b67; border-radius: 9px; background: linear-gradient(#3b2a1c, #1e130b); text-align: center; color: #cdb98c; }
 .by-sign small { display: block; margin-bottom: 2px; font: 700 13px/1.3 Georgia, serif; white-space: nowrap; }
 .by-sign :deep(.mc) { font-size: 25px; }
@@ -479,7 +483,7 @@ onBeforeUnmount(() => {
 .by-sign.is-lit { border-color: #ffdf94; background: radial-gradient(circle at 50% 20%, #c86a26, #7a2c12); color: #fff0c4; box-shadow: 0 0 26px var(--react), inset 0 0 14px #ffc86a88; }
 .by-note { flex: 1; max-width: 230px; font: italic 700 14px/1.3 Georgia, serif; text-wrap: balance; color: #ffe9b8; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 
-.by-window { position: absolute; left: 260px; top: 238px; width: 760px; height: 382px; }
+.by-window { position: absolute; left: 260px; top: calc(238px + var(--y)); width: 760px; height: 382px; }
 .by-frame { position: absolute; inset: 0; padding: 14px 62px; border-radius: 16px; background: linear-gradient(#0000 14px, #1a0f09 14px calc(100% - 14px), #0000 calc(100% - 14px)), var(--metal); box-shadow: 0 14px 34px #000b, inset 0 0 0 3px #0005; }
 .by-reels { position: relative; display: flex; gap: 9px; height: 354px; padding: 0 5px; background: #0b0604; overflow: hidden; }
 .by-reel { background: repeating-linear-gradient(90deg, #efdfb4 0 17px, #e6d4a2 17px 18px); }
@@ -500,12 +504,12 @@ onBeforeUnmount(() => {
 .by-arm::before { content: ""; position: absolute; left: 6px; bottom: 0; width: 74px; height: 104px; border-radius: 12px 40px 40px 12px; background: var(--metal); box-shadow: 0 8px 18px #000a; }
 .by-arm span { position: absolute; left: 30px; bottom: 44px; width: 60px; height: 340px; transform-origin: 50% 100%; }
 .by-arm i { position: absolute; left: 20px; top: 40px; bottom: 0; width: 21px; border-radius: 9px; background: linear-gradient(90deg, #5d574c, #fffbe8 38%, #a89f8a 60%, #554f43); }
-.by-arm b { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #ffd0bc, #cf3d26 34%, #7c1509 78%); box-shadow: 0 8px 14px #0009, inset -5px -8px 12px #3a0602; }
+.by-arm b { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border-radius: 50%; background: var(--knob, radial-gradient(circle at 34% 26%, #d8d2c6, #3a3430 26%, #0c0a09 74%)); box-shadow: 0 8px 14px #0009; }
 .by-arm:not(:disabled) { cursor: pointer; }
 .by-arm:not(:disabled):hover b { filter: brightness(1.15); }
 .by-arm:focus-visible { outline: 4px solid #fff; border-radius: 20px; }
 
-.by-deck { position: absolute; left: 206px; right: 206px; top: 630px; z-index: 7; border-radius: 20px; }
+.by-deck { position: absolute; left: 206px; right: 206px; top: calc(630px + var(--y)); z-index: 7; border-radius: 20px; }
 .by-deck :deep(.lcd) { border-radius: 7px; background: #140b06; }
 .by-deck :deep(.lcd small), .by-deck :deep(.lcd i) { color: #dcc79a; }
 .by-deck :deep(.lcd b) { font: 700 25px/1.15 var(--type); }
@@ -513,7 +517,7 @@ onBeforeUnmount(() => {
 .by-deck :deep(.names) { color: #ffd68a; }
 .by-deck :deep(.spin) { border-color: #d9cdb0; background: radial-gradient(circle at 38% 12%, #f2a184, #b53a24 32%, #6a140a 82%); box-shadow: 0 8px 0 #3d0d06, 0 0 26px #ff6a2a88, inset 0 5px 10px #fff7; }
 
-.by-tray { position: absolute; left: 236px; width: 808px; top: 750px; height: 64px; z-index: 6; border-radius: 6px 6px 26px 26px; background: linear-gradient(#0a0604 0 40%, #2c241a), var(--metal); border: 6px solid; border-color: #6d6554 #cfc6b0 #efe6cf; }
+.by-tray { position: absolute; left: 236px; width: 808px; top: calc(750px + var(--y)); height: 64px; z-index: 6; border-radius: 6px 6px 26px 26px; background: linear-gradient(#0a0604 0 40%, #2c241a), var(--metal); border: 6px solid; border-color: var(--lo) var(--mid) var(--hi); }
 .by-tray img { position: absolute; width: 38px; height: 38px; max-width: none; }
 .by-tray p { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #ffeec2; text-shadow: 0 0 5px #000, 0 0 5px #000, 0 1px 2px #000, 0 0 10px #000; }
 
@@ -526,9 +530,13 @@ onBeforeUnmount(() => {
   .is-spinning .by-rays { animation-duration: 60s; opacity: .6; }
   .by-bulbs i { animation: by-chase 1.8s steps(1) infinite; }
   .by-dots { animation: by-dots 1s steps(2, jump-none) infinite alternate; }
-  .by-column { animation: by-dots 1.4s steps(2, jump-none) infinite alternate; }
-  .is-spinning .by-dots, .is-spinning .by-column { animation-duration: .35s; }
-  .is-giant.is-spinning .by-chorus img, .is-giant.is-spinning .by-logo img { animation: by-kick .35s ease-in-out infinite alternate; }
+  .by-column::before { animation: by-dots 1.4s steps(2, jump-none) infinite alternate; }
+  .is-spinning .by-dots, .is-spinning .by-column::before { animation-duration: .35s; }
+  .is-giant.is-spinning .by-logo img { animation: by-kick .35s ease-in-out infinite alternate; }
+  .by-crown :deep(.rm-bulb) { animation: by-bulb 1.2s steps(1) infinite; }
+  .by-crown :deep(.rm-b1) { animation-delay: -.4s; }
+  .by-crown :deep(.rm-b2) { animation-delay: -.8s; }
+  .is-spinning .by-crown :deep(.rm-bulb) { animation-duration: .45s; }
   .by-arm span { transition: transform .32s cubic-bezier(.3, 1.5, .5, 1); }
   .by-arm.is-pulled span { transform: rotate(9deg) scaleY(.34); transition: transform .2s ease-in; }
   .by-tray img { animation: by-drop .32s ease-in both; }
@@ -536,43 +544,69 @@ onBeforeUnmount(() => {
 }
 @keyframes by-turn { to { transform: rotate(360deg); } }
 @keyframes by-chase { 0%, 66% { filter: none; } 67%, 100% { filter: brightness(.45); } }
+@keyframes by-bulb { 0% { fill: #fff3c4; } 34% { fill: #d98a2a; } }
 @keyframes by-kick { from { transform: rotate(-9deg); } to { transform: translateY(-12px) rotate(9deg); } }
 @keyframes by-dots { from { border-color: #ffe9a8; } to { border-color: #c8702a; } }
 @keyframes by-drop { from { opacity: 0; translate: 0 -120px; } }
 @keyframes by-big { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; transform: scale(1.12); } 20%, 86% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
 
-/* the giant: as wide as the doorway, trimmed in worn brass, the prize bigger than her name */
-.is-giant { --metal: linear-gradient(100deg, #5a3a12, #d8ab58 9%, #f8e3a4 15%, #a9782c 28%, #7a5218 44%, #cfa04c 58%, #f3d88e 64%, #946722 80%, #4a2e0c); }
-.is-giant .by-body { left: 30px; width: 1220px; border-width: 15px; border-color: #ecc878 #8a5f22 #8a5f22 #f3d88e; }
-.is-giant .by-top { left: 80px; width: 1120px; border-color: #f8e3a4 #94672a #94672a #ecc878; }
+/* the 3-Line: square corners and worn brass, as in Bally's drawings */
+.is-square { --r: 0px; --hi: #e2c283; --mid: #a9803f; --lo: #6a4a20; --metal: linear-gradient(100deg, #5a4018, #c39c5a 9%, #ecd096 15%, #92703a 28%, #6d4f22 44%, #b99150 58%, #e4c688 64%, #82602c 80%, #463010); --deck-edge: #c39c5a; }
+.is-square .by-top, .is-square .by-frame, .is-square .by-wear, .is-square .by-sign, .is-square .by-deck { border-radius: 0; }
+.is-square .by-deck :deep(.lcd) { border-radius: 0; }
+.is-square .by-tray { border-radius: 0; clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%); }
+.is-square .by-arm::before { border-radius: 3px; }
+
+/* the Multiplier: a black box in polished silver, taller, with everything rounded */
+.is-silver { --y: 50px; --r: 40px; --hi: #fbfdff; --mid: #aab2b9; --lo: #6a737b; --metal: linear-gradient(100deg, #596067, #dfe5ea 9%, #fff 15%, #8d959c 28%, #737b83 42%, #e9eef2 56%, #fff 63%, #8d959c 80%, #50575e); --deck-edge: #dfe5ea; --lcd-edge: #8d959c; }
+.is-silver:not(.is-compact) .by-logo { padding-top: 40px; font-size: 62px; }
+.is-silver:not(.is-compact) .by-tag { margin-top: 12px; font-size: 18px; }
+.is-silver .by-frame { border-radius: 30px; box-shadow: 0 14px 34px #000b, 0 0 0 5px #15120f, 0 0 0 9px #dfe5ea, inset 0 0 0 3px #0005; }
+.is-silver .by-wear { border-radius: 30px; }
+.is-silver .by-sign { border-color: #aab2b9; border-radius: 16px; }
+.is-silver .by-sign.is-lit { border-color: #fff; }
+.is-silver .by-deck { border-radius: 34px; }
+.is-silver .by-tray { border-radius: 10px 10px 44px 44px; }
+
+/* the giant: her prize in a crown, a circus tent for a roof, and candy-striped posts */
+.is-giant { --hi: #f8e3a4; --mid: #cfa04c; --lo: #8a5f22; --knob: radial-gradient(circle at 34% 26%, #ffd0bc, #cf3d26 34%, #7c1509 78%); --metal: linear-gradient(100deg, #5a3a12, #d8ab58 9%, #f8e3a4 15%, #a9782c 28%, #7a5218 44%, #cfa04c 58%, #f3d88e 64%, #946722 80%, #4a2e0c); }
+.is-giant .by-lamp { display: none; }
+.is-giant .by-body { left: 30px; width: 1220px; top: 340px; border-width: 15px; }
+.by-crown { position: absolute; left: 0; top: 0; width: 1280px; height: 420px; max-width: none; overflow: visible; z-index: 2; pointer-events: none; }
+.is-giant .by-top { left: 80px; width: 1120px; }
+.is-giant:not(.is-compact) .by-top { top: 366px; height: 106px; border-radius: 0 0 14px 14px; }
 .is-giant .by-logo { display: flex; justify-content: center; align-items: center; gap: 46px; padding-top: 14px; font-size: 68px; line-height: 74px; }
 .is-giant .by-logo img { width: 104px; height: 104px; margin: -10px 0 -20px; max-width: none; -webkit-text-stroke: 0; }
-.by-chorus img { position: absolute; bottom: -12px; width: 92px; height: 92px; max-width: none; filter: drop-shadow(0 3px 4px #0008); }
-.is-giant .by-signs::before { content: ""; z-index: -1; position: absolute; inset: 2px -4px; border-radius: 12px; background: radial-gradient(ellipse at 50% 50%, #0000 30%, #1a0804b0), repeating-conic-gradient(from 3deg at 50% 60%, #a5382c 0 6deg, #e0b878 6deg 12deg); box-shadow: inset 0 0 30px #1a0804; }
-.is-giant .by-signs > * { position: relative; }
-.is-giant .by-signs { isolation: isolate; left: 84px; width: 1112px; top: 158px; height: 154px; gap: 20px; }
+.is-giant:not(.is-compact) .by-logo { padding-top: 32px; font-size: 56px; line-height: 54px; }
+.is-giant:not(.is-compact) .by-logo img { width: 66px; height: 66px; margin: -8px 0; }
+.is-giant:not(.is-compact) .by-tag, .is-giant:not(.is-compact) .by-bulbs { display: none; }
+.is-giant .by-signs { z-index: 3; }
+.is-giant:not(.is-compact) .by-signs { left: 40px; width: 1200px; top: 184px; height: 112px; display: grid; grid-template-columns: 1fr 580px 1fr; gap: 24px; }
 .is-giant .by-times { padding: 12px 18px 14px; border-color: #c89a48; }
+.is-giant:not(.is-compact) .by-times { justify-self: center; }
 .is-giant .by-times small { font-size: 17px; }
 .is-giant .by-times b { font-size: 46px; }
 .by-million { position: relative; }
-.is-giant .by-million { padding: 15px 30px 17px; border: 6px solid #ecc878; border-radius: 20px; box-shadow: 0 0 60px var(--react), 0 10px 24px #000a, inset 0 0 30px #ffc86a88; }
+.is-giant .by-million { padding: 10px 20px; border: 6px solid #ecc878; border-radius: 16px; box-shadow: 0 0 50px var(--react), inset 0 0 30px #ffc86a88; }
 .is-giant .by-million small { font-size: 18px; }
-.by-million span { display: inline-flex; align-items: center; gap: 10px; font: 900 78px/1 var(--sign); text-shadow: 0 4px 0 #4a120e; }
-.is-giant .by-million :deep(.mc) { font-size: 70px; padding: 5px 9px; gap: 5px; }
-.by-dots { position: absolute; inset: 3px; border: 7px dotted #ffdc7a; border-radius: 13px; filter: drop-shadow(0 0 5px #ffb03a); pointer-events: none; }
-.is-giant .by-million :deep(.mc) { text-shadow: none; }
+.by-million span { display: inline-flex; align-items: center; gap: 10px; font: 900 66px/1 var(--sign); text-shadow: 0 4px 0 #4a120e; }
+.is-giant .by-million :deep(.mc) { font-size: 58px; padding: 4px 8px; gap: 5px; text-shadow: none; }
+.by-dots { position: absolute; inset: 3px; border: 6px dotted #ffdc7a; border-radius: 10px; filter: drop-shadow(0 0 5px #ffb03a); pointer-events: none; }
 .is-giant .by-note { flex: none; width: 250px; max-width: none; padding: 12px 14px; border: 3px solid #c89a48; border-radius: 9px; background: linear-gradient(#3b2a1c, #1e130b); text-align: center; font-size: 19px; line-height: 1.3; }
-.by-column { position: absolute; top: 170px; bottom: 20px; width: 0; border-left: 17px dotted #ffd06a; filter: drop-shadow(0 0 7px #ff9a2a); }
-.by-column.is-left { left: 53px; }
-.by-column.is-right { right: 53px; }
-.is-giant .by-window { left: 80px; top: 318px; width: 1120px; }
+.is-giant:not(.is-compact) .by-note { justify-self: center; }
+.by-column { position: absolute; top: 380px; bottom: 26px; width: 50px; border: 4px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); background: repeating-linear-gradient(-32deg, #a63a2b 0 22px, #efd9a6 22px 44px); }
+.by-column.is-left { left: 26px; }
+.by-column.is-right { right: 26px; }
+.by-column::before { content: ""; position: absolute; inset: 10px auto 10px 14px; border-left: 14px dotted #ffe9a8; filter: drop-shadow(0 0 6px #ff9a2a); }
+.by-step { position: absolute; left: -14px; right: -14px; bottom: -30px; height: 34px; border-radius: 4px; background: var(--metal); box-shadow: 0 20px 40px #000c; }
+.is-giant .by-window { left: 80px; top: 474px; width: 1120px; }
 .is-giant .by-frame { padding: 14px 18px; }
 .is-giant .by-reel :deep(.cr-cell svg) { width: 112px; height: 112px; }
-.is-giant .by-arm { left: 1126px; top: -270px; height: 640px; }
+.is-giant .by-arm { left: 1130px; top: -200px; height: 640px; }
 .is-giant .by-arm span { height: 580px; }
 .is-giant .by-arm b { width: 88px; height: 88px; left: -14px; }
-.is-giant .by-deck { left: 80px; right: 80px; top: 710px; }
-.is-giant .by-tray { left: 80px; width: 1120px; top: 830px; }
+.is-giant .by-deck { left: 80px; right: 80px; top: 866px; }
+.is-giant .by-tray { left: 80px; width: 1120px; top: 982px; height: 56px; }
 .is-giant .by-explain { left: 180px; width: 920px; }
 
 /* phones, 480 x 850: the machine fills the screen, tray between glass and deck */
@@ -598,21 +632,22 @@ onBeforeUnmount(() => {
 .is-compact .by-explain { left: 8px; width: 464px; top: 8px; }
 .is-compact .by-explain p { padding: 12px 18px; min-height: 226px; }
 
+.is-compact.is-square .by-top, .is-compact.is-square .by-body, .is-compact.is-square .by-tray { border-radius: 0; }
+
 .is-compact.is-giant .by-body { left: 0; width: 480px; }
-.is-compact.is-giant .by-top { left: 8px; width: 464px; }
+.is-compact.is-giant .by-top { left: 8px; width: 464px; top: 190px; border-radius: 10px; }
 .is-compact.is-giant .by-logo { gap: 14px; padding-top: 12px; font-size: 46px; line-height: 52px; }
 .is-compact.is-giant .by-logo img { width: 74px; height: 74px; margin: -4px 0 -16px; }
 .is-compact.is-giant .by-tag { font-size: 14px; letter-spacing: 0; padding: 1px 10px 2px; }
-.is-compact.is-giant .by-signs { left: 8px; width: 464px; top: 126px; height: auto; gap: 6px 12px; }
-.is-compact.is-giant .by-million { order: -1; width: 100%; padding: 10px 8px 12px; border-width: 4px; }
+.is-compact.is-giant .by-signs { left: 8px; width: 464px; top: 8px; height: auto; gap: 6px 12px; }
+.is-compact.is-giant .by-million { order: -1; width: 100%; padding: 10px 8px 12px; border-width: 4px; border-radius: 60px 60px 12px 12px; }
 .is-compact.is-giant .by-million span { gap: 6px; font-size: 54px; }
 .is-compact.is-giant .by-million :deep(.mc) { font-size: 48px; padding: 3px 6px; gap: 3px; }
-.is-compact.is-giant .by-dots { border-width: 5px; }
+.is-compact.is-giant .by-dots { border-width: 5px; border-radius: 54px 54px 8px 8px; }
 .is-compact.is-giant .by-times { display: flex; align-items: center; gap: 8px; padding: 3px 12px; }
 .is-compact.is-giant .by-times small { margin: 0; font-size: 15px; }
 .is-compact.is-giant .by-times b { font-size: 27px; }
 .is-compact.is-giant .by-note { flex: 1; width: auto; padding: 4px 8px; text-align: center; font-size: 15px; }
-.is-compact.is-giant .by-signs::before { inset: -2px; }
 .is-compact.is-giant .by-window { left: 8px; top: 312px; transform: scale(.38); }
 .is-compact.is-giant .by-arm { left: 1118px; width: 104px; }
 .is-compact.is-giant .by-tray { left: 10px; width: 460px; top: 474px; }

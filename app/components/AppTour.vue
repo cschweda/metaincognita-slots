@@ -27,7 +27,7 @@ const WORDS = computed<Record<TourStep, { title: string, text: string, go: strin
   more: { title: 'Now four more', text: 'Most spins pay nothing. That\'s normal. The machine was built that way.', go: `Spin ${Math.min(spun.value + 1, MORE)} of ${MORE}` },
   xray: { title: 'Look inside', text: 'The X-ray shows how that spin was decided, and the true odds. A real casino never shows you this. Close it when you\'re done.', go: 'Open the X-ray' },
   leave: { title: 'Time to walk away', text: 'Leave a machine and it prints a ticket that says how you really did. Let\'s see yours.', go: 'Get my ticket' },
-  ticket: { title: ticket.value === null ? 'That\'s the tour' : 'That\'s your ticket', text: 'Now go and pick a machine. I\'m the great big one in the vintage corner!', go: 'Finish the tour' }
+  ticket: { title: ticket.value === null ? 'That\'s the tour' : 'That\'s your ticket', text: 'Now go and pick a machine. I\'m the great big one in the back room!', go: 'Finish the tour' }
 }))
 const say = computed(() => step.value === null ? null : WORDS.value[step.value])
 const number = computed(() => step.value === null ? 0 : TOUR_STEPS.indexOf(step.value) + 1)

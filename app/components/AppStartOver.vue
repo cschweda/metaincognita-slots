@@ -35,7 +35,7 @@ async function startOver(): Promise<void> {
 
 <template>
   <span
-    v-if="store.phase === 'playing'"
+    v-if="store.phase === 'playing' && store.night === null"
     class="inline-flex"
   >
     <UButton
