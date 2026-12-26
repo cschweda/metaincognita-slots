@@ -53,9 +53,6 @@ const css = (w: number, h: number, body: string): string =>
 export const wood = (seed: number, dark: string, light: string, plank = 0): string => css(480, 800,
   `<rect width="480" height="800" fill="${light}"/><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".07 .004" numOctaves="4" seed="${seed}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.400 -1.350" result="n"/><feFlood flood-color="${dark}"/><feComposite in2="n" operator="in"/></filter><rect width="480" height="800" filter="url(#g)"/>${plank === 0 ? '' : range(480 / plank).map(i => `<path d="M${i * plank + 1.5} 0v800" stroke="#0b0503" stroke-width="4" opacity=".75"/><path d="M${i * plank + 5} 0v800" stroke="#fff" opacity=".12"/>`).join('')}`)
 
-/** Flocked diamonds, avocado and gold. */
-export const DIAMONDS = css(120, 160, `<rect width="120" height="160" fill="#4c5a34"/><path d="M60 4l54 76-54 76L6 80z" fill="#3a4727" stroke="#c4a24a" stroke-width="2"/><path d="M60 38l26 42-26 42-26-42z" fill="#8b6f2c" stroke="#d6b964" stroke-width="1.500"/><path d="M0-22l16 22L0 22zM120-22L104 0l16 22zM0 138l16 22-16 22zM120 138l-16 22 16 22z" fill="#8b6f2c" stroke="#d6b964"/><circle cx="60" cy="80" r="7" fill="#d6b964"/>`)
-
 /** Decades of rings, keys and elbows on the glass. */
 export function wear(seed: number, w: number, h: number): string {
   const rnd = mulberry32(seed)

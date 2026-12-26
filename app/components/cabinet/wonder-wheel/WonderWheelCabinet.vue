@@ -37,7 +37,7 @@ const FIREWORKS = ['#ff3d9a', '#29e0ff', '#ffd23f', '#b07cff', '#4dff9a']
 const store = useSlotsStore()
 const def = computed(() => store.currentDef as WheelMachineDef | null)
 const { labelFor } = useReelSymbols(def)
-const { canSpin } = useSpinControls()
+const { canSpin, stuck } = useSpinControls()
 
 type Landed = { type: 'wheel-landed', wedgeIndex: number, credits: number }
 const wheelResult = (out: SpinOutcome | null): Landed | null =>
@@ -138,7 +138,7 @@ const message = computed(() => {
   let text = out === null ? '' : cabinetMessage(out)
   if (prize !== null) text = `The wheel pays ${formatCredits(prize.credits)}. That turn was free.`
   else if (heldIs('wheel-wasted')) text = `WHEEL landed, but only a ${def.value?.maxCoins}-coin bet turns it. ${text}`
-  if (!canSpin.value) return `${text} Out of credits at this bet.`.trim()
+  if (!canSpin.value) return `${text} ${stuck.value}`.trim()
   return text || 'Press SPIN or the space bar'
 })
 const winNames = computed(() =>

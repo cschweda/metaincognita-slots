@@ -45,12 +45,12 @@ for (const file of htmlFiles) {
   INLINE_SCRIPT_RE.lastIndex = 0
   while ((m = INLINE_SCRIPT_RE.exec(html)) !== null) {
     const text = m[1]
-    // Skip empty blocks and JSON data blocks (type="application/json")
+    // Skip empty blocks and JSON data blocks (application/json, application/ld+json)
     // — JSON data blocks are not executable scripts; the browser doesn't run
     //   them so they don't need to appear in script-src.
     // We detect them by looking at the opening tag captured in m[0].
     if (!text.trim()) continue
-    if (m[0].includes('application/json')) continue
+    if (/type="application\/(ld\+)?json"/.test(m[0])) continue
 
     totalInlineCount++
 

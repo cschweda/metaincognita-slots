@@ -16,7 +16,7 @@ export interface CabinetEntry {
 }
 
 const CABINETS: Record<string, CabinetEntry> = {
-  'big-lulu': { component: bally, backdrop: 'linear-gradient(#0f2f38, #16060c 900px)' },
+  'big-lulu': { component: bally, backdrop: 'linear-gradient(#3a1f10, #120602 900px)' },
   'canal-royale': {
     component: defineAsyncComponent(() => import('./canal-royale/CanalRoyaleCabinet.vue')),
     backdrop: 'linear-gradient(#0a1450, #061a3a 900px)'
@@ -43,7 +43,7 @@ const CABINETS: Record<string, CabinetEntry> = {
     backdrop: 'linear-gradient(#12052e, #0e0420 900px)'
   },
   'series-e-3line': { component: bally, backdrop: 'linear-gradient(#3a1f10, #120602 900px)' },
-  'series-e-multiplier': { component: bally, backdrop: 'linear-gradient(#2c3518, #0d1006 900px)' },
+  'series-e-multiplier': { component: bally, backdrop: 'linear-gradient(#3a1f10, #120602 900px)' },
   'sevens-ablaze': { component: stepper, backdrop: 'linear-gradient(#3a040c, #7a1408 900px)' },
   'stock-rush': {
     component: defineAsyncComponent(() => import('./classic/StockRushCabinet.vue')),

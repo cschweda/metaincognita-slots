@@ -55,3 +55,22 @@ export function nextLobbySound(roll = Math.random()): { play: () => void, second
   if (roll < 0.82) return { play: reels, seconds: 3, wait }
   return { play: countUp, seconds: 3, wait }
 }
+
+// ── The back room: nothing electronic, and an organ nobody has tuned ────────
+const CHORDS = [[146.8, 220, 261.6, 349.2], [196, 246.9, 293.7, 349.2], [130.8, 196, 246.9, 329.6], [110, 196, 261.6, 329.6]]
+let chord = 0
+/** Two slow bars from the lounge, a little flat. */
+function organ(): void {
+  for (let bar = 0; bar < 2; bar++) {
+    for (const note of CHORDS[chord++ % CHORDS.length]!) {
+      tone(note * 0.985, 3.4, 0.05, 'triangle', bar * 3)
+      tone(note * 1.974, 3.2, 0.018, 'sine', bar * 3)
+    }
+  }
+}
+/** The next thing heard in the back room. The gaps are longer: it is nearly empty. */
+export function nextBackRoomSound(roll = Math.random()): { play: () => void, seconds: number, wait: number } {
+  if (roll < 0.5) return { play: organ, seconds: 7, wait: 6 }
+  if (roll < 0.8) return { play: reels, seconds: 3, wait: between(2, 4) }
+  return { play: pour, seconds: 5, wait: between(2, 4) }
+}

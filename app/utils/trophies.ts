@@ -15,6 +15,8 @@ export const TROPHIES: readonly Trophy[] = [
   { id: 'story', name: 'Story Time', how: 'Read the story behind a machine', tier: 'bronze' },
   { id: 'lesson', name: 'Night School', how: 'Read a lesson to the end', tier: 'bronze' },
   { id: 'guess', name: 'Take a Guess', how: 'Guess what a machine pays back', tier: 'bronze' },
+  { id: 'beads', name: 'Behind the Beads', how: 'Find the back room', tier: 'bronze' },
+  { id: 'night-owl', name: 'Night Owl', how: 'Finish a night out, win or lose', tier: 'silver' },
   { id: 'short-pay', name: 'Not Really a Win', how: 'Get a “win” that paid less than your bet', tier: 'silver' },
   { id: 'eras', name: 'Time Traveler', how: 'Play a vintage, a classic and a modern machine', tier: 'silver' },
   { id: 'lulu', name: 'Lulu\'s Guest', how: 'Pull Big Lulu\'s handle', tier: 'silver' },
