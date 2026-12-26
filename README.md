@@ -18,13 +18,15 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.32.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.33.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
 Lab, and fourteen /learn explainers on the math the floor never shows.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.33.0** keeps **every postcard**, with a copy you can save and load, and makes the
+  passport a way in: click a circle and you're at that machine.
 - **0.32.0** gives a night out a **goal**, with the odds of making it, and of going
   broke trying, on every machine.
 - **0.31.0** opens the **back room**, where the vintage machines now live, and adds a
