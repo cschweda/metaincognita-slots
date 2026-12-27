@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- The top bar fits on the smallest phones. Below 400 px the two sound switches show their pictures only.
+
 ## [0.33.0] - 2026-12-26
 
 ### Added
