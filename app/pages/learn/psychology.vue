@@ -94,9 +94,9 @@ onMounted(async () => {
     <LearnSection title="Almost can be engineered">
       <template #intuition>
         <p>
-          Jackpot, jackpot, one row off. The near miss fires the same reward
-          circuitry as a win — brain scans say almost-winning <em>feels</em> like
-          winning — and on weighted reels it can be a placement choice, made to show up
+          Jackpot, jackpot, one row off. The near miss lights up some of
+          the same parts of the brain as a win. People say it feels worse than a plain
+          miss, and it still makes them want to play more. And on weighted reels it can be a placement choice, made to show up
           more often than chance while your odds never move. The X-ray panel calls out
           near misses the moment they happen;
           <NuxtLink
@@ -120,7 +120,7 @@ onMounted(async () => {
           converted stops feeling spent, numbers without dollar signs stop feeling
           like prices, and 500 always feels bigger than $5.00. Every cabinet on this
           floor shows the honest dollar figure alongside the credits, which is
-          exactly what a real one won't do.
+          something many real ones don't put in front of you.
         </p>
       </template>
     </LearnSection>
@@ -137,8 +137,8 @@ onMounted(async () => {
           win a prize the hidden flag lottery didn't draw before your first press; the
           machine quietly slides your stop up to four symbols to enforce it. All your
           aim decides is how soon a prize already drawn gets paid. Feeling in control
-          keeps people playing. Flip the X-ray on any machine and watch the RNG draw happen —
-          before the reels finish moving.
+          keeps people playing. Open the X-ray after a spin to see the random numbers that had
+          already decided it.
         </p>
       </template>
     </LearnSection>

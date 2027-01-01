@@ -58,7 +58,10 @@ function turnTo(i: number, still: boolean, done: () => void): void {
     flapper.value?.removeAttribute('transform')
     done()
   }
-  if (still) return finish()
+  if (still) { // at once, but after everyone has seen the spin begin
+    timer = setTimeout(finish, 0)
+    return
+  }
   turn = { from, start: performance.now() }
   timer = setTimeout(finish, TURN_MS) // ends on time even if the tab is hidden
 }

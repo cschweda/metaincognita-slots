@@ -150,7 +150,7 @@ const moved = computed(() => answer.value && real.value !== null && Math.abs(rea
       </p>
       <template v-if="visits">
         <p>
-          <b>You can't tell from playing.</b> {{ nearWords }} in 100 visits of {{ VISIT_SPINS }} spins land within $5 of the real answer. One visit in ten gets back less than {{ dollars(visits.low) }}, and one in ten more than {{ dollars(visits.high) }}.
+          <b>You can't tell from playing.</b> {{ nearWords }} in 100 visits of {{ VISIT_SPINS }} spins land within $5 of the real answer. One visit in ten gets back {{ visits.low < 0.005 ? 'nothing at all' : `${dollars(visits.low)} or less` }}, and one in ten more than {{ dollars(visits.high) }}.
         </p>
         <p><b>Out of 100 visits of {{ VISIT_SPINS }} spins, how many got back this much?</b> The red bar holds the real answer.</p>
         <ul class="hist">

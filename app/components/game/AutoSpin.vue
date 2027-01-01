@@ -12,12 +12,12 @@ import { formatMeter } from '~/utils/format'
 const store = useSlotsStore()
 const trophies = useTrophyStore()
 const { canAuto, opened } = useAutoSpin()
-const { total, limitBets, note, paused, pace, running, started, betCents, inCents, outCents, left, start, stop, reset } = useAutoRun()
+const { total, limitBets, note, paused, pace, running, started, coins, betCents, inCents, outCents, left, start, stop, reset } = useAutoRun()
 
 const down = computed(() => inCents.value - outCents.value)
 /** The average gives away the payback, so it waits until you have guessed, or asked. */
 const known = computed(() => trophies.answers[store.currentMachineId ?? ''] !== undefined)
-const report = useExactRtp(() => canAuto.value && known.value ? store.currentDef : null, () => ({ coins: store.currentBet }))
+const report = useExactRtp(() => canAuto.value && known.value ? store.currentDef : null, () => ({ coins: coins.value }))
 const keeps = (cents: number): string | null => report.value === null ? null : formatMeter(Math.round(cents * (1 - report.value.rtpPerCoin)))
 const hourly = computed(() => pace.value === null ? null : Math.round(betCents.value * 3_600_000 / pace.value))
 const hourWords = computed(() => {

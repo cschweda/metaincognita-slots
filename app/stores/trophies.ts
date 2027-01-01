@@ -31,7 +31,7 @@ function knownAnswers(raw: unknown): Answers {
   return out
 }
 
-/** Only what checks out: a save can be old, and a file can hold anything. */
+/** Only what checks out: a save can be old. */
 function sound(raw: Record<string, unknown> | null): Keepsakes {
   return {
     stamps: known(raw?.stamps, FLOOR.map(d => d.id)),
@@ -80,7 +80,10 @@ export const useTrophyStore = defineStore('trophies', {
       this.settle([])
     },
     keepPostcard(card: Postcard) {
-      this.postcards = [...this.postcards, card].slice(-POSTCARDS_KEPT)
+      // the same night again: only if more was played since, as when the page to it didn't load
+      const before = this.postcards.find(p => p.id === card.id)
+      if (before !== undefined && before.spins >= card.spins) return
+      this.postcards = [...this.postcards.filter(p => p !== before), card].slice(-POSTCARDS_KEPT)
       this.save()
     },
     /** What the worker found out about that night. */
@@ -103,7 +106,7 @@ export const useTrophyStore = defineStore('trophies', {
     },
     /** Another tab saved: take what it has, or the next save here would undo it. */
     reload() {
-      this.$patch(load())
+      Object.assign(this, load()) // not $patch: that merges, and would keep what the other tab cleared
     },
     /** Add what a saved copy holds to what is here. How much was new, or null if it isn't a copy. */
     addFrom(text: string): { postcards: number, stamps: number, trophies: number } | null {
@@ -116,8 +119,15 @@ export const useTrophyStore = defineStore('trophies', {
       this.lessons = both(this.lessons, theirs.lessons)
       this.earned = both(this.earned, theirs.earned)
       this.answers = { ...theirs.answers, ...this.answers }
+      // a card of your own is never pushed out to make room, whatever the file holds
       const here = new Set(this.postcards.map(p => p.id))
-      this.postcards = [...this.postcards, ...theirs.postcards.filter(p => !here.has(p.id))].sort((a, b) => a.id - b.id).slice(-POSTCARDS_KEPT)
+      const tomorrow = Date.now() + 86_400_000
+      const fresh = (Array.isArray(raw.postcards) ? raw.postcards.map(readPostcard) : []).filter((p): p is Postcard => {
+        if (p === null || here.has(p.id) || p.id > tomorrow) return false
+        here.add(p.id)
+        return true
+      }).sort((a, b) => b.id - a.id).slice(0, Math.max(0, POSTCARDS_KEPT - this.postcards.length))
+      this.postcards = [...this.postcards, ...fresh].sort((a, b) => a.id - b.id)
       this.settle([]) // the two together may finish a set
       return { postcards: this.postcards.length - before.postcards, stamps: this.stamps.length - before.stamps, trophies: this.earned.length - before.trophies }
     },

@@ -165,7 +165,11 @@ const wheelTruth = computed(() => {
       </p>
       <p class="text-neutral-300">
         For every $100 bet at your current setting, players get back about
-        ${{ (exactRtpValue * 100).toFixed(2) }} on average. Short visits swing far above and below that.
+        ${{ (exactRtpValue * 100).toFixed(2) }} on average.
+        <template v-if="def && 'progressive' in def && def.progressive">
+          That's with the jackpot at its starting value; the PAR sheet has the figure with it growing.
+        </template>
+        Short visits swing far above and below that.
       </p>
     </div>
     <p

@@ -292,7 +292,7 @@ describe('spin orchestration', () => {
     store.bankrollCents = 3 // < 25¢
     store.spinOnce()
     expect(store.history).toHaveLength(1)
-    expect(store.liveAnnouncement).toMatch(/out of credits/i)
+    expect(store.liveAnnouncement).toMatch(/not enough money/i)
   })
 
   it('feeds progressives with simulateMachine v2 parity (live mode, same seed)', async () => {
@@ -623,7 +623,7 @@ describe('blackjack-reel interactive actions — Flameout 21', () => {
     store.bankrollCents = 10 // 10¢ < 100¢
     await store.deal()
     expect(store.history).toHaveLength(2) // no new deal record
-    expect(store.liveAnnouncement).toMatch(/out of credits/i)
+    expect(store.liveAnnouncement).toMatch(/not enough money/i)
   })
 
   it('spinOnce is a no-op for blackjack-reel (uses its own actions)', async () => {
@@ -1031,7 +1031,7 @@ describe('lock-reel interactive actions — Stop & Lock 777', () => {
     store.bankrollCents = 10 // 10¢ < 25¢ (one coin)
     await store.lockDeal()
     expect(store.history).toHaveLength(histAfterRound) // no new deal record
-    expect(store.liveAnnouncement).toMatch(/out of credits/i)
+    expect(store.liveAnnouncement).toMatch(/not enough money/i)
   })
 
   it('lockReset returns a resolved round to idle without charging', async () => {

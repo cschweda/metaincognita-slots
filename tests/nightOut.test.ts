@@ -183,9 +183,10 @@ describe('a night out', () => {
     expect([card.goalCents, card.netCents]).toEqual([25_000, 5000])
     await finishCard(card)
     const crowd = useTrophyStore().postcards[0]!.crowd!
-    expect(crowd.made).toBeGreaterThanOrEqual(0)
-    expect(crowd.made).toBeLessThanOrEqual(crowd.ahead)
-    expect(readPostcard(JSON.parse(JSON.stringify(useTrophyStore().postcards[0])))!.crowd!.made).toBe(crowd.made)
+    expect(crowd.reached).toBeGreaterThanOrEqual(0)
+    expect(crowd.reached).toBeLessThanOrEqual(1000)
+    expect(readPostcard(JSON.parse(JSON.stringify(useTrophyStore().postcards[0])))!.crowd!.reached).toBe(crowd.reached)
+    expect(readPostcard({ ...card, crowd: { ...crowd, made: 12 } })!.crowd!.made).toBe(12) // cards kept from v0.33
     expect(readNight({ ...store.night, goalCents: 1 })!.goalCents).toBeNull()
   })
 })

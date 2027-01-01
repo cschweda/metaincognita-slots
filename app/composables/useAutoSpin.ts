@@ -55,7 +55,10 @@ export function useAutoRun() {
   let timed = 0
   let timedMs = 0
 
-  const betCents = computed(() => store.currentBet * (store.currentDef?.denominationCents ?? 0))
+  /** the bet this run was played at; the meter describes that, whatever you set since */
+  const runCoins = ref(store.currentBet)
+  const coins = computed(() => from.value === null ? store.currentBet : runCoins.value)
+  const betCents = computed(() => coins.value * (store.currentDef?.denominationCents ?? 0))
   const rows = computed(() => from.value === null ? [] : store.history.filter(r => r.id >= from.value! && r.machineId === store.currentMachineId))
   const inCents = computed(() => rows.value.reduce((a, r) => a + r.coinsInCents, 0))
   /** what has been paid so far, without giving away a spin that is still turning */
@@ -85,6 +88,7 @@ export function useAutoRun() {
     if (autoRunning.value || store.spinning) return
     reset()
     from.value = store.nextRecordId
+    runCoins.value = store.currentBet
     autoRunning.value = true
     next()
   }
@@ -141,5 +145,5 @@ export function useAutoRun() {
   reset()
   onBeforeUnmount(reset)
 
-  return { total, limitBets, note, paused, pace, running: autoRunning, started: computed(() => from.value !== null), betCents, inCents, outCents, left, start, stop, reset }
+  return { total, limitBets, note, paused, pace, running: autoRunning, started: computed(() => from.value !== null), coins, betCents, inCents, outCents, left, start, stop, reset }
 }

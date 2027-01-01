@@ -10,6 +10,7 @@ import { FLOOR_ART } from '~/components/floor/floorArt'
 import FloorWelcome from '~/components/floor/FloorWelcome.vue'
 import BackRoomDoor from '~/components/floor/BackRoomDoor.vue'
 import VisitTicket from '~/components/floor/VisitTicket.vue'
+import AppBroke from '~/components/AppBroke.vue'
 import NightBar from '~/components/night/NightBar.vue'
 import NightInvite from '~/components/night/NightInvite.vue'
 import type { Era } from '~/utils/era'
@@ -113,6 +114,8 @@ const freePlayTrainer = computed(() => FLOOR.find(isFreePlay) ?? null)
           <AppStartOver />
         </div>
       </div>
+
+      <AppBroke />
 
       <!-- What it's all about comes first: some money, and something to go home with -->
       <NightInvite v-if="store.night === null" />

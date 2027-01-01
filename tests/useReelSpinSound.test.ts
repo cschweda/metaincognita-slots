@@ -80,6 +80,7 @@ describe('useReelSpin sound wiring', () => {
   it('reduced motion: no ticks — one settle click + the reveal', async () => {
     reduced.value = true
     await startSpin()
+    vi.advanceTimersByTime(1)
     expect(bank.spinStart).not.toHaveBeenCalled()
     expect(bank.reelStop).toHaveBeenCalledTimes(1) // the settle click
     expect(bank.reveal).toHaveBeenCalledTimes(1)

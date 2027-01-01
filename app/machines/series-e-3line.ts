@@ -62,7 +62,7 @@ export const SERIES_E_3LINE: BallyEmMachineDef = {
     lower: { reset: 1000, max: 5000, rate1: { coinsPer: 20, amount: 1 }, rate1Limit: 2500, rate2: { coinsPer: 50, amount: 1 } },
     coinsPerToggle: 1
   },
-  history: 'Replica of the 1979 Bally Series E Model E-1202 dollar progressive (per Bally Parts Catalog 7050). '
+  history: 'Modeled on the 1979 Bally Series E Model E-1202 dollar progressive (reels and lines per Bally Parts Catalog 7050; symbol order and pays are our own). '
     + 'Five reels of 22 uniform mechanical stops read optically — the CPU only reads and pays, so every stop is a true 1-in-22. '
-    + 'The twin jackpot meters alternate per coin played, exactly as the 1989 FO-5140 Double Progressive controller worked.'
+    + 'The twin jackpot meters alternate per coin played, the way Bally\'s 1989 FO-5140 Double Progressive controller worked.'
 }

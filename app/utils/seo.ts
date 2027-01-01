@@ -57,7 +57,7 @@ export function pageSeo(path: string, machineId?: unknown): PageSeo | null {
   }
 }
 
-/** Pages a searcher could want. Not the machines: without a bankroll, their links open the floor. */
+/** Pages a searcher could want. Not the machines: they are for playing, and the floor leads to them. */
 export function publicUrls(): string[] {
   return Object.entries(PAGES).filter(([path, p]) => !p.personal && path !== '/game/').map(([path]) => SITE + path)
 }

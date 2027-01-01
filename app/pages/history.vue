@@ -93,7 +93,7 @@ const luckCents = computed(() => takeaway.value === null ? 0 : takeaway.value.ac
         — luck has been
         <span class="font-mono text-neutral-200">{{ formatCents(Math.abs(luckCents)) }}</span>
         {{ luckCents >= 0 ? 'kind' : 'unkind' }}.
-        Play on and the gap per dollar shrinks toward zero.
+        More play wouldn't even that out. It would only add to what you can expect to lose.
         <span
           v-if="takeaway.excludedRows > 0"
           class="text-neutral-500"
