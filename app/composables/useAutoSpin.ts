@@ -36,7 +36,7 @@ export function useAutoSpin() {
   /** Stock Rush's reels are stopped by hand, and Temple of Gold costs nothing. */
   const canAuto = computed(() => {
     const d = store.currentDef
-    return d !== null && step.value === null && d.family !== 'pachislo' && d.family !== 'blackjack-reel' && d.family !== 'lock-reel' && !isFreePlay(d)
+    return d !== null && store.demo === null && step.value === null && d.family !== 'pachislo' && d.family !== 'blackjack-reel' && d.family !== 'lock-reel' && !isFreePlay(d)
   })
   /** Ask the panel to come into view. */
   function show(): void {
@@ -85,7 +85,7 @@ export function useAutoRun() {
   }
   const played = (): string => `${done.value} ${done.value === 1 ? 'spin' : 'spins'}`
   function start(): void {
-    if (autoRunning.value || store.spinning) return
+    if (autoRunning.value || store.spinning || store.demo !== null) return
     reset()
     from.value = store.nextRecordId
     runCoins.value = store.currentBet

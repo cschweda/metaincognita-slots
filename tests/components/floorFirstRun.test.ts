@@ -52,10 +52,17 @@ describe('floor first-run (no session yet)', () => {
     expect(w.text().toLowerCase()).toContain('free play')
   })
 
-  it('still offers the bankroll setup, above the grid', () => {
+  it('puts the machines before everything that would talk you into something', () => {
+    const w = mount(IndexPage, { global: { stubs } })
+    const html = w.html()
+    for (const later of ['bankroll-setup', 'back-room-door']) expect(html.indexOf('machine-card')).toBeLessThan(html.indexOf(later))
+    expect(w.find('[data-test="night-door"]').exists()).toBe(true)
+    expect(w.find('[data-test="night-invite"]').exists()).toBe(false) // it has a page of its own
+    expect(w.text()).toContain('You start with $1,000')
+  })
+
+  it('still offers the bankroll setup', () => {
     const w = mount(IndexPage, { global: { stubs } })
     expect(w.find('[data-test="bankroll-setup"]').exists()).toBe(true)
-    const html = w.html()
-    expect(html.indexOf('bankroll-setup')).toBeLessThan(html.indexOf('machine-card'))
   })
 })

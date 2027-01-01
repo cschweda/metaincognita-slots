@@ -4,7 +4,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSpinControls } from '~/composables/useSpinControls'
+import { autoRunning } from '~/composables/useAutoSpin'
+import { useTour } from '~/composables/useTour'
+import { nextSpinCost } from '~/engine'
 import { useSlotsStore } from '~/stores/slots'
+import { hasBonus } from '~/utils/bonusDemo'
+import { unlockAudio } from '~/utils/audio'
 import { formatCents, formatCredits } from '~/utils/format'
 
 const props = withDefaults(defineProps<{
@@ -37,7 +42,19 @@ function start(): void {
   if (props.ready === null) spin()
   else emit('spin')
 }
-const locked = computed(() => store.spinning || props.free)
+const { step: tourStep } = useTour()
+/** Once yours has started there is nothing to demonstrate: play that one. */
+const canShow = computed(() => {
+  const d = store.currentDef
+  return d !== null && store.phase === 'playing' && tourStep.value === null && hasBonus(d)
+    && (store.demo !== null || (store.currentState !== null && nextSpinCost(d, store.currentState, store.currentBet) > 0))
+})
+function seeBonus(): void {
+  if (store.demo !== null) return store.endDemo()
+  unlockAudio()
+  store.startDemo()
+}
+const locked = computed(() => store.demo !== null || store.spinning || props.free)
 </script>
 
 <template>
@@ -45,7 +62,18 @@ const locked = computed(() => store.spinning || props.free)
     class="deck"
     :class="{ 'is-compact': compact }"
   >
-    <div class="lcd">
+    <div
+      v-if="store.demo"
+      class="lcd"
+    >
+      <small>Demo</small>
+      <b>FREE</b>
+      <i>not your money</i>
+    </div>
+    <div
+      v-else
+      class="lcd"
+    >
       <small>Credits<template v-if="!compact"> · {{ coin }} each</template></small>
       <b data-test="credits">{{ formatCredits(store.shownCreditBalance) }}</b>
       <i>{{ formatCents(store.shownBankrollCents) }}<template v-if="compact"> at {{ coin }}</template></i>
@@ -96,6 +124,16 @@ const locked = computed(() => store.spinning || props.free)
       >
         {{ demoOpen ? 'Got it' : 'How this pays' }}
       </button>
+      <button
+        v-if="canShow"
+        type="button"
+        class="how see-bonus"
+        :disabled="store.demo === null && (store.spinning || autoRunning)"
+        data-test="see-bonus"
+        @click="seeBonus"
+      >
+        {{ store.demo === null ? 'See the bonus' : 'Stop the demo' }}
+      </button>
     </div>
     <div class="lcd">
       <small>Paid</small>
@@ -124,6 +162,7 @@ const locked = computed(() => store.spinning || props.free)
 .say { flex: 1; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .names { font-size: 13px; font-weight: 600; color: #ffe45c; }
 .how { margin-top: 4px; padding: 2px 14px; border: 1px solid var(--deck-edge, #ffcf5a); border-radius: 99px; background: #2a0c58; color: #ffe9b0; font-size: 13px; font-weight: 600; }
+.how + .how { margin-left: 8px; }
 .spin { flex: none; width: 124px; height: 124px; margin-top: -34px; border: 6px solid #fff0a0; border-radius: 50%; font: 25px/1 Bungee, sans-serif; color: #fff; text-shadow: 0 2px 0 #5a0012; background: radial-gradient(circle at 38% 8%, #ff9a7a, #cf1a25 28%, #90001a 80%); box-shadow: 0 8px 0 #5a0012, 0 0 34px #ff4a2f, inset 0 5px 10px #fff9; }
 .spin:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 #5a0012; }
 .spin:disabled { filter: saturate(.45) brightness(.8); }

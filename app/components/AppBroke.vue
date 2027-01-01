@@ -8,10 +8,10 @@ import { CHEAPEST_CENTS, midBonus } from '~/utils/nightOut'
 
 const store = useSlotsStore()
 const broke = computed(() => {
-  if (store.phase !== 'playing' || store.night !== null || store.spinning || store.bankrollCents >= CHEAPEST_CENTS) return false
+  if (store.phase !== 'playing' || store.night !== null || (store.spinning && store.demo === null) || store.bankrollCents >= CHEAPEST_CENTS) return false
   const def = store.currentDef
-  const at = store.currentState
-  return def === null || at === null || !midBonus(def, at, store.currentBet) // free games still to come
+  const at = def === null ? undefined : store.machineStates[def.id] // yours, not a demonstration's
+  return def === null || at === undefined || !midBonus(def, at, store.currentBet) // free games still to come
 })
 const cost = computed(() => store.stats.totalInCents - store.stats.totalOutCents)
 </script>

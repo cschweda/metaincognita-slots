@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **See the bonus**: ten machines play their bonus for you, free. It's a demonstration on a copy of
+  the machine, so your money, records and trophies don't change. The odds are the real ones, and
+  at the end it says how many spins the bonus took and what they cost.
+
+### Changed
+- The machines come much sooner on the front page. The night out is now a button there, and the
+  starting money is set below the machines.
+- Every machine's card says what a spin really costs ("40¢ a spin"), not what a credit does.
+
 ## [0.34.0] - 2027-01-01
 
 ### Added

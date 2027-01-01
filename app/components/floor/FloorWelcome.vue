@@ -1,16 +1,18 @@
 <!-- app/components/floor/FloorWelcome.vue -->
-<!-- Lulu's offer to newcomers, and the way to the passport. -->
+<!-- Lulu's offer to newcomers, a night out, and the way to the passport. -->
 <script setup lang="ts">
 import { BALLY_DEFS, LULU } from '~/components/cabinet/bally/art'
 import { artUri } from '~/components/cabinet/svg'
 import { useTour } from '~/composables/useTour'
 import { FLOOR } from '~/machines'
+import { useSlotsStore } from '~/stores/slots'
 import { useTrophyStore } from '~/stores/trophies'
 import { TROPHIES } from '~/utils/trophies'
 
 const portrait = artUri(BALLY_DEFS, LULU)
 const { offered, start, dismiss } = useTour()
 const trophies = useTrophyStore()
+const store = useSlotsStore()
 </script>
 
 <template>
@@ -42,14 +44,24 @@ const trophies = useTrophyStore()
         </button>
       </div>
     </div>
-    <NuxtLink
-      to="/trophies"
-      class="pass"
-      data-test="passport-link"
-    >
-      <AppTrophyCup tier="gold" />
-      <span>Your passport: {{ trophies.stamps.length }} of {{ FLOOR.length }} machines, {{ trophies.earned.length }} of {{ TROPHIES.length }} trophies</span>
-    </NuxtLink>
+    <div class="doors">
+      <NuxtLink
+        v-if="store.night === null"
+        to="/night"
+        class="pass"
+        data-test="night-door"
+      >
+        <span>Have a night out with $200</span>
+      </NuxtLink>
+      <NuxtLink
+        to="/trophies"
+        class="pass"
+        data-test="passport-link"
+      >
+        <AppTrophyCup tier="gold" />
+        <span>Passport: {{ trophies.stamps.length }} of {{ FLOOR.length }} machines, {{ trophies.earned.length }} of {{ TROPHIES.length }} trophies</span>
+      </NuxtLink>
+    </div>
   </div>
 </template>
 
@@ -62,6 +74,7 @@ const trophies = useTrophyStore()
 button { min-height: 44px; padding: 6px 14px; border-radius: 24px; font-weight: 600; cursor: pointer; color: #5a3a60; }
 .go { padding: 8px 24px; background: #a0186a; color: #fff; font-size: 17px; }
 button:focus-visible { outline: 3px solid #1f4fa8; outline-offset: 2px; }
+.doors { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
 .pass { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 22px 6px 16px; border: 3px solid #ffd24a; border-radius: 28px; background: #12062eee; color: #fff; font-size: 15px; font-weight: 600; }
 .pass:hover { background: #2a0a48; }
 .pass:focus-visible { outline: 3px solid #29e0ff; outline-offset: 3px; }

@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
-import { feedProgressive, freshBlackjackState, freshLockState, initMachineState, nextSpinCost, spin, validateMachineDef } from '~/engine'
-import type { BlackjackReelMachineDef, LockReelMachineDef, MachineDef, MachineSessionState, SpinOutcome } from '~/engine'
+import { cryptoSeed, feedProgressive, freshBlackjackState, freshLockState, initMachineState, nextSpinCost, spin, validateMachineDef } from '~/engine'
+import type { BlackjackReelMachineDef, LockReelMachineDef, MachineDef, MachineSessionState, RandomFn, SpinOutcome } from '~/engine'
 import { spinPachislo } from '~/engine/pachislo'
 // The parked interactive engines (blackjack-reel, lock-reel) are dynamic-
 // imported inside their actions — reachable only in a restored legacy session,
 // they must not ride the boot bundle. See ~/engine/parked.
 import { ALL_MACHINES } from '~/machines'
+import { demoSpin, findBonus } from '~/utils/bonusDemo'
 import { liveRand } from '~/utils/liveRand'
 import { isFreePlay } from '~/utils/freePlay'
 import { asFiniteNumber, asNonNegativeInt, sanitizeMachineState } from '~/engine/restore'
@@ -52,6 +53,20 @@ interface MachineTotals {
   samples: number[]
 }
 
+/** A bonus being shown, on a machine of its own. None of it is yours, and none of it is saved. */
+export interface BonusDemo {
+  state: MachineSessionState
+  /** spins it took to start the bonus, what they cost, and what came back before it */
+  spins: number
+  spentCents: number
+  backCents: number
+  /** what the spin that started it, and the bonus itself, have paid so far */
+  bonusCents: number
+  done: boolean
+  /** what your own machine was showing */
+  kept: SpinOutcome | null
+}
+
 interface SlotsSettings {
   xray: boolean
   betsByMachine: Record<string, number>
@@ -76,6 +91,9 @@ function defaultSettings(): SlotsSettings {
 
 /** The only gameKind values the engine emits — anything else loads as 'base'. */
 const GAME_KINDS = new Set(['base', 'normal', 'free-spin', 'respin', 'jac', 'interlude', 'deal', 'wheel'])
+
+/** The demonstration's own draws: your next spin is never spent on it. */
+let demoRand: RandomFn = liveRand
 
 /** The usual session during a night, only when the browser refused to save it. */
 let dayInMemory: string | null = null
@@ -123,6 +141,8 @@ export const useSlotsStore = defineStore('slots', {
     storageNotice: false,
     /** On the way home from a night: no more spins. Transient. */
     leaving: false,
+    /** "See the bonus" under way. Transient. */
+    demo: null as BonusDemo | null,
     /** A night out: its own $200, clock and records. Null on an ordinary day. */
     night: null as Night | null
   }),
@@ -132,11 +152,13 @@ export const useSlotsStore = defineStore('slots', {
       return state.currentMachineId === null ? null : MACHINES.get(state.currentMachineId) ?? null
     },
     currentState(state): MachineSessionState | null {
+      if (state.demo !== null) return state.demo.state
       return state.currentMachineId === null ? null : state.machineStates[state.currentMachineId] ?? null
     },
     currentBet(state): number {
       const def = state.currentMachineId === null ? null : MACHINES.get(state.currentMachineId)
       if (!def) return 0
+      if (state.demo !== null) return def.maxCoins
       return state.settings.betsByMachine[def.id] ?? def.maxCoins
     },
     creditBalance(state): number {
@@ -246,6 +268,7 @@ export const useSlotsStore = defineStore('slots', {
     selectMachine(id: string) {
       const def = MACHINES.get(id)
       if (def === undefined) throw new Error(`unknown machine "${id}"`)
+      this.endDemo()
       if (this.machineStates[id] === undefined) {
         validateMachineDef(def)
         this.machineStates[id] = initMachineState(def)
@@ -258,7 +281,29 @@ export const useSlotsStore = defineStore('slots', {
       this.saveToLocalStorage()
     },
 
+    /** Show this machine's bonus, without touching your money, your records or your place on it. */
+    startDemo(seed: number = cryptoSeed()) {
+      const def = this.currentDef
+      const own = this.currentState
+      if (def === null || own === null || this.demo !== null || this.spinning || this.leaving || this.phase !== 'playing') return
+      if (midBonus(def, own, this.currentBet)) return // yours is waiting
+      const found = findBonus(def, seed)
+      if (found === null) return
+      const { rand, ...counts } = found
+      demoRand = rand
+      this.demo = { ...counts, bonusCents: 0, done: false, kept: this.lastOutcome }
+      this.lastOutcome = null
+    },
+
+    endDemo() {
+      if (this.demo === null) return
+      this.lastOutcome = this.demo.kept
+      this.demo = null
+      this.revealDone()
+    },
+
     leaveMachine() {
+      this.endDemo()
       this.currentMachineId = null
       this.lastOutcome = null
       this.saveToLocalStorage()
@@ -266,7 +311,7 @@ export const useSlotsStore = defineStore('slots', {
 
     setBet(coins: number) {
       const def = this.currentDef
-      if (def === null || this.spinning) return
+      if (def === null || this.spinning || this.demo !== null) return
       // an armed wheel was earned AT a bet — no re-betting until it resolves
       if (this.currentState?.wheel?.pending === true) return
       const clamped = def.family === 'video' && def.fixedBet
@@ -333,6 +378,7 @@ export const useSlotsStore = defineStore('slots', {
     },
 
     applySave(raw: string): boolean {
+      this.endDemo()
       try {
         const data = JSON.parse(raw) as Record<string, unknown>
         if (data === null || typeof data !== 'object') return false
@@ -441,6 +487,17 @@ export const useSlotsStore = defineStore('slots', {
       const def = this.currentDef
       const state = this.currentState
       if (def === null || state === null || this.phase !== 'playing' || this.spinning || this.leaving) return
+
+      if (this.demo !== null) {
+        if (this.demo.done) return
+        this.spinning = true
+        const shown = demoSpin(def, state, demoRand)
+        this.demo.bonusCents += Math.round(shown.totalPayout * def.denominationCents)
+        this.demo.done = nextSpinCost(def, state, def.maxCoins) > 0
+        this.lastOutcome = shown
+        this.liveAnnouncement = `Demonstration. ${describeOutcome(def, shown, null)}`
+        return
+      }
 
       // blackjack-reel and lock-reel are interactive — they use their own
       // deal/stop/cashOut (bj) or lockDeal/lockStop (lock-reel) actions, not spinOnce.
