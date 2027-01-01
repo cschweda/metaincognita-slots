@@ -15,7 +15,7 @@ function thump(): void {
     type="button"
     class="stamp"
     :class="{ 'is-inked': stamped }"
-    :aria-label="`${name}: ${stamped ? 'stamped' : 'not stamped yet'}. Go to the machine`"
+    :aria-label="`${name}: ${stamped ? `stamped, ${era}. Go to the machine` : 'not stamped yet. Play me'}`"
     data-test="stamp-go"
     @click="thump"
   >

@@ -33,6 +33,7 @@ const entries: Entry[] = [
   { id: 'reg-big-jac', term: 'REG / BIG / JAC (pachislo bonuses)', def: 'Pachislo\'s bonus ladder: REG (regular) pays a short bonus round, BIG pays a long one, and JAC games are the high-paying hands inside a bonus. When your history shows "BIG bonus", the flag lottery drew it before you ever pressed stop.', link: { to: '/learn/pachislo', label: 'the bonus machinery' } },
   { id: 'risk-of-ruin', term: 'Risk of ruin', def: 'The probability you lose the whole bankroll before you stop. Not a feeling — a measurable number: run thousands of simulated sessions and count the busts.', link: { to: '/sim-lab', label: 'measure it live' } },
   { id: 'rng', term: 'RNG (random number generator)', def: 'The only gambler in the machine: a stream of numbers, drawn fresh every spin, that picks the outcome before the reels move. The spinning is theater; the draw is the game. Every machine here shows you its draws in the X-ray panel.', link: { to: '/learn/myths', label: 'watch independence hold across 250,000 draws' } },
+  { id: 'quick-stop', term: 'Quick stop', def: 'Pressing Spin again to land the reels at once. It can\'t help or hurt: the machine picked the result the moment you first pressed. What it does change is the speed, and more spins an hour means more money bet an hour.' },
   { id: 'rtp', term: 'RTP (return to player)', def: 'The share of all wagers a machine pays back over the long run — 90% RTP returns $90 of every $100, eventually. Every RTP on this floor is computed exactly from the machine definition, never asserted.', link: { to: '/learn/house-edge', label: 'every machine\'s number' } },
   { id: 'scatter', term: 'Scatter / pay-anywhere', def: 'A win that counts symbols anywhere on the grid instead of along a payline — the basis of tumble machines like Temple of Gold.', link: { to: '/learn/cascade-tumble', label: 'the tumble math' } },
   { id: 'skill-stop', term: 'Skill stop', def: 'Buttons that let you stop the reels yourself. On pachislo machines an internal flag lottery has already decided whether you may win; your press only picks the moment — the slip does the rest.', link: { to: '/learn/pachislo', label: 'the lottery and the slip' } },
@@ -82,7 +83,7 @@ const entries: Entry[] = [
           <NuxtLink
             v-if="e.link"
             :to="e.link.to"
-            class="text-amber-400 hover:text-amber-300 whitespace-nowrap underline underline-offset-2"
+            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
           >
             → {{ e.link.label }}
           </NuxtLink>

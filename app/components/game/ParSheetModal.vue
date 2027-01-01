@@ -411,7 +411,7 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
                   :key="r"
                   class="py-1 pr-3 text-right text-neutral-400"
                 >
-                  {{ row.label }} × {{ c }}
+                  × {{ c }}
                   <span
                     v-if="row.weights"
                     class="text-amber-400/80 block text-[10px]"
@@ -463,7 +463,7 @@ function payRows(d: MachineDef): { id: string, text: string, pay: string }[] {
                     :key="r"
                     class="py-1 pr-3 text-right text-neutral-400"
                   >
-                    {{ row.label }} × {{ c }}
+                    × {{ c }}
                   </td>
                 </tr>
               </tbody>

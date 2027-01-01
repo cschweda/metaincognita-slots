@@ -106,108 +106,122 @@ const headline = computed(() => `${formatOdds(virtJackpot.value)} virtual vs ${f
         <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
           Diamond Wild (jackpot) — all 3 reels
         </h3>
-        <table class="w-full text-xs font-mono mb-4">
-          <thead class="text-neutral-400">
-            <tr class="text-left">
-              <th class="py-1 pr-2">
-                Reel
-              </th>
-              <th class="py-1 px-2 text-right">
-                Phys stops
-              </th>
-              <th class="py-1 px-2 text-right">
-                Virt stops
-              </th>
-              <th class="py-1 px-2 text-right">
-                DW phys count
-              </th>
-              <th class="py-1 px-2 text-right">
-                DW virt count
-              </th>
-              <th class="py-1 px-2 text-right">
-                Physical odds
-              </th>
-              <th class="py-1 pl-2 text-right">
-                Virtual odds
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
-            <tr
-              v-for="row in reelRows"
-              :key="row.reel"
-            >
-              <td class="py-1 pr-2 text-neutral-200">
-                Reel {{ row.reel }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ row.physStops }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ row.virtStops }}
-              </td>
-              <td class="py-1 px-2 text-right text-emerald-400">
-                {{ row.physCount }}
-              </td>
-              <td class="py-1 px-2 text-right text-amber-400">
-                {{ row.virtCount }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ formatOdds(row.physProb) }}
-              </td>
-              <td class="py-1 pl-2 text-right text-rose-400">
-                {{ formatOdds(row.virtProb) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div
+          class="overflow-x-auto mb-4"
+          role="region"
+          aria-label="Table"
+          tabindex="0"
+        >
+          <table class="w-full text-xs font-mono">
+            <thead class="text-neutral-400">
+              <tr class="text-left">
+                <th class="py-1 pr-2">
+                  Reel
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Phys stops
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Virt stops
+                </th>
+                <th class="py-1 px-2 text-right">
+                  DW phys count
+                </th>
+                <th class="py-1 px-2 text-right">
+                  DW virt count
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Physical odds
+                </th>
+                <th class="py-1 pl-2 text-right">
+                  Virtual odds
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-800/60">
+              <tr
+                v-for="row in reelRows"
+                :key="row.reel"
+              >
+                <td class="py-1 pr-2 text-neutral-200">
+                  Reel {{ row.reel }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ row.physStops }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ row.virtStops }}
+                </td>
+                <td class="py-1 px-2 text-right text-emerald-400">
+                  {{ row.physCount }}
+                </td>
+                <td class="py-1 px-2 text-right text-amber-400">
+                  {{ row.virtCount }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ formatOdds(row.physProb) }}
+                </td>
+                <td class="py-1 pl-2 text-right text-rose-400">
+                  {{ formatOdds(row.virtProb) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
           Reel 1 — all symbols (physical vs virtual weight)
         </h3>
-        <table class="w-full text-xs font-mono">
-          <thead class="text-neutral-400">
-            <tr class="text-left">
-              <th class="py-1 pr-2">
-                Symbol
-              </th>
-              <th class="py-1 px-2 text-right">
-                Phys count
-              </th>
-              <th class="py-1 px-2 text-right">
-                Virt count
-              </th>
-              <th class="py-1 px-2 text-right">
-                Phys prob
-              </th>
-              <th class="py-1 pl-2 text-right">
-                Virt prob
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
-            <tr
-              v-for="row in reel1Rows"
-              :key="row.symbol"
-            >
-              <td class="py-1 pr-2 text-neutral-200">
-                {{ row.symbol }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ row.physCount }}
-              </td>
-              <td class="py-1 px-2 text-right text-amber-400">
-                {{ row.virtCount }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ (row.physProb * 100).toFixed(2) }}%
-              </td>
-              <td class="py-1 pl-2 text-right text-neutral-300">
-                {{ (row.virtProb * 100).toFixed(2) }}%
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div
+          class="overflow-x-auto"
+          role="region"
+          aria-label="Table"
+          tabindex="0"
+        >
+          <table class="w-full text-xs font-mono">
+            <thead class="text-neutral-400">
+              <tr class="text-left">
+                <th class="py-1 pr-2">
+                  Symbol
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Phys count
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Virt count
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Phys prob
+                </th>
+                <th class="py-1 pl-2 text-right">
+                  Virt prob
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-800/60">
+              <tr
+                v-for="row in reel1Rows"
+                :key="row.symbol"
+              >
+                <td class="py-1 pr-2 text-neutral-200">
+                  {{ row.symbol }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ row.physCount }}
+                </td>
+                <td class="py-1 px-2 text-right text-amber-400">
+                  {{ row.virtCount }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ (row.physProb * 100).toFixed(2) }}%
+                </td>
+                <td class="py-1 pl-2 text-right text-neutral-300">
+                  {{ (row.virtProb * 100).toFixed(2) }}%
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p class="text-neutral-400 text-xs mt-2">
           All figures computed at render time from <code>DIAMOND_DOUBLER.physicalStrips</code> /
           <code>.virtualMaps</code>. The combined 3-reel jackpot (3× DW) probability is the product of

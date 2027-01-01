@@ -3,6 +3,7 @@
 // Shared by the standard bet bar and every full cabinet.
 import { computed } from 'vue'
 import { nextSpinCost } from '~/engine'
+import { canStopReels, stopReels } from '~/composables/useReelSpin'
 import { useSlotsStore } from '~/stores/slots'
 import { unlockAudio } from '~/utils/audio'
 
@@ -28,5 +29,10 @@ export function useSpinControls() {
     unlockAudio() // the click is the gesture that wakes the AudioContext
     store.spinOnce()
   }
-  return { costCredits, canSpin, inFeature, stuck, spin }
+  /** What the Spin button and the space bar do: start the reels, or stop them early. */
+  function press(): void {
+    if (canStopReels.value) stopReels()
+    else spin()
+  }
+  return { costCredits, canSpin, inFeature, stuck, spin, press, canStop: canStopReels }
 }

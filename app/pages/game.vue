@@ -4,10 +4,10 @@ import { useSlotsStore } from '~/stores/slots'
 import { useBlackjackReel } from '~/composables/useBlackjackReel'
 import { useLockReel } from '~/composables/useLockReel'
 import { useMachineCall } from '~/composables/useMachineCall'
+import { useSpinControls } from '~/composables/useSpinControls'
 import { useTheater } from '~/composables/useTheater'
 import { useTour } from '~/composables/useTour'
 import { beginVisit, endVisit } from '~/composables/useVisit'
-import { unlockAudio } from '~/utils/audio'
 import { isFreePlay } from '~/utils/freePlay'
 import AppBroke from '~/components/AppBroke.vue'
 import NightBar from '~/components/night/NightBar.vue'
@@ -18,6 +18,7 @@ const route = useRoute()
 const { phase, canStop, canCash, stop, cashOut, playAgain } = useBlackjackReel()
 const lock = useLockReel()
 const theater = useTheater()
+const { press } = useSpinControls()
 const { step: tourStep } = useTour()
 useMachineCall()
 /** Machines with their own full cabinet; everything else uses the standard shell. */
@@ -62,8 +63,7 @@ function onKeydown(e: KeyboardEvent) {
   }
   if (!isSpace) return
   e.preventDefault()
-  unlockAudio() // keyboard spin is a gesture too
-  store.spinOnce()
+  press()
 }
 
 function onKeyup(e: KeyboardEvent) {
