@@ -5,7 +5,7 @@
 # Metaincognita Slots
 
 ![version](https://img.shields.io/badge/version-0.34.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1202%20passing-16a34a)
+![tests](https://img.shields.io/badge/tests-1230%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -25,7 +25,8 @@ Lab, and fourteen /learn explainers on the math the floor never shows.
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
-- **0.34.0** keeps a **night out** apart from your usual money, so neither can lose the
+- **0.34.0** lets you **see the bonus** for free on ten machines, and starts the front page
+  with the machines and what a spin really costs. It also keeps a **night out** apart from your usual money, so neither can lose the
   other, and says so plainly when your money runs out.
 - **0.33.0** keeps **every postcard**, with a copy you can save and load, and makes the
   passport a way in: click a circle and you're at that machine.

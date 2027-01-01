@@ -182,12 +182,14 @@ onUnmounted(() => {
     </div>
     <AppBroke class="own-cab-broke" />
     <div class="own-cab-bar own-cab-tools">
-      <GameCabinetToolbar />
+      <GameCabinetToolbar v-show="store.demo === null" />
+      <GameBonusDemo />
     </div>
     <GameTheaterStage :narrow="false">
+      <!-- a demonstration gets a cabinet of its own, so yours comes back as you left it -->
       <component
         :is="cabinet.component"
-        :key="store.currentMachineId ?? ''"
+        :key="`${store.currentMachineId}${store.demo === null ? '' : ' demo'}`"
       />
     </GameTheaterStage>
     <GameSoundSwitches class="own-cab-sound" />

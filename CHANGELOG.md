@@ -6,10 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.34.0] - 2027-01-01
 
 ### Added
+- **See the bonus**: ten machines play their bonus for you, free. It's a demonstration on a copy of
+  the machine, so your money, records and trophies don't change. The odds are the real ones, and
+  at the end it says how many spins the bonus took and what they cost.
 - When your money is gone, the floor and the machine say so: what you bet, what came back, and a
   button to start over.
 
 ### Changed
+- The machines come much sooner on the front page. The night out is now a button there, and the
+  starting money is set below the machines.
+- Every machine's card says what a spin really costs ("40¢ a spin"), not what a credit does.
 - The night's odds say what they count: people who go home the moment they reach their goal. The
   postcard now counts other people the same way.
 - The two Ballys are described as modeled on the real machines. Their reels and lines follow

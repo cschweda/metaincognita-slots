@@ -22,7 +22,7 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
       'Pays back 92.49% over time at 3 coins, only 70.53% below that'
     ],
     playLabel: 'Play Wonder Wheel',
-    meta: '$0.25/credit'
+    meta: '25¢ to 75¢ a spin'
   },
   'temple-of-gold': {
     title: 'TEMPLE OF GOLD',
@@ -34,7 +34,7 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
       'Honest ledger · ~91% RTP shown, taken from no one'
     ],
     playLabel: 'Play Temple of Gold',
-    meta: '$0.01/credit · free play · the honest machine'
+    meta: 'Free play'
   },
   'thunderhoof': {
     title: 'THUNDERHOOF',
