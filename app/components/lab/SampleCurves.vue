@@ -68,13 +68,13 @@ const numbers = computed(() => ({
   ])
 }))
 const summary = computed(() =>
-  `Example bankroll paths over ${props.result.spinCap} spins: ${caption.value}. Rose paths busted, green lasted.`
+  `Money in hand over ${props.result.spinCap} spins for a few players: ${caption.value}. Pink lines ran out, green ones lasted.`
 )
 </script>
 
 <template>
   <ChartFrame
-    title="Sample sessions"
+    title="A few visits, spin by spin"
     :summary="summary"
     :help="chartHelp('samples', result)"
     :x="spinAxis(cap)"

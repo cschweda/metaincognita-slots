@@ -7,7 +7,7 @@ defineEmits<{ cancel: [] }>()
 <template>
   <div class="rounded-xl bg-neutral-900/70 border border-neutral-800 p-4 space-y-2">
     <div class="flex items-center justify-between text-xs text-neutral-400">
-      <span>Running… {{ completed.toLocaleString() }} / {{ total.toLocaleString() }} sessions</span>
+      <span>{{ completed.toLocaleString() }} of {{ total.toLocaleString() }} people have played</span>
       <UButton
         size="xs"
         color="error"
@@ -15,13 +15,13 @@ defineEmits<{ cancel: [] }>()
         data-test="cancel"
         @click="$emit('cancel')"
       >
-        Cancel
+        Stop here
       </UButton>
     </div>
     <div
       class="h-2 rounded bg-neutral-800 overflow-hidden"
       role="progressbar"
-      aria-label="Simulation progress"
+      aria-label="How many have played"
       :aria-valuenow="Math.round(progress * 100)"
       aria-valuemin="0"
       aria-valuemax="100"

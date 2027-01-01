@@ -4,8 +4,8 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.35.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1235%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.36.0-d4a847)
+![tests](https://img.shields.io/badge/tests-1302%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,13 +18,16 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.35.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
-internal math card: pays, odds, reel maps), session history, a Monte-Carlo Sim
-Lab, and fourteen /learn explainers on the math the floor never shows.
+**Status: v0.36.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+internal math card: pays, odds, reel maps), session history, a
+count room that sends 1,000 pretend people to a machine, and a rack of fourteen
+pamphlets on what the floor never tells you.
 
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.36.0** turns the lessons into a **rack of casino pamphlets**, each answering a plain question,
+  and the Sim Lab into **the count room**, where you watch what happens to 1,000 people.
 - **0.35.0** adds **quick stop**: press Spin again and the reels land at once.
 - **0.34.0** lets you **see the bonus** for free on ten machines, and starts the front page
   with the machines and what a spin really costs. It also keeps a **night out** apart from your usual money, so neither can lose the
@@ -136,16 +139,18 @@ Older releases are in the [changelog](CHANGELOG.md).
 </tr>
 </table>
 
-### The Sim Lab
+### The pamphlet rack
 
-The same $1,000 on two machines, up to 500 spins each, 10,000 pretend visitors apiece:
+Each lesson answers the question on its cover in everyday words, and keeps the casino's own
+terms in a fold at the end:
 
-<img src="docs/screenshots/lab-compare.webp" alt="The Sim Lab comparing Big Lulu with Thunderhoof: a table of results, bars showing how visits ended, and a graph of who is still playing after each spin">
+<img src="docs/screenshots/pamphlets.webp" alt="A wooden rack of colorful casino pamphlets with questions on their covers: How much does the casino keep? Is a machine ever due to pay? Did I win, or just hear bells?">
 
-Every graph shows its scale, and gives the exact values wherever you point. This is
-Thunderhoof with $50:
+### The count room
 
-<img src="docs/screenshots/lab-graphs.webp" alt="Four Sim Lab graphs: survival curve, ending bankroll, sample sessions with a readout of each player's money at spin 269, and max drawdown">
+The same $50 on two machines, up to 500 spins each, 1,000 pretend people apiece:
+
+<img src="docs/screenshots/count-room.webp" alt="The count room: two crowds of 1,000 little people, colored by whether they ran out of money, left with less or left with more, on Wonder Wheel and Sugar Town">
 
 ### The back room and a night out
 
@@ -232,17 +237,13 @@ pnpm dev        # open http://localhost:3000
 4. **Pachislo keys** — on Stock Rush press **1/2/3** to stop reels manually, or the
    space bar to start and then stop them one by one;
    the slip (≤ 4 stops) is visible in X-ray.
-5. **Sim Lab** — see the math *before* you spin: a live model panel (per-spin
-   EV, expected loss at the spin cap, ±1σ of luck, and N₀ — the spins it takes
-   the edge to outgrow luck) recomputes as you move the inputs. Then run
-   thousands of bankroll sessions against any machine in a
-   Web Worker (live progress, cancel mid-run). Outputs risk of ruin, median/mean
-   ending bankroll, survival curve, drawdown histogram, sample trajectories, and
-   empirical RTP — with the model's expected end overlaid on the measured
-   histogram, and the gap explained honestly (bust truncation, not luck). Every
-   graph has a "How do I read this?" button that explains it in plain words, using
-   your own run's numbers, and shows the exact values wherever you point. Pick a second machine and the same bankroll runs on
-   both, with the results side by side.
+5. **The count room** — fill in one sentence (how many people, which machine, how much money,
+   how many spins) and see them as a crowd: who ran out of money, who left with less, who left
+   with more. Pick a second machine to see the same money on both. It runs in a Web Worker, so
+   the page stays quick. A fold underneath has the charts and the math: who is still playing
+   after each spin, what people left with, the worst losing stretch, and what the math expected
+   beside what happened. Every graph has a "How do I read this?" button that explains it using
+   your own run's numbers.
 6. **History** — every game logged in plain English: machine names, awards
    like "5× Winged Lion" instead of paytable ids, and a takeaway line
    comparing what your wagering *should* have cost at the machines' exact
@@ -287,7 +288,7 @@ pnpm dev        # open http://localhost:3000
 13. Everything persists in **localStorage** — reload mid-feature and your
     free spins are still waiting exactly where you left them.
 14. **A way out, always.** The gold **METAINCOGNITA** wordmark at the far left of
-   the top bar is on every page — floor, cabinet, Sim Lab, Learn — and leaves for
+   the top bar is on every page — floor, cabinet, count room, Learn — and leaves for
    [metaincognita.com](https://metaincognita.com), the floor where all nine
    Metaincognita games live. It never hides and never asks you to confirm: your
    session is saved, so walking out costs you nothing. It is deliberately *not*
@@ -505,7 +506,7 @@ stock-rush              3     91.5013%    91.2110%     0.2903%    21.2341%    21
 ## Tech
 
 Nuxt 4 SPA (ssr:false) - Vue 3 - TypeScript strict - @nuxt/ui 4 + Tailwind 4 -
-Pinia 3 - Vitest 4 - two Web Workers (`sim.worker` for the Sim Lab's
+Pinia 3 - Vitest 4 - two Web Workers (`sim.worker` for the count room's
 Monte-Carlo runs; a long-lived `rtp.worker` for exact math and the seeded
 learn-page experiments, so the UI thread never runs a 24⁵ enumeration) -
 pnpm. The engine (`app/engine/`) is

@@ -169,7 +169,7 @@ describe('psychology', () => {
     expect(t).toContain('illusion of control')
     expect(t).toContain('time on device')
     expect(t).toContain('loss disguised as a win')
-    expect(w.text()).toMatch(/63\.3\d%/) // the live LDW celebration share
+    expect(w.text()).toMatch(/63% of the “wins”/) // the live LDW celebration share
   })
 
   it('points at this floor\'s own machinery and the deep-dive pages', () => {
@@ -223,10 +223,10 @@ describe('the million-dollar jackpot', () => {
 
   it('a prize a thousand times bigger adds under half a point', async () => {
     const w = mount(BigJackpot, { global: { stubs: { ...stubs, UButton: { template: '<button v-bind="$attrs"><slot /></button>' } } } })
-    expect(words(w)).toContain('86.1')
+    expect(words(w)).toContain('$86.17 of every $100')
     await w.findAll('[data-test="prize"]').at(-1)!.trigger('click')
-    expect(words(w)).toContain('Payback with a prize of $1 billion')
-    expect(words(w)).toContain('86.5')
+    expect(words(w)).toContain('of every $100 Comes back with a prize of $1 billion')
+    expect(words(w)).toContain('$86.56 of every $100')
   })
 })
 

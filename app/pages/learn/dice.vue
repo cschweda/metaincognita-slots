@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { HIGH_ROLLER_ROW } from '~/machines/high-roller-row'
 import { DICE_THROWS, reachChance, runDiceExperiment, waysToThrow } from '~/utils/diceLesson'
 import { formatPercent } from '~/utils/format'
+import LearnPamphlet from '~/components/learn/LearnPamphlet.vue'
 import LearnSection from '~/components/learn/LearnSection.vue'
 import LearnDisclosure from '~/components/learn/LearnDisclosure.vue'
 
@@ -30,52 +31,32 @@ const whole = (n: number): string => n.toLocaleString('en-US')
 </script>
 
 <template>
-  <div class="px-4 py-8 max-w-[760px] mx-auto space-y-8">
-    <nav class="text-xs text-neutral-400">
-      <NuxtLink
-        to="/learn"
-        class="hover:text-amber-400"
-      >← Learn</NuxtLink>
-    </nav>
-    <h1 class="text-3xl font-bold">
-      Dice have no memory
-    </h1>
-    <p class="text-neutral-400 text-sm">
-      High Roller Row sends you round a neon Strip on two dice. It feels like you are getting
-      closer to the Penthouse. Are you?
-    </p>
-
+  <LearnPamphlet to="/learn/dice">
+    <p>High Roller Row sends you round a neon Strip on two dice. It feels as if you're getting closer to the Penthouse. Are you?</p>
     <LearnSection
       title="All 36 throws"
-      :headline="`${ways} in 36`"
-      :headline-label="`Chance of throwing ${sum}`"
+      :figure="`${ways} in 36`"
+      :label="`Chance of throwing ${sum}`"
     >
-      <template #intuition>
-        <p>
-          Two dice can land 36 ways, all equally likely. Pick a total to see which throws make
-          it. A seven has six ways, so it comes up most. A two and a twelve have one each.
-        </p>
-      </template>
+      <p>Two dice can land 36 ways, all equally likely. Pick a total to see which throws make it. A seven has six ways, so it comes up most. A two and a twelve have one each.</p>
       <div
-        class="flex flex-wrap gap-2"
+        class="picks"
         role="group"
         aria-label="Total of the two dice"
       >
-        <UButton
+        <button
           v-for="s in SUMS"
           :key="s"
-          :variant="s === sum ? 'solid' : 'outline'"
+          type="button"
           :aria-pressed="s === sum"
-          color="primary"
-          size="sm"
           data-test="sum"
           @click="sum = s"
         >
           {{ s }}
-        </UButton>
+        </button>
       </div>
       <div
-        class="grid grid-cols-6 gap-1 max-w-sm"
+        class="throws"
         aria-hidden="true"
       >
         <template
@@ -85,112 +66,52 @@ const whole = (n: number): string => n.toLocaleString('en-US')
           <span
             v-for="b in FACES"
             :key="b"
-            class="rounded border py-1 text-center text-sm font-mono"
-            :class="a + b === sum ? 'border-amber-400 bg-amber-400 font-bold text-neutral-950' : 'border-neutral-800 bg-neutral-900 text-neutral-400'"
+            :class="{ on: a + b === sum }"
           >{{ a }}+{{ b }}</span>
         </template>
       </div>
     </LearnSection>
-
     <LearnSection
       title="“I keep missing it, so it must be next.”"
-      :headline="exp ? `${formatPercent(exp.rows[0]!.sevens / exp.rows[0]!.throws, 1)} vs ${formatPercent(exp.rows[4]!.sevens / exp.rows[4]!.throws, 1)}` : 'throwing…'"
-      headline-label="Chance of a seven right after a seven, and after 20 or more throws without one"
+      :figure="exp ? `${formatPercent(exp.rows[0]!.sevens / exp.rows[0]!.throws, 1)} and ${formatPercent(exp.rows[4]!.sevens / exp.rows[4]!.throws, 1)}` : 'Throwing…'"
+      label="Chance of a seven right after a seven, and after 20 or more throws without one"
     >
-      <template #intuition>
-        <p>
-          Here are {{ whole(DICE_THROWS) }} throws from the game's own dice, sorted by how long it
-          had been since the last seven. If a seven could ever be "due", the chance would climb a
-          lot from one row to the next. It doesn't: every row sits near
-          {{ formatPercent(1 / 6, 1) }}, inside the wobble that luck alone allows. The last row has
-          the fewest throws, so it wobbles most.
-        </p>
-      </template>
+      <p>Here are {{ whole(DICE_THROWS) }} throws from the game's own dice, sorted by how long it had been since the last seven. If a seven could ever be due, the chance would climb a lot from one row to the next. It doesn't. Every row sits near {{ formatPercent(1 / 6, 1) }}, inside the wobble that luck alone allows.</p>
       <table
         v-if="exp"
-        class="w-full text-sm"
         data-test="due"
       >
-        <thead class="text-neutral-400 text-left">
-          <tr>
-            <th class="py-1 pr-2 font-normal">
-              This throw came…
-            </th>
-            <th class="py-1 px-2 text-right font-normal">
-              Throws
-            </th>
-            <th class="py-1 px-2 text-right font-normal">
-              Sevens
-            </th>
-            <th class="py-1 pl-2 text-right font-normal">
-              What luck allows
-            </th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-neutral-800/60">
+        <thead><tr><th>This throw came…</th><th>Throws</th><th>Sevens</th><th>What luck allows</th></tr></thead><tbody>
           <tr
             v-for="r in exp.rows"
             :key="r.label"
           >
-            <td class="py-1 pr-2 text-neutral-200">
-              {{ r.label }}
-            </td>
-            <td class="py-1 px-2 text-right font-mono text-neutral-300">
-              {{ whole(r.throws) }}
-            </td>
-            <td class="py-1 px-2 text-right font-mono text-amber-300">
-              {{ formatPercent(r.sevens / r.throws, 1) }}
-            </td>
-            <td class="py-1 pl-2 text-right font-mono text-neutral-300">
-              {{ luck(r.throws) }}
-            </td>
+            <td>{{ r.label }}</td><td>{{ whole(r.throws) }}</td><td>{{ formatPercent(r.sevens / r.throws, 1) }}</td><td>{{ luck(r.throws) }}</td>
           </tr>
         </tbody>
       </table>
-      <p
-        v-if="exp"
-        class="text-neutral-300 leading-relaxed"
-      >
-        The longest wait was {{ exp.longestWait }} throws in a row without a seven. Long waits are
-        what luck looks like. They are not the dice saving one up.
+      <p v-if="exp">
+        The longest wait was {{ exp.longestWait }} throws in a row without a seven. Long waits are what luck looks like. They're not the dice saving one up.
       </p>
     </LearnSection>
-
     <LearnSection
       title="Where you stand matters. What you missed doesn't."
-      :headline="formatPercent(trip, 1)"
-      headline-label="Chance that a five-roll trip lands on the Penthouse"
+      :figure="formatPercent(trip, 1)"
+      label="Chance that a five-roll trip lands on the Penthouse"
     >
-      <template #intuition>
-        <p>
-          On the board, your next throw does depend on where you are. Seven spaces from the
-          Penthouse, 6 of the 36 throws land on it. Two spaces away, only one does. One space
-          away, none do, because two dice can't make a one.
-        </p>
-        <p>
-          It does not depend on how many times you have sailed past it. Missing it on the last ten
-          trips leaves the next trip at exactly the same {{ formatPercent(trip, 1) }}.
-        </p>
-      </template>
+      <p>On the board, your next throw does depend on where you are. Seven spaces from the Penthouse, 6 of the 36 throws land on it. Two spaces away, only one does. One space away, none do, because two dice can't make a one.</p>
+      <p>It doesn't depend on how many times you've sailed past it. Miss it on ten trips, and the next trip still has exactly the same {{ formatPercent(trip, 1) }}.</p>
       <LearnDisclosure label="Show the math">
-        <p>
-          A trip starts at the {{ cfg.spaces[0]!.name }}, {{ penthouse }} spaces before the Penthouse.
-          The page goes through all 36 throws from every space, for every roll you have left, and
-          counts the trips that touch the Penthouse. Doubles don't use up a roll, so a trip can
-          run longer than five throws.
-        </p>
-        <p>
-          “What luck allows” is the range a fair pair of dice stays inside 19 times out of 20.
-        </p>
-        <p>
-          The {{ whole(DICE_THROWS) }} throws are seeded: reload, and you get the same ones. The
-          same test on slot reels is in
-          <NuxtLink
-            to="/learn/myths"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >Myths: due, hot and cold</NuxtLink>.
-        </p>
+        <p>A trip starts at the {{ cfg.spaces[0]!.name }}, {{ penthouse }} spaces before the Penthouse. We go through all 36 throws from every space, for every roll you have left, and count the trips that touch the Penthouse. Doubles don't use up a roll, so a trip can run longer than five throws.</p>
+        <p>“What luck allows” is the range a fair pair of dice stays inside 19 times out of 20. You get the same {{ whole(DICE_THROWS) }} throws every time you open this page.</p>
+        <p>The same test on slot reels is in <NuxtLink to="/learn/myths">Is a machine ever due to pay?</NuxtLink></p>
       </LearnDisclosure>
     </LearnSection>
-  </div>
+  </LearnPamphlet>
 </template>
+
+<style scoped>
+.throws { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-width: 380px; font-size: 15px; text-align: center; }
+.throws span { padding: 4px 0; border: 1px solid #33130a33; border-radius: 4px; }
+.throws .on { background: #a12a14; color: #fff; font-weight: 700; }
+</style>

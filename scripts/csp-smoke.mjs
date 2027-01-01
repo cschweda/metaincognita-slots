@@ -21,8 +21,7 @@ const REQUIRE = process.env.CSP_SMOKE_REQUIRE === '1'
 // Each check: a page and the text whose appearance proves the layer works.
 // '/' proves Nuxt booted at all (the white-screen signature is this timing out);
 // '/learn/myths' proves the rtp.worker loaded and answered under worker-src;
-// '/sim-lab' proves the live exact-math panel (worker or fallback) rendered,
-// then RUNS a small simulation so the sim.worker itself is proven to load and
+// '/sim-lab' plays a crowd when it opens, then RUNS a smaller one so the sim.worker itself is proven to load and
 // answer under worker-src (data-test hooks are stripped in production, so the
 // run is driven by element id and button text);
 // '/game?m=temple-of-gold' proves a cabinet page boots cold from a deep link
@@ -31,8 +30,8 @@ const CHECKS = [
   { path: '/', mustShow: 'SLOTS SIMULATOR', timeoutMs: 20_000 },
   { path: '/learn/myths', mustShow: '1 in 13,824', timeoutMs: 30_000 },
   {
-    path: '/sim-lab', mustShow: 'The math, before you spin', timeoutMs: 20_000, alsoShow: '$',
-    then: { setInput: { selector: '#lab-sessions', value: '200' }, clickButton: 'Run simulation', mustShow: 'Risk of ruin', timeoutMs: 60_000 }
+    path: '/sim-lab', mustShow: 'of 1,000 ran out of money', timeoutMs: 20_000, alsoShow: '$',
+    then: { setInput: { selector: '#lab-sessions', value: '200' }, clickButton: 'Send different people', mustShow: 'of 200 ran out of money', timeoutMs: 60_000 }
   },
   { path: '/game?m=temple-of-gold', mustShow: 'TEMPLE OF GOLD', timeoutMs: 20_000 }
 ]
