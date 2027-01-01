@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.35.0] - 2027-01-01
+
+### Added
+- **Quick stop**: press Spin again, or the space bar, and the reels land at once. It can't change
+  the result, which is picked when you first press. The glossary says what it does change.
+
+### Fixed
+- The PAR sheet shows all five reels, and wide tables in two lessons scroll inside themselves on
+  a small phone.
+- Passport stamps say aloud the same words they show.
+- The long math check looks twice before calling a machine broken.
+
+### Security
+- The build checks run pinned versions with read-only access, and a new package release has to be
+  three days old before it is used.
+
 ## [0.34.0] - 2027-01-01
 
 ### Added

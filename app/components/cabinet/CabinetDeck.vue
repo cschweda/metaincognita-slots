@@ -32,14 +32,14 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ how: [], spin: [] }>()
 
 const store = useSlotsStore()
-const { canSpin, spin } = useSpinControls()
+const { canSpin, press, canStop } = useSpinControls()
 const coin = computed(() => {
   const cents = store.currentDef?.denominationCents ?? 1
   return cents < 100 ? `${cents}¢` : formatCents(cents)
 })
 const canStart = computed(() => props.ready ?? canSpin.value)
 function start(): void {
-  if (props.ready === null) spin()
+  if (props.ready === null) press()
   else emit('spin')
 }
 const { step: tourStep } = useTour()
@@ -142,11 +142,11 @@ const locked = computed(() => store.demo !== null || store.spinning || props.fre
     <button
       type="button"
       class="spin"
-      :disabled="!canStart"
+      :disabled="!canStart && !canStop"
       data-test="spin"
       @click="start"
     >
-      {{ spinLabel }}
+      {{ canStop ? 'STOP' : spinLabel }}
     </button>
   </div>
 </template>

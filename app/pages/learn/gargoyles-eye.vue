@@ -83,57 +83,64 @@ const headlineStr = computed(() => `×${eMult.toFixed(1)} on the average gem`)
         <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
           Gargoyle's Eye gem faces
         </h3>
-        <table class="w-full text-xs font-mono mb-4">
-          <thead class="text-neutral-400">
-            <tr class="text-left">
-              <th class="py-1 pr-2">
-                Gem face
-              </th>
-              <th class="py-1 px-2 text-right">
-                Weight
-              </th>
-              <th class="py-1 px-2 text-right">
-                P(this face | any orb)
-              </th>
-              <th class="py-1 pl-2 text-right">
-                Share of the average face
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
-            <tr
-              v-for="row in gemRows"
-              :key="row.face"
-            >
-              <td class="py-1 pr-2 text-amber-400 font-semibold">
-                ×{{ row.face }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ row.weight }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ formatPercent(row.prob) }}
-              </td>
-              <td class="py-1 pl-2 text-right text-neutral-200">
-                +{{ row.contribution.toFixed(4) }}
-              </td>
-            </tr>
-            <tr class="border-t border-neutral-700">
-              <td class="py-1 pr-2 text-neutral-400 italic">
-                Any gem / average face
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ gemWeight }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ formatPercent(pGem) }}
-              </td>
-              <td class="py-1 pl-2 text-right text-amber-400 font-semibold">
-                ×{{ eMult.toFixed(1) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div
+          class="overflow-x-auto mb-4"
+          role="region"
+          aria-label="Table"
+          tabindex="0"
+        >
+          <table class="w-full text-xs font-mono">
+            <thead class="text-neutral-400">
+              <tr class="text-left">
+                <th class="py-1 pr-2">
+                  Gem face
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Weight
+                </th>
+                <th class="py-1 px-2 text-right">
+                  P(this face | any orb)
+                </th>
+                <th class="py-1 pl-2 text-right">
+                  Share of the average face
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-800/60">
+              <tr
+                v-for="row in gemRows"
+                :key="row.face"
+              >
+                <td class="py-1 pr-2 text-amber-400 font-semibold">
+                  ×{{ row.face }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ row.weight }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ formatPercent(row.prob) }}
+                </td>
+                <td class="py-1 pl-2 text-right text-neutral-200">
+                  +{{ row.contribution.toFixed(4) }}
+                </td>
+              </tr>
+              <tr class="border-t border-neutral-700">
+                <td class="py-1 pr-2 text-neutral-400 italic">
+                  Any gem / average face
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ gemWeight }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ formatPercent(pGem) }}
+                </td>
+                <td class="py-1 pl-2 text-right text-amber-400 font-semibold">
+                  ×{{ eMult.toFixed(1) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
           Two-gem worked example: additive vs multiplicative
@@ -141,54 +148,61 @@ const headlineStr = computed(() => `×${eMult.toFixed(1)} on the average gem`)
         <p class="text-xs text-neutral-400 mb-2">
           Suppose your board ends with two Eye gems (×2 and ×3) and 500 credits worth of ruby orbs.
         </p>
-        <table class="w-full text-xs font-mono mb-4">
-          <thead class="text-neutral-400">
-            <tr class="text-left">
-              <th class="py-1 pr-2">
-                Rule
-              </th>
-              <th class="py-1 px-2 text-right">
-                Multiplier calculation
-              </th>
-              <th class="py-1 px-2 text-right">
-                Total mult
-              </th>
-              <th class="py-1 pl-2 text-right">
-                Payout on 500 cr
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
-            <tr>
-              <td class="py-1 pr-2 text-emerald-400 font-semibold">
-                Additive (actual)
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                2 + 3
-              </td>
-              <td class="py-1 px-2 text-right text-emerald-400">
-                ×5
-              </td>
-              <td class="py-1 pl-2 text-right text-neutral-200">
-                2,500 cr
-              </td>
-            </tr>
-            <tr>
-              <td class="py-1 pr-2 text-rose-400">
-                Multiplicative (not used)
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                2 × 3
-              </td>
-              <td class="py-1 px-2 text-right text-rose-400">
-                ×6
-              </td>
-              <td class="py-1 pl-2 text-right text-neutral-400">
-                3,000 cr
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div
+          class="overflow-x-auto mb-4"
+          role="region"
+          aria-label="Table"
+          tabindex="0"
+        >
+          <table class="w-full text-xs font-mono">
+            <thead class="text-neutral-400">
+              <tr class="text-left">
+                <th class="py-1 pr-2">
+                  Rule
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Multiplier calculation
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Total mult
+                </th>
+                <th class="py-1 pl-2 text-right">
+                  Payout on 500 cr
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-800/60">
+              <tr>
+                <td class="py-1 pr-2 text-emerald-400 font-semibold">
+                  Additive (actual)
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  2 + 3
+                </td>
+                <td class="py-1 px-2 text-right text-emerald-400">
+                  ×5
+                </td>
+                <td class="py-1 pl-2 text-right text-neutral-200">
+                  2,500 cr
+                </td>
+              </tr>
+              <tr>
+                <td class="py-1 pr-2 text-rose-400">
+                  Multiplicative (not used)
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  2 × 3
+                </td>
+                <td class="py-1 px-2 text-right text-rose-400">
+                  ×6
+                </td>
+                <td class="py-1 pl-2 text-right text-neutral-400">
+                  3,000 cr
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p class="text-xs text-neutral-400 mb-2">
           If no gem lands, the multiplier defaults to ×1 (credits paid at face value).
           The Grand jackpot (all 15 cells filled) pays the progressive directly and is
@@ -198,40 +212,47 @@ const headlineStr = computed(() => `×${eMult.toFixed(1)} on the average gem`)
         <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
           Full orb-value distribution ({{ totalWeight }} total weight)
         </h3>
-        <table class="w-full text-xs font-mono">
-          <thead class="text-neutral-400">
-            <tr class="text-left">
-              <th class="py-1 pr-2">
-                Orb value
-              </th>
-              <th class="py-1 px-2 text-right">
-                Weight
-              </th>
-              <th class="py-1 pl-2 text-right">
-                Probability
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
-            <tr
-              v-for="row in orbRows"
-              :key="row.label"
-            >
-              <td
-                class="py-1 pr-2"
-                :class="row.isGem ? 'text-amber-400 font-semibold' : 'text-neutral-200'"
+        <div
+          class="overflow-x-auto"
+          role="region"
+          aria-label="Table"
+          tabindex="0"
+        >
+          <table class="w-full text-xs font-mono">
+            <thead class="text-neutral-400">
+              <tr class="text-left">
+                <th class="py-1 pr-2">
+                  Orb value
+                </th>
+                <th class="py-1 px-2 text-right">
+                  Weight
+                </th>
+                <th class="py-1 pl-2 text-right">
+                  Probability
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-800/60">
+              <tr
+                v-for="row in orbRows"
+                :key="row.label"
               >
-                {{ row.label }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ row.weight }}
-              </td>
-              <td class="py-1 pl-2 text-right text-neutral-300">
-                {{ formatPercent(row.prob) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <td
+                  class="py-1 pr-2"
+                  :class="row.isGem ? 'text-amber-400 font-semibold' : 'text-neutral-200'"
+                >
+                  {{ row.label }}
+                </td>
+                <td class="py-1 px-2 text-right text-neutral-300">
+                  {{ row.weight }}
+                </td>
+                <td class="py-1 pl-2 text-right text-neutral-300">
+                  {{ formatPercent(row.prob) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p class="text-xs text-neutral-400 mt-2">
           Gem probability per orb: {{ formatPercent(pGem) }} ({{ formatOdds(pGem) }}).
           Values and weights read from <code>RUBY_OF_GARGOYLE.holdAndSpin.orbValues</code> at render time.
