@@ -1,7 +1,9 @@
+<!-- app/pages/learn/hold-and-spin.vue -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RUBY_OF_GARGOYLE } from '~/machines/ruby-of-gargoyle'
 import { formatPercent, formatOdds } from '~/utils/format'
+import LearnPamphlet from '~/components/learn/LearnPamphlet.vue'
 import LearnSection from '~/components/learn/LearnSection.vue'
 import LearnDisclosure from '~/components/learn/LearnDisclosure.vue'
 
@@ -91,7 +93,6 @@ function solveMarkov(startFilled: number, startRespins: number): MarkovResult {
 }
 
 const result = computed(() => solveMarkov(TRIGGER, INIT_RESPINS))
-const pFillPct = computed(() => formatPercent(result.value.pFill))
 const pFillOdds = computed(() => formatOdds(result.value.pFill))
 const eFilledStr = computed(() => result.value.eFilled.toFixed(2))
 
@@ -109,162 +110,42 @@ const pContinueRows = computed(() => {
 </script>
 
 <template>
-  <div class="px-4 py-8 max-w-[760px] mx-auto space-y-8">
-    <nav class="text-xs text-neutral-400">
-      <NuxtLink
-        to="/learn"
-        class="hover:text-amber-400"
-      >← Learn</NuxtLink>
-    </nav>
-    <h1 class="text-3xl font-bold">
-      Hold &amp; spin math
-    </h1>
+  <LearnPamphlet to="/learn/hold-and-spin">
     <LearnSection
-      title="The respin-reset Markov chain"
-      :headline="pFillPct"
-      headline-label="P(board fills to 15) from a 6-ruby trigger"
+      title="Hardly ever"
+      :figure="pFillOdds"
+      :label="`The chance that Ruby of Gargoyle's bonus fills all ${BOARD_SIZE} spaces, starting from ${TRIGGER} rubies`"
     >
-      <template #intuition>
-        <p>
-          When {{ cfg.triggerCount }} or more rubies land, the hold-and-spin feature begins:
-          {{ INIT_RESPINS }} respins on a {{ BOARD_SIZE }}-cell board,
-          with the {{ cfg.triggerCount }} triggering rubies already locked.
-          On each respin, every empty cell independently locks a new ruby with probability
-          <strong>p = {{ cfg.respinOrbNumer }}/{{ cfg.respinOrbDenom }}
-            ≈ {{ (p * 100).toFixed(2) }}%</strong>.
-          The key twist: if <em>any</em> new ruby lands, the respin counter
-          <strong>resets to {{ INIT_RESPINS }}</strong>. A hot board snowballs — but most boards
-          stall well before all 15 perches are filled.
-        </p>
-        <p>
-          This is a classic <strong>Markov chain</strong> over states
-          <code>(cellsFilled, respinsLeft)</code>, starting at
-          <code>({{ TRIGGER }}, {{ INIT_RESPINS }})</code>. The chain absorbs when
-          <code>respinsLeft</code> hits 0 (no new ruby landed) or
-          <code>cellsFilled</code> reaches {{ BOARD_SIZE }} (Grand jackpot eligible).
-          Solving the chain exactly gives P(fill the board) = <strong>{{ pFillPct }}</strong>
-          ({{ pFillOdds }}) and an expected final lock count of
-          <strong>{{ eFilledStr }}</strong> cells out of {{ BOARD_SIZE }}.
-        </p>
-      </template>
-
-      <LearnDisclosure label="Show the math — Markov transition table">
-        <p class="text-neutral-400 text-xs mb-2">
-          <code>p = {{ cfg.respinOrbNumer }}/{{ cfg.respinOrbDenom }}</code>
-          is read directly from the machine config (<code>respinOrbNumer</code> /
-          <code>respinOrbDenom</code>). Board size = {{ BOARD_SIZE }} cells
-          (engine constant). Starting state: ({{ TRIGGER }} filled, {{ INIT_RESPINS }} respins).
-        </p>
-
-        <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
-          P(continue) vs P(miss) by filled count
-        </h3>
-        <p class="text-xs text-neutral-400 mb-2">
-          "Continue" = at least 1 new ruby lands this respin → respins reset to {{ INIT_RESPINS }}.
-          "Miss" = 0 new rubies → respins decrease by 1.
-        </p>
-        <table class="w-full text-xs font-mono mb-4">
-          <thead class="text-neutral-400">
-            <tr class="text-left">
-              <th class="py-1 pr-2">
-                Filled cells
-              </th>
-              <th class="py-1 px-2 text-right">
-                Empty cells
-              </th>
-              <th class="py-1 px-2 text-right">
-                P(miss all)
-              </th>
-              <th class="py-1 pl-2 text-right">
-                P(at least 1 new ruby)
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
-            <tr
-              v-for="row in pContinueRows"
-              :key="row.filled"
-            >
-              <td class="py-1 pr-2 text-neutral-200">
-                {{ row.filled }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ row.empty }}
-              </td>
-              <td class="py-1 px-2 text-right text-rose-400">
-                {{ (row.pMiss * 100).toFixed(2) }}%
-              </td>
-              <td class="py-1 pl-2 text-right text-emerald-400">
-                {{ (row.pContinue * 100).toFixed(2) }}%
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
-          Final lock distribution (exact enumeration)
-        </h3>
-        <table class="w-full text-xs font-mono mb-3">
-          <thead class="text-neutral-400">
-            <tr class="text-left">
-              <th class="py-1 pr-2">
-                Final filled
-              </th>
-              <th class="py-1 px-2 text-right">
-                Probability
-              </th>
-              <th class="py-1 pl-2 text-right">
-                Odds
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
+      <p>Land {{ TRIGGER }} rubies and the bonus begins. They lock in place, and the other spaces spin again. You get {{ INIT_RESPINS }} tries.</p>
+      <p>On each try, every empty space has a {{ formatOdds(p) }} chance of catching a new ruby. Catch even one and your tries go <b>back to {{ INIT_RESPINS }}</b>. That's the hook: it always feels as if one more will do it.</p>
+      <p>But every ruby you catch leaves one less space to catch the next. The board gets harder to fill as it fills up. On average it stops at about <b>{{ eFilledStr }} of {{ BOARD_SIZE }}</b>.</p>
+      <table>
+        <thead><tr><th>Rubies on the board</th><th>Spaces left</th><th>Chance this try catches one</th></tr></thead><tbody>
+          <tr
+            v-for="row in pContinueRows"
+            :key="row.filled"
+          >
+            <td>{{ row.filled }}</td><td>{{ row.empty }}</td><td>{{ formatPercent(row.pContinue, 1) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <LearnDisclosure label="Show where the board stops">
+        <table>
+          <thead><tr><th>Rubies at the end</th><th>How often</th><th>Odds</th></tr></thead><tbody>
             <tr
               v-for="row in result.endDist"
               :key="row.filled"
             >
-              <td
-                class="py-1 pr-2"
-                :class="row.filled === BOARD_SIZE ? 'text-amber-400 font-semibold' : 'text-neutral-200'"
-              >
-                {{ row.filled }}{{ row.filled === BOARD_SIZE ? ' (Grand)' : '' }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-300">
-                {{ formatPercent(row.prob) }}
-              </td>
-              <td class="py-1 pl-2 text-right text-neutral-400">
-                {{ formatOdds(row.prob) }}
-              </td>
+              <td>{{ row.filled }}{{ row.filled === BOARD_SIZE ? ' (the Grand)' : '' }}</td><td>{{ formatPercent(row.prob) }}</td><td>{{ formatOdds(row.prob) }}</td>
             </tr>
           </tbody>
         </table>
-        <p class="text-neutral-400 text-xs">
-          Model: exact binomial enumeration over all reachable
-          <code>(filled, respinsLeft)</code> states (no Monte-Carlo). Computed at render time from
-          the machine config. E[final filled] = {{ eFilledStr }} cells.
-        </p>
+        <p>These are exact. We followed every way the bonus can go, one try at a time.</p>
       </LearnDisclosure>
-
-      <div class="flex flex-wrap gap-3 text-sm">
-        <NuxtLink
-          to="/learn/gargoyles-eye"
-          class="inline-flex items-center gap-2 text-amber-400 hover:text-amber-300"
-        >
-          <UIcon
-            name="i-lucide-gem"
-            class="w-4 h-4"
-          /> The Gargoyle's Eye gems land in this feature →
-        </NuxtLink>
-        <NuxtLink
-          to="/sim-lab"
-          class="inline-flex items-center gap-2 text-amber-400 hover:text-amber-300"
-        >
-          <UIcon
-            name="i-lucide-flask-conical"
-            class="w-4 h-4"
-          /> Sim Lab →
-        </NuxtLink>
-      </div>
+      <LearnDisclosure label="The casino's words for this">
+        <p>The bonus is called <b>hold and spin</b>, and each try is a <b>respin</b>. Filling the board pays the <b>Grand</b>, the top jackpot. Mathematicians call a game like this, where the next step depends only on where you are now, a <b>Markov chain</b>.</p>
+      </LearnDisclosure>
+      <p>Some of those rubies are gems that multiply the rest. <NuxtLink to="/learn/gargoyles-eye">See what they're worth</NuxtLink>.</p>
     </LearnSection>
-  </div>
+  </LearnPamphlet>
 </template>

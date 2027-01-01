@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.36.0] - 2027-01-01
+
+### Changed
+- **Learn is a rack of casino pamphlets.** Each of the fourteen has a plain question on its cover
+  and answers it in everyday words. The casino's own terms and the detailed tables are in folds.
+- **The Sim Lab is now the count room.** Fill in one sentence and watch 1,000 people play: who ran
+  out of money, who left with less, who left with more. Change a word and they play again. The
+  charts are still there, in a fold, with plainer names.
+
+### Fixed
+- "How much does the casino keep?" answers at once. It used to take about ten seconds, and showed
+  an average of only some of the machines until then.
+
 ## [0.35.0] - 2027-01-01
 
 ### Added

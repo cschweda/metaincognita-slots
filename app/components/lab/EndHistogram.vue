@@ -58,7 +58,7 @@ const note = computed(() => hist.value.beyond === undefined
   ? undefined
   : `The last bar is everyone who left with ${view.value.bars.at(-1)!.range}. The luckiest player left with ${view.value.money(hist.value.beyond)}.`)
 const summary = computed(() =>
-  `Distribution of ending bankrolls across ${props.result.sessions} sessions; `
+  `How much money each of ${props.result.sessions} players left with; `
   + `${hist.value.bustCount} busted (the rose part of the bars). Start was ${view.value.money(props.result.startCredits)}.`
   + (model.value === null
     ? ''
@@ -68,7 +68,7 @@ const summary = computed(() =>
 
 <template>
   <ChartFrame
-    title="Ending bankroll"
+    title="What they left with"
     :summary="summary"
     :help="chartHelp('ending', result)"
     :x="view.x('Money left at the end')"

@@ -1,6 +1,6 @@
 {
   "name": "metaincognita-slots",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "smoke": "node scripts/smoke-serve.mjs",
+    "floor-facts": "tsx scripts/floor-facts.ts",
     "verify": "tsx scripts/verify-floor.ts",
     "smoke:csp": "node scripts/csp-smoke.mjs"
   },

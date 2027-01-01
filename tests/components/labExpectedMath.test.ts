@@ -11,10 +11,10 @@ const stubs = { NuxtLink: { template: '<a><slot /></a>' }, UIcon: true }
 const model = labExpectedMath(SEVENS_ABLAZE, exactRtp(SEVENS_ABLAZE), { startCredits: 100, bet: 2, spinCap: 500 })
 
 describe('LabExpectedMath', () => {
-  it('renders the model figures, labeled as model', () => {
+  it('says what the math expects', () => {
     const w = mount(LabExpectedMath, { props: { def: SEVENS_ABLAZE, model, result: null }, global: { stubs } })
     const t = w.text().toLowerCase()
-    expect(t).toContain('model')
+    expect(t).toContain('what the math expects')
     expect(t).toContain('per spin')
     expect(t).toContain('luck')
     expect(w.text()).toMatch(/\$\d/) // dollar figures rendered
@@ -28,14 +28,14 @@ describe('LabExpectedMath', () => {
     const w = mount(LabExpectedMath, { props: { def: SEVENS_ABLAZE, model, result }, global: { stubs } })
     const t = w.find('[data-test="lab-reconcile"]').text().replace(/\s+/g, ' ')
     expect(t).toContain('$200.00 on average')
-    expect(t).toContain('should leave $90.00') // 100 − 5% of 200
-    expect(t).toContain('was $92.00, $2.00 higher')
+    expect(t).toContain('should have left with $90.00') // 100 − 5% of 200
+    expect(t).toContain('they left with $92.00, $2.00 higher')
     expect(t).toContain('up to $3.00 either way')
     expect(t).not.toContain('not luck')
   })
 
   it('shows a computing state while the exact report is cold', () => {
     const w = mount(LabExpectedMath, { props: { def: SEVENS_ABLAZE, model: null, result: null }, global: { stubs } })
-    expect(w.text().toLowerCase()).toContain('computing')
+    expect(w.text().toLowerCase()).toContain('working it out')
   })
 })

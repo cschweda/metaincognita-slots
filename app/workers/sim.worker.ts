@@ -2,6 +2,7 @@
 /// <reference lib="webworker" />
 import { FLOOR } from '~/machines'
 import { createSimLabRun } from '~/engine/sessions'
+import { FLOOR_FACTS } from '~/utils/floorFacts'
 import type { SimWorkerIncoming, SimWorkerOutgoing } from './sim-worker-protocol'
 
 declare const self: DedicatedWorkerGlobalScope
@@ -27,7 +28,11 @@ self.onmessage = async (e: MessageEvent<SimWorkerIncoming>): Promise<void> => {
   }
 
   try {
-    const run = createSimLabRun(def, { ...msg.opts, machineId: msg.machineId })
+    const run = createSimLabRun(def, {
+      ...msg.opts,
+      machineId: msg.machineId,
+      houseEdge: msg.opts.bet === def.maxCoins ? 1 - FLOOR_FACTS[def.id]!.rtp : undefined
+    })
     const BATCH = 200
     let done = false
     while (!done) {

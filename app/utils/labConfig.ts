@@ -1,5 +1,5 @@
 // app/utils/labConfig.ts
-// The Sim Lab form, remembered between visits so a run can be repeated or nudged
+// The count room's sentence, remembered between visits so a run can be repeated or nudged
 // without setting it all up again. Anything unreadable falls back to the defaults.
 import type { MachineDef } from '~/engine'
 import { FLOOR } from '~/machines'
@@ -29,7 +29,7 @@ export function headlineBet(def: MachineDef): number {
 
 export function defaultLabConfig(): LabConfig {
   const def = FLOOR[0]!
-  return { machineId: def.id, bankrollDollars: 50, bet: headlineBet(def), spinCap: 500, sessions: 10_000, compareId: '', compareBet: 1 }
+  return { machineId: def.id, bankrollDollars: 50, bet: headlineBet(def), spinCap: 500, sessions: 1000, compareId: '', compareBet: 1 }
 }
 
 export function clampInt(raw: unknown, max: number): number {

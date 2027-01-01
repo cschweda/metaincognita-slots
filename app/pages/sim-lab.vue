@@ -1,6 +1,6 @@
 <!-- app/pages/sim-lab.vue -->
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { SimLabResult } from '~/engine/sessions'
 import { useSimWorker } from '~/composables/useSimWorker'
@@ -10,6 +10,7 @@ import { labReportOpts } from '~/utils/floorIntel'
 import { labExpectedMath } from '~/utils/labMath'
 import { FLOOR } from '~/machines'
 import { useTrophyStore } from '~/stores/trophies'
+import LabCrowd from '~/components/lab/LabCrowd.vue'
 import LabCompare from '~/components/lab/LabCompare.vue'
 import LabForm from '~/components/lab/LabForm.vue'
 import LabExpectedMath from '~/components/lab/LabExpectedMath.vue'
@@ -37,10 +38,28 @@ function formMath(p: Ref<SimRunParams | null>) {
 }
 const { def, model } = formMath(params)
 const { def: def2, model: model2 } = formMath(params2)
+// Every change to the sentence plays out by itself, after a pause for typing. Huge runs wait for the button.
+const PAUSE_MS = 450
+const BIG = 5_000_000
+let pause: ReturnType<typeof setTimeout> | undefined
+const big = computed(() => (params.value === null ? 0 : params.value.sessions * params.value.spinCap) > BIG)
+/** the visitor did something, rather than just opening the page */
+let asked = false
+let opened = false
 function onChange(first: SimRunParams, second: SimRunParams | null): void {
   params.value = first
   params2.value = second
+  asked = opened
+  opened = true
+  clearTimeout(pause)
+  if (!big.value) pause = setTimeout(() => start(first, second), PAUSE_MS)
 }
+function again(first: SimRunParams, second: SimRunParams | null): void {
+  asked = true
+  clearTimeout(pause)
+  start(first, second)
+}
+onBeforeUnmount(() => clearTimeout(pause))
 
 // The results stay up while the form moves on, so say when they no longer match it.
 const ran = ref<SimRunParams | null>(null)
@@ -70,16 +89,16 @@ const total = computed(() => one.total.value + (comparing.value ? two.total.valu
 const progress = computed(() => total.value > 0 ? completed.value / total.value : 0)
 const error = computed(() => one.error.value ?? (comparing.value ? two.error.value : null))
 
-// A comparison shows nothing until both machines are done.
-const results = computed<SimLabResult[]>(() => {
-  const [a, b] = [one.result.value, two.result.value]
-  if (running.value || a === null) return []
-  return !comparing.value ? [a] : b === null ? [] : [a, b]
-})
+// The last crowd stays up until the next one has finished, so the page doesn't jump.
+const results = shallowRef<SimLabResult[]>([])
 const trophies = useTrophyStore()
-watch(() => results.value.length, (n) => {
-  if (n > 0) trophies.earn('lab')
-  if (n === 2) trophies.earn('compare')
+watch([one.result, two.result, running], () => {
+  const [a, b] = [one.result.value, two.result.value]
+  if (running.value || a === null || (comparing.value && b === null)) return
+  results.value = comparing.value ? [a, b!] : [a]
+  if (!asked) return
+  trophies.earn('lab')
+  if (comparing.value) trophies.earn('compare')
 })
 const result = computed(() => results.value[shown.value] ?? null)
 const nameOf = (r: SimLabResult): string => FLOOR.find(m => m.id === r.machineId)?.name ?? r.machineId
@@ -92,86 +111,116 @@ const runExpectedEndCredits = computed(() => {
 </script>
 
 <template>
-  <div class="px-4 py-8 max-w-[1100px] mx-auto space-y-6">
-    <header class="space-y-1">
-      <h1 class="text-3xl font-bold">
-        <span class="text-amber-400">Sim</span> Lab
-      </h1>
-      <p class="text-neutral-400 text-sm max-w-2xl">
-        Run thousands of bankrolls against a machine until they bust or hit a spin cap, and see what
-        variance actually does to your money. Pick a second machine to see what the same money does there. Every figure comes from the same engine that runs the floor.
-      </p>
-    </header>
-
-    <LabForm
-      :running="running"
-      @run="start"
-      @change="onChange"
-    />
-    <LabProgress
-      v-if="running"
-      :progress="progress"
-      :completed="completed"
-      :total="total"
-      @cancel="cancel"
-    />
-    <p
-      v-if="error"
-      class="text-rose-400 text-sm"
-    >
-      {{ error }}
-    </p>
-    <LabCompare
-      v-if="results.length === 2"
-      :first="results[0]!"
-      :second="results[1]!"
-      :stale="stale"
-    />
-    <LabExpectedMath
-      :def="def"
-      :model="model"
-      :result="results[0] ?? null"
-    />
-    <LabExpectedMath
-      v-if="def2 !== null"
-      :def="def2"
-      :model="model2"
-      :result="results[1] ?? null"
-    />
-
-    <template v-if="result">
-      <div
-        v-if="results.length === 2"
-        class="flex flex-wrap items-center gap-2 border-t border-neutral-800 pt-6"
-        role="group"
-        aria-label="Which machine's full results to show"
-      >
-        <span class="text-sm text-neutral-300">Full results for</span>
-        <UButton
-          v-for="(r, i) in results"
-          :key="r.machineId"
-          size="sm"
-          :variant="i === shown ? 'solid' : 'outline'"
-          :aria-pressed="i === shown"
-          data-test="show-side"
-          @click="shown = i === 0 ? 0 : 1"
-        >
-          {{ nameOf(r) }}
-        </UButton>
-      </div>
-      <LabStatCards
-        :result="result"
-        :stale="stale && results.length === 1"
+  <div class="count-room">
+    <div class="wide">
+      <h1>The count room</h1>
+      <LabForm
+        :running="running"
+        :big="big"
+        @run="again"
+        @change="onChange"
       />
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <SurvivalCurve :result="result" />
-        <EndHistogram
-          :result="result"
-          :expected-end-credits="runExpectedEndCredits"
+      <LabProgress
+        v-if="running && total > 20_000"
+        :progress="progress"
+        :completed="completed"
+        :total="total"
+        @cancel="cancel"
+      />
+      <p
+        v-if="error"
+        role="alert"
+      >
+        Something went wrong, and nobody got to play. Try again.
+      </p>
+      <p
+        v-if="stale && big"
+        data-test="lab-stale"
+      >
+        These are the last people you sent. Press Send them in for the new ones.
+      </p>
+      <div
+        v-if="results.length > 0"
+        class="crowds"
+        :class="{ two: results.length === 2 }"
+        aria-live="polite"
+      >
+        <LabCrowd
+          v-for="(r, i) in results"
+          :key="i"
+          :result="r"
         />
-        <SampleCurves :result="result" />
-        <DrawdownHistogram :result="result" />
       </div>
-    </template>
+      <p
+        v-else
+        class="waiting"
+      >
+        Sending them in…
+      </p>
+      <p class="small">
+        They're pretend people on the real machines, with the same reels and the same odds as the floor. Each one stops when they can't pay for another spin, or when their spins are up.
+      </p>
+      <details v-if="result">
+        <summary>See the charts and the math</summary>
+        <div class="more">
+          <LabCompare
+            v-if="results.length === 2"
+            :first="results[0]!"
+            :second="results[1]!"
+          />
+          <LabExpectedMath
+            :def="def"
+            :model="model"
+            :result="results[0] ?? null"
+          />
+          <LabExpectedMath
+            v-if="def2 !== null"
+            :def="def2"
+            :model="model2"
+            :result="results[1] ?? null"
+          />
+          <div
+            v-if="results.length === 2"
+            class="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Which machine's charts to show"
+          >
+            <span>Charts for</span><UButton
+              v-for="(r, i) in results"
+              :key="r.machineId"
+              size="sm"
+              :variant="i === shown ? 'solid' : 'outline'"
+              :aria-pressed="i === shown"
+              data-test="show-side"
+              @click="shown = i === 0 ? 0 : 1"
+            >
+              {{ nameOf(r) }}
+            </UButton>
+          </div>
+          <LabStatCards :result="result" />
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <SurvivalCurve :result="result" /><EndHistogram
+              :result="result"
+              :expected-end-credits="runExpectedEndCredits"
+            /><SampleCurves :result="result" /><DrawdownHistogram :result="result" />
+          </div>
+        </div>
+      </details>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.count-room { min-height: 100%; padding: 30px max(4vw, 14px) 60px; background: #0d4a45; color: #f9ecd2; font-size: 17px; line-height: 1.5; }
+.wide { display: grid; gap: 22px; max-width: 1180px; margin: auto; }
+.wide > *, .more > * { min-width: 0; }
+h1 { font: 400 clamp(32px, 5vw, 50px)/1.08 var(--font-sign); }
+.crowds { display: grid; gap: 22px; }
+.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.waiting { min-height: 420px; }
+.small { max-width: 76ch; font-size: 15px; }
+details { border-top: 2px solid #f9ecd244; }
+summary { min-height: 48px; padding: 12px 0; font-weight: 700; cursor: pointer; }
+.more { display: grid; gap: 22px; }
+.count-room :focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+</style>

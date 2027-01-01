@@ -37,13 +37,13 @@ const numbers = computed(() => {
   }
 })
 const summary = computed(() =>
-  `Share of bankrolls still solvent over ${props.result.spinCap} spins, ending at ${formatPercent(props.result.survival.at(-1)?.fraction ?? 0)} survival.`
+  `${formatPercent(props.result.survival.at(-1)?.fraction ?? 0)} of players still had money after ${props.result.spinCap} spins.`
 )
 </script>
 
 <template>
   <ChartFrame
-    title="Survival curve"
+    title="Who is still playing"
     :summary="summary"
     :help="chartHelp('survival', result)"
     :x="spinAxis(cap)"

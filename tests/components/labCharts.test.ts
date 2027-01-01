@@ -41,7 +41,7 @@ describe('LabStatCards', () => {
     const w = mount(LabStatCards, { props: { result } })
     expect(w.text()).toMatch(/62(\.0+)?%/) // risk of ruin
     expect(w.text()).toMatch(/21(\.0+)?%/) // % ahead
-    expect(w.text().toLowerCase()).toContain('risk of ruin')
+    expect(w.text().toLowerCase()).toContain('ran out of money')
   })
 })
 
@@ -51,7 +51,7 @@ describe('SurvivalCurve', () => {
     expect(w.find('polyline').exists()).toBe(true)
     const pts = w.find('polyline').attributes('points')!.trim().split(/\s+/)
     expect(pts.length).toBe(result.survival.length) // one point per survival sample
-    expect(w.find('svg[role="img"]').attributes('aria-label')).toMatch(/survival/i)
+    expect(w.find('svg[role="img"]').attributes('aria-label')).toMatch(/of players still had money/i)
   })
 })
 

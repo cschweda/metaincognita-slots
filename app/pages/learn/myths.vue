@@ -9,6 +9,7 @@ import { onMounted, ref } from 'vue'
 import { MYTHS_SPINS as N, type MythsExperimentResult } from '~/utils/mythsExperiment'
 import { mythsExperimentAsync } from '~/utils/rtpClient'
 import { formatOdds, formatPercent } from '~/utils/format'
+import LearnPamphlet from '~/components/learn/LearnPamphlet.vue'
 import LearnSection from '~/components/learn/LearnSection.vue'
 import LearnDisclosure from '~/components/learn/LearnDisclosure.vue'
 
@@ -24,161 +25,45 @@ const after10 = (r: MythsExperimentResult): number =>
 </script>
 
 <template>
-  <div class="px-4 py-8 max-w-[760px] mx-auto space-y-8">
-    <nav class="text-xs text-neutral-400">
-      <NuxtLink
-        to="/learn"
-        class="hover:text-amber-400"
-      >← Learn</NuxtLink>
-    </nav>
-    <h1 class="text-3xl font-bold">
-      Myths: due, hot &amp; cold
-    </h1>
-    <p class="text-neutral-400 text-sm">
-      Every myth below is stated the way it gets said on a real floor — then a
-      quarter-million live spins of Sevens Ablaze, run through the same engine
-      the game page uses, get to answer.
-    </p>
-
+  <LearnPamphlet to="/learn/myths">
     <LearnSection
-      title="“It hasn't paid in ages — it has to hit soon.”"
-      :headline="exp ? `${formatPercent(exp.overallHitRate)} vs ${formatPercent(after10(exp))}` : 'measuring…'"
-      headline-label="Hit rate on any random spin vs. immediately after 10+ straight losses — measured live in your browser"
+      title="“It hasn't paid in ages. It has to hit soon.”"
+      :figure="exp ? `${formatPercent(exp.overallHitRate, 1)} and ${formatPercent(after10(exp), 1)}` : 'Spinning…'"
+      label="How often Sevens Ablaze pays on any spin, and right after ten or more losses in a row"
     >
-      <template #intuition>
-        <p>
-          That feeling is the <strong>gambler's fallacy</strong>: the belief that a
-          run of losses makes a win more likely, as if the machine owed you one.
-          But a slot machine <strong>has no memory</strong>. Every spin is one fresh
-          draw from the random number generator; the reels are a display, not a
-          state. The machine doesn't know it just took your last twenty bets —
-          nothing inside it counts droughts, and nothing ripens.
-        </p>
-        <p>
-          The two numbers above are the whole argument: the chance of a pay right
-          after a brutal cold streak is the same chance as on any other spin.
-        </p>
-      </template>
-      <LearnDisclosure :label="`Show the experiment — ${N.toLocaleString('en-US')} real spins, conditioned on the streak`">
-        <p
-          v-if="!exp"
-          class="text-neutral-400"
-        >
-          Running {{ N.toLocaleString('en-US') }} seeded spins in your browser…
-        </p>
-        <table
-          v-else
-          class="w-full text-xs font-mono"
-        >
-          <thead>
-            <tr class="text-neutral-500 text-left">
-              <th class="py-1 pr-2 font-normal">
-                The spin played…
-              </th>
-              <th class="py-1 px-2 text-right font-normal">
-                Spins measured
-              </th>
-              <th class="py-1 pl-2 text-right font-normal">
-                Hit rate
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-neutral-800/60">
-            <tr>
-              <td class="py-1 pr-2 text-neutral-200">
-                on any spin (overall)
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-400">
-                {{ exp.spins.toLocaleString('en-US') }}
-              </td>
-              <td class="py-1 pl-2 text-right text-amber-300">
-                {{ formatPercent(exp.overallHitRate) }}
-              </td>
-            </tr>
-            <tr
-              v-for="b in exp.buckets"
-              :key="b.label"
-            >
-              <td class="py-1 pr-2 text-neutral-200">
-                {{ b.label }}
-              </td>
-              <td class="py-1 px-2 text-right text-neutral-400">
-                {{ b.samples.toLocaleString('en-US') }}
-              </td>
-              <td class="py-1 pl-2 text-right text-emerald-400">
-                {{ formatPercent(b.hitRate) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="text-neutral-400">
-          {{ N.toLocaleString('en-US') }} seeded spins of Sevens Ablaze (1 coin),
-          run through the real engine at render time — reload and the numbers
-          repeat exactly. Cold streaks, hot streaks, long droughts: the next
-          spin's odds never move.
-        </p>
-      </LearnDisclosure>
+      <p>No. A slot machine has no memory. Every spin is a fresh draw, and nothing inside is counting your losses or saving up a win.</p>
+      <p>We spun Sevens Ablaze {{ N.toLocaleString('en-US') }} times and sorted the spins by what had just happened. Whatever came before, the next spin pays just as often:</p>
+      <p v-if="!exp">
+        Still spinning…
+      </p>
+      <table v-else>
+        <thead><tr><th>The spin came…</th><th>Spins</th><th>It paid</th></tr></thead><tbody>
+          <tr><td>at any time</td><td>{{ exp.spins.toLocaleString('en-US') }}</td><td>{{ formatPercent(exp.overallHitRate, 1) }}</td></tr><tr
+            v-for="b in exp.buckets"
+            :key="b.label"
+          >
+            <td>{{ b.label }}</td><td>{{ b.samples.toLocaleString('en-US') }}</td><td>{{ formatPercent(b.hitRate, 1) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Tiny differences are luck. The spins are the same every time you open this page.</p>
     </LearnSection>
-
     <LearnSection
       title="“The jackpot is due.”"
-      :headline="exp ? formatOdds(1 / exp.expectedGap) : 'measuring…'"
-      headline-label="Odds of the 3× Flaming Seven jackpot — identical on every single spin, computed exactly from the reels"
+      :figure="exp ? formatOdds(1 / exp.expectedGap) : 'Spinning…'"
+      label="The odds of the top prize on Sevens Ablaze, on every single spin"
     >
-      <template #intuition>
-        <p>
-          No jackpot is ever due, because nothing accumulates toward it. The odds
-          above come from the machine's own
-          <NuxtLink
-            to="/learn/telnaes-reels"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >virtual reel weights</NuxtLink> — and they were exactly the same on
-          every one of the {{ N.toLocaleString('en-US') }} spins.
-        </p>
-        <p v-if="exp && exp.jackpotGaps">
-          In the experiment the jackpot landed {{ exp.jackpots }} times. The gap
-          between one jackpot and the next ran from
-          <strong>{{ exp.jackpotGaps.min.toLocaleString('en-US') }}</strong> spins to
-          <strong>{{ exp.jackpotGaps.max.toLocaleString('en-US') }}</strong> — around an
-          expected {{ Math.round(exp.expectedGap).toLocaleString('en-US') }}. A short gap
-          didn't mean the machine was "hot", and a long one didn't mean it was
-          "filling up": both are just what independent {{ formatOdds(1 / exp.expectedGap) }}
-          odds look like when you actually watch them. The longest stretch without
-          <em>any</em> pay was {{ exp.longestDrought }} spins — droughts are ordinary,
-          not meaningful.
-        </p>
-        <p>
-          (The one number on a real floor that <em>does</em> grow is a progressive
-          meter — the display of what players fed it, not better odds. See
-          <NuxtLink
-            to="/learn/house-edge"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >house edge</NuxtLink>.)
-        </p>
-      </template>
+      <p v-if="exp && exp.jackpotGaps">
+        It never is. In our {{ N.toLocaleString('en-US') }} spins the jackpot landed {{ exp.jackpots }} times. Once, the next one took only <b>{{ exp.jackpotGaps.min.toLocaleString('en-US') }}</b> spins. Another time it took <b>{{ exp.jackpotGaps.max.toLocaleString('en-US') }}</b>. The odds were the same the whole way.
+      </p>
+      <p>A jackpot that grows is different in one way: the prize gets bigger as people play. Your chance of winning it doesn't.</p>
     </LearnSection>
-
-    <LearnSection title="“This machine runs hot.” / “That one's gone cold.”">
-      <template #intuition>
-        <p>
-          Streaks are real — you just watched a {{ exp ? exp.longestDrought : 'long' }}-spin
-          drought happen in seeded data. What's not real is the machine <em>knowing</em>
-          about them. Hot and cold are stories told <strong>afterward</strong> about
-          runs that any independent sequence produces; the streak-conditioned table
-          above shows the next spin never gets the memo. Picking a machine "because
-          it's hot" changes the story you'll tell, not the odds you'll get.
-        </p>
-        <p>
-          Want to see the draw happen instead of guessing at it? Every betting
-          machine's X-ray panel shows the RNG numbers behind each spin. And the one
-          floor machine that LOOKS like it has memory —
-          <NuxtLink
-            to="/learn/pachislo"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >Stock Rush's stock meter</NuxtLink> — is a disclosed pachislo mechanic,
-          priced into its exact math, not a mood.
-        </p>
-      </template>
+    <LearnSection title="“This one's hot. That one's gone cold.”">
+      <p>Streaks are real. {{ exp ? `Our longest drought was ${exp.longestDrought} spins without a cent.` : '' }} But you can only see a streak looking back. It says nothing about the next spin, so picking a “hot” machine changes the story you'll tell, not your odds.</p>
+      <p>One machine here looks as if it remembers. Stock Rush can hold a bonus you've already been given until you land it. <NuxtLink to="/learn/pachislo">See how that works</NuxtLink>.</p>
+      <LearnDisclosure label="The casino's words for this">
+        <p>Believing you're due is the <b>gambler's fallacy</b>. Spins that don't affect each other are <b>independent</b>. The thing that picks each result is the <b>RNG</b>, the random number generator. Open a machine's X-ray and you can see the numbers it drew.</p>
+      </LearnDisclosure>
     </LearnSection>
-  </div>
+  </LearnPamphlet>
 </template>

@@ -23,10 +23,10 @@ describe('LabForm', () => {
     expect(payload.sessions).toBeGreaterThan(0)
   })
 
-  it('warns above 50k sessions but still allows running', async () => {
-    const w = mount(LabForm, { props: { running: false }, global: { stubs } })
-    await w.find('[data-test="sessions"]').setValue('80000')
-    expect(w.text().toLowerCase()).toMatch(/slow|while|large/)
+  it('says when a run is too big to play by itself, but still allows it', async () => {
+    const w = mount(LabForm, { props: { running: false, big: true }, global: { stubs } })
+    expect(w.get('[data-test="lab-big"]').text()).toContain('a while')
+    expect(w.get('[data-test="run"]').text()).toBe('Send them in')
     expect(w.find('[data-test="run"]').attributes('disabled')).toBeUndefined()
   })
 
@@ -56,14 +56,14 @@ describe('LabForm', () => {
     const w = mount(LabForm, { props: { running: false }, global: { stubs } })
     for (const id of ['dragons-hoard', 'stock-rush', 'temple-of-gold']) {
       await w.find('[data-test="machine"]').setValue(id)
-      expect(w.find('[data-test="bet"]').attributes('disabled'), id).toBeDefined()
+      expect(w.find('[data-test="bet"]').exists(), id).toBe(false) // nothing to choose
       await w.find('[data-test="run"]').trigger('click')
       const runs = w.emitted('run')!
       const payload = runs[runs.length - 1]![0] as SimRunParams
       expect(payload.bet, id).toBe(FLOOR.find(m => m.id === id)!.maxCoins)
     }
     await w.find('[data-test="machine"]').setValue('diamond-doubler')
-    expect(w.find('[data-test="bet"]').attributes('disabled')).toBeUndefined()
+    expect(w.find('[data-test="bet"]').exists()).toBe(true)
   })
 
   it('caps spin cap and sessions so a typo cannot exhaust memory', async () => {
@@ -97,7 +97,7 @@ describe('LabForm', () => {
     for (const bad of ['not json', '{"machineId":"no-such-machine"}', '{"machineId":"sevens-ablaze","spinCap":-5,"sessions":"x","bankrollDollars":null,"bet":99}']) {
       localStorage.setItem('slots-sim-lab-settings', bad)
       const w = open()
-      expect([value(w, 'bankroll'), value(w, 'cap'), value(w, 'sessions')], bad).toEqual(['50', '500', '10000'])
+      expect([value(w, 'bankroll'), value(w, 'cap'), value(w, 'sessions')], bad).toEqual(['50', '500', '1000'])
       expect(Number(value(w, 'bet')), bad).toBe(FLOOR.find(m => m.id === value(w, 'machine'))!.maxCoins)
     }
   })
@@ -110,12 +110,6 @@ describe('LabForm', () => {
     expect(new Set(seeds).size).toBe(seeds.length)
   })
 
-  it('spells out sessions times spin cap', async () => {
-    const w = open()
-    await w.find('[data-test="cap"]').setValue('5000')
-    expect(w.get('[data-test="lab-cap-help"]').text().replace(/\s+/g, ' ')).toContain('10,000 sessions × up to 5,000 spins = at most 50,000,000 spins.')
-  })
-
   it('sends a second machine the same money and limits, and remembers it', async () => {
     const w = open()
     await w.find('[data-test="machine"]').setValue('big-lulu')
@@ -125,7 +119,7 @@ describe('LabForm', () => {
     expect(w.emitted('run')!.at(-1)![1]).toBeNull()
 
     await w.find('[data-test="compare"]').setValue('thunderhoof')
-    expect(w.find('[data-test="compare-bet"]').attributes('disabled')).toBeDefined()
+    expect(w.find('[data-test="compare-bet"]').exists()).toBe(false) // it only takes one bet
     await w.find('[data-test="run"]').trigger('click')
     const [a, b] = w.emitted('run')!.at(-1) as [SimRunParams, SimRunParams]
     expect([a.machineId, a.startCredits, a.bet]).toEqual(['big-lulu', 100, 1]) // $10 coins

@@ -26,13 +26,13 @@ const note = computed(() => hist.value.beyond === undefined
   ? undefined
   : `The last bar is everyone whose worst slide was ${view.value.bars.at(-1)!.range}. The biggest was ${view.value.money(hist.value.beyond)}.`)
 const summary = computed(() =>
-  `Distribution of the worst peak-to-trough dip each of ${props.result.sessions} sessions suffered.`
+  `How far each of ${props.result.sessions} players fell from their best moment.`
 )
 </script>
 
 <template>
   <ChartFrame
-    title="Max drawdown"
+    title="The worst losing stretch"
     :summary="summary"
     :help="chartHelp('drawdown', result)"
     :x="view.x('Size of the worst slide')"
