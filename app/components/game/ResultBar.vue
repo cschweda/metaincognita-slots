@@ -30,7 +30,7 @@ const held = ref<{ out: SpinOutcome, series: SeriesPoint[], credits: number, cen
 watch(
   [() => store.spinning, () => store.lastOutcome],
   () => {
-    if (store.spinning) return // reels still turning: keep holding the old result
+    if (store.spinning || store.demo !== null) return // reels still turning, or not your spin: keep the old result
     const out = store.lastOutcome
     held.value = out !== null && out.machineId === store.currentMachineId
       ? {

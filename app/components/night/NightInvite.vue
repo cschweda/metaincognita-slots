@@ -27,7 +27,7 @@ const goal = ref<Goal | null>(DEFAULT_GOAL)
         Have a night out. Wander wherever you like until midnight. When the money's gone, it's gone: there's no cash machine. At the end you get a postcard of your night.
       </p>
       <NightGoals v-model="goal" />
-      <p v-if="store.phase === 'playing'">
+      <p v-if="store.phase === 'playing' && store.bankrollCents > 0">
         Your usual {{ formatCents(store.bankrollCents) }} waits for you, untouched.
       </p>
       <button

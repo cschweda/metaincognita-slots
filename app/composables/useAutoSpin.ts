@@ -36,7 +36,7 @@ export function useAutoSpin() {
   /** Stock Rush's reels are stopped by hand, and Temple of Gold costs nothing. */
   const canAuto = computed(() => {
     const d = store.currentDef
-    return d !== null && step.value === null && d.family !== 'pachislo' && d.family !== 'blackjack-reel' && d.family !== 'lock-reel' && !isFreePlay(d)
+    return d !== null && store.demo === null && step.value === null && d.family !== 'pachislo' && d.family !== 'blackjack-reel' && d.family !== 'lock-reel' && !isFreePlay(d)
   })
   /** Ask the panel to come into view. */
   function show(): void {
@@ -55,7 +55,10 @@ export function useAutoRun() {
   let timed = 0
   let timedMs = 0
 
-  const betCents = computed(() => store.currentBet * (store.currentDef?.denominationCents ?? 0))
+  /** the bet this run was played at; the meter describes that, whatever you set since */
+  const runCoins = ref(store.currentBet)
+  const coins = computed(() => from.value === null ? store.currentBet : runCoins.value)
+  const betCents = computed(() => coins.value * (store.currentDef?.denominationCents ?? 0))
   const rows = computed(() => from.value === null ? [] : store.history.filter(r => r.id >= from.value! && r.machineId === store.currentMachineId))
   const inCents = computed(() => rows.value.reduce((a, r) => a + r.coinsInCents, 0))
   /** what has been paid so far, without giving away a spin that is still turning */
@@ -82,9 +85,10 @@ export function useAutoRun() {
   }
   const played = (): string => `${done.value} ${done.value === 1 ? 'spin' : 'spins'}`
   function start(): void {
-    if (autoRunning.value || store.spinning) return
+    if (autoRunning.value || store.spinning || store.demo !== null) return
     reset()
     from.value = store.nextRecordId
+    runCoins.value = store.currentBet
     autoRunning.value = true
     next()
   }
@@ -141,5 +145,5 @@ export function useAutoRun() {
   reset()
   onBeforeUnmount(reset)
 
-  return { total, limitBets, note, paused, pace, running: autoRunning, started: computed(() => from.value !== null), betCents, inCents, outCents, left, start, stop, reset }
+  return { total, limitBets, note, paused, pace, running: autoRunning, started: computed(() => from.value !== null), coins, betCents, inCents, outCents, left, start, stop, reset }
 }

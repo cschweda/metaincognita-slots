@@ -6,12 +6,12 @@ import type { Answers } from '~/utils/trophies'
 export interface Keepsakes { stamps: string[], lessons: string[], earned: string[], answers: Answers, postcards: Postcard[] }
 
 const APP = 'metaincognita-slots'
-/** Far more than a thousand postcards take. */
-export const BIGGEST_FILE = 5_000_000
+/** Far more than a browser's storage can hold, so any copy saved here can be loaded again. */
+export const BIGGEST_FILE = 20_000_000
 
 export function keepsakesText(k: Keepsakes, now = new Date()): string {
   const { stamps, lessons, earned, answers, postcards } = k
-  return JSON.stringify({ app: APP, version: 1, saved: now.toISOString(), stamps, lessons, earned, answers, postcards }, null, 1)
+  return JSON.stringify({ app: APP, version: 1, saved: now.toISOString(), stamps, lessons, earned, answers, postcards })
 }
 
 /** What the file holds, still to be checked piece by piece; null when it isn't one of ours. */

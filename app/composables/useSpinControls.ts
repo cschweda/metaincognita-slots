@@ -15,6 +15,7 @@ export function useSpinControls() {
   })
   const canSpin = computed(() => {
     const d = store.currentDef
+    if (store.demo !== null) return !store.spinning && !store.demo.done
     return d !== null && !store.spinning && !store.nightClosed && costCredits.value * d.denominationCents <= store.bankrollCents
   })
   const inFeature = computed(() => {

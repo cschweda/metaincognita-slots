@@ -9,7 +9,7 @@ import { formatCents, formatSignedCents } from '~/utils/format'
 import { nextFeatured } from '~/utils/featured'
 import { saveSessionFile } from '~/utils/sessionFile'
 
-withDefaults(defineProps<{ /** icon only on phones: for the crowded top bar */ compact?: boolean }>(), { compact: false })
+withDefaults(defineProps<{ /** icon only on phones: for the crowded top bar */ compact?: boolean, /** when the money is gone: the thing to press */ big?: boolean }>(), { compact: false, big: false })
 
 const store = useSlotsStore()
 const open = ref(false)
@@ -39,9 +39,9 @@ async function startOver(): Promise<void> {
     class="inline-flex"
   >
     <UButton
-      color="neutral"
-      variant="ghost"
-      size="xs"
+      :color="big ? 'primary' : 'neutral'"
+      :variant="big ? 'solid' : 'ghost'"
+      :size="big ? 'xl' : 'xs'"
       icon="i-lucide-rotate-ccw"
       aria-haspopup="dialog"
       aria-label="Start over"

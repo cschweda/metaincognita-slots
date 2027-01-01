@@ -48,7 +48,7 @@ onMounted(async () => {
         <p>
           Bet 25 credits, win 14 back. The lights flash, the chimes ring, the counter
           climbs — and you just lost 11 credits. That is a
-          <strong>loss disguised as a win</strong> (the industry's own term is LDW),
+          <strong>loss disguised as a win</strong> (researchers call it an LDW),
           and it is the single most effective trick on a modern multi-line floor:
           celebrate <em>every</em> pay, whatever it cost, and the session
           <em>feels</em> like winning while the balance walks downhill.

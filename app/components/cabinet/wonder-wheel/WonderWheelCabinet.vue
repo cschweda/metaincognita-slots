@@ -138,6 +138,7 @@ const message = computed(() => {
   let text = out === null ? '' : cabinetMessage(out)
   if (prize !== null) text = `The wheel pays ${formatCredits(prize.credits)}. That turn was free.`
   else if (heldIs('wheel-wasted')) text = `WHEEL landed, but only a ${def.value?.maxCoins}-coin bet turns it. ${text}`
+  if (store.demo !== null) return text || 'Watch this…'
   if (!canSpin.value) return `${text} ${stuck.value}`.trim()
   return text || 'Press SPIN or the space bar'
 })

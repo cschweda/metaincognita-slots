@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { followOtherTab } from '~/composables/useNight'
 import { useTour } from '~/composables/useTour'
 import { useSlotsStore } from '~/stores/slots'
 import { TROPHY_KEY, useTrophyStore } from '~/stores/trophies'
@@ -28,7 +29,7 @@ const { step: tourStep } = useTour()
 function onScroll(): void {
   const el = mainEl.value
   if (el === null || el.scrollTop <= 0) return
-  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) trophies.read(route.path)
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) trophies.read(path.value)
 }
 
 // Mirror the store's announcement into a local ref, clearing it first so the
@@ -52,6 +53,7 @@ const LISTEN = { capture: true, passive: true }
 const onHide = (): void => setPageHidden(document.hidden)
 const onStorage = (e: StorageEvent): void => {
   if (e.key === TROPHY_KEY || e.key === null) trophies.reload()
+  if (e.newValue === null) void followOtherTab(e.key, path.value)
 }
 onMounted(() => {
   window.addEventListener('storage', onStorage)
@@ -110,7 +112,7 @@ const navItems = [
       </div>
       <div class="flex items-center gap-3">
         <!-- each machine has its own big switches -->
-        <template v-if="route.path !== '/game'">
+        <template v-if="path !== '/game'">
           <AppSoundToggle :tight="!onFloor" />
           <AppSoundToggle
             v-if="onFloor || ['/trophies', '/back-room', '/night'].includes(path)"
@@ -129,7 +131,7 @@ const navItems = [
         </div>
         <!-- the floor and History show their own, with more room -->
         <AppStartOver
-          v-if="!onFloor && route.path !== '/history'"
+          v-if="!onFloor && path !== '/history'"
           compact
         />
       </div>

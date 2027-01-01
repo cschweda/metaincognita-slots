@@ -5,6 +5,7 @@ import { useExactRtp } from '~/composables/useExactRtp'
 import { intelFromReport } from '~/utils/floorIntel'
 import { isFreePlay } from '~/utils/freePlay'
 import { payTag } from '~/utils/payTag'
+import { spinPrice } from '~/utils/spinPrice'
 import { formatCents, formatOdds, formatPercent } from '~/utils/format'
 import type { MachineDef } from '~/engine'
 import { FLOOR_ART } from './floorArt'
@@ -87,7 +88,7 @@ function play() {
     />
     <span class="mc-deck">
       <span class="mc-facts">
-        <span>{{ familyLabel }} · {{ formatCents(def.denominationCents) }}/credit</span>
+        <span>{{ familyLabel }} · {{ spinPrice(def) }}</span>
         <span :data-test="`paytag-${def.id}`">{{ tag }}</span>
       </span>
       <span class="mc-row">

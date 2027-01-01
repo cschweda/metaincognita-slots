@@ -22,7 +22,7 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
       'Pays back 92.49% over time at 3 coins, only 70.53% below that'
     ],
     playLabel: 'Play Wonder Wheel',
-    meta: '$0.25/credit'
+    meta: '25¢ to 75¢ a spin'
   },
   'temple-of-gold': {
     title: 'TEMPLE OF GOLD',
@@ -34,7 +34,7 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
       'Honest ledger · ~91% RTP shown, taken from no one'
     ],
     playLabel: 'Play Temple of Gold',
-    meta: '$0.01/credit · free play · the honest machine'
+    meta: 'Free play'
   },
   'thunderhoof': {
     title: 'THUNDERHOOF',
@@ -125,9 +125,9 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
     tagline: 'Storm orbs lock where they land, and the vault shakes harder with every one.',
     facts: [
       'Six orbs start the bonus: about 1 spin in 123',
-      'Every new orb gives you three more tries',
+      'Every new orb puts you back to three tries',
       'Fill all 15 spaces for the Grand: about 1 spin in 5,138',
-      'Pays back 90.29% over time'
+      'Pays back 90.29% with the jackpot at its starting value'
     ],
     playLabel: 'Play Thunder Vault',
     meta: '25¢ a spin'
@@ -139,7 +139,7 @@ export const FEATURED_COPY: Record<string, FeaturedCopy> = {
       'Six rubies start the bonus: about 1 spin in 123',
       'The Gargoyle\'s Eye multiplies everything you collect',
       'Fill all 15 perches for the Grand: about 1 spin in 5,138',
-      'Pays back 90.08% over time'
+      'Pays back 90.08% with the jackpot at its starting value'
     ],
     playLabel: 'Play Ruby of Gargoyle',
     meta: '25¢ a spin'

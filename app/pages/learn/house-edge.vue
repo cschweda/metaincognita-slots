@@ -42,7 +42,11 @@ const avgEdge = computed(() => rows.value.length === 0
           Every machine pays back a little less than it takes — over millions of spins. The gap is the
           <strong>house edge</strong>: <code>house edge = 1 − RTP</code>, where RTP is the long-run return
           to player. A 5% edge means that, on average, every $100 wagered returns $95. You rarely feel it
-          spin to spin, because variance is loud and the edge is quiet — which is exactly the point.
+          spin to spin, because luck is loud and the edge is quiet — which is exactly the point.
+        </p>
+        <p>
+          Some machines have a jackpot that grows with every bet. Here they are figured at its starting
+          size. As it grows the payback rises a little, but the odds of winning it don't change.
         </p>
       </template>
       <LearnDisclosure label="Show the math — every machine on the floor">

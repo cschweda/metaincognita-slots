@@ -39,7 +39,7 @@ describe('casino floor', () => {
     vi.stubGlobal('navigateTo', go)
     const def = FLOOR.find(d => d.id === 'thunder-vault')!
     const w = mount(MachineCard, { props: { def } })
-    for (const t of ['Thunder Vault', '$0.01/credit', '25 LINES', 'Jackpot', '$50', 'Play']) expect(w.text()).toContain(t)
+    for (const t of ['Thunder Vault', '25¢ a spin', '25 LINES', 'Jackpot', '$50', 'Play']) expect(w.text()).toContain(t)
     expect(w.find('.ms').attributes('aria-hidden')).toBe('true')
     await w.find('button').trigger('click')
     expect(useSlotsStore().currentMachineId).toBe('thunder-vault')

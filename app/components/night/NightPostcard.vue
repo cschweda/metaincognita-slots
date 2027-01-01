@@ -18,8 +18,11 @@ const net = computed(() => props.card.netCents)
 const headline = computed(() => net.value > 0 ? `You went home ${formatCents(net.value)} ahead` : net.value < 0 ? `The night cost you ${formatCents(-net.value)}` : 'You broke even')
 const date = computed(() => new Date(props.card.id).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))
 const places = computed(() => [...new Set(props.card.stops.map(s => s.id))])
-/** Steady to the nearest dollar: an average, not a bill. */
-const average = computed(() => props.card.averageCents === null ? null : Math.round(props.card.averageCents / 100) * 100)
+/** Steady to the nearest dollar, an average and not a bill; to the cent when it's small. */
+const average = computed(() => {
+  const c = props.card.averageCents
+  return c === null ? null : c < 1000 ? Math.round(c) : Math.round(c / 100) * 100
+})
 const madeIt = computed(() => props.card.goalCents !== null && net.value + PURSE_CENTS >= props.card.goalCents)
 const crowd = computed(() => props.card.crowd)
 const skewed = computed(() => crowd.value !== null && average.value !== null && average.value > 0 && crowd.value.medianCents < -average.value * 1.3)
@@ -57,7 +60,10 @@ const even = computed(() => crowd.value === null ? 0 : -crowd.value.from / crowd
           data-test="postcard-goal"
         >
           <b>Your goal was {{ formatCents(card.goalCents) }}.</b> {{ madeIt ? 'You made it!' : 'Not this time.' }}
-          <template v-if="crowd?.made !== undefined">
+          <template v-if="crowd?.reached !== undefined">
+            Of 1,000 other people, {{ crowd.reached }} had that much at some point in the night.
+          </template>
+          <template v-else-if="crowd?.made !== undefined">
             Of 1,000 other people, {{ crowd.made }} went home with that much.
           </template>
         </p>
@@ -96,7 +102,7 @@ const even = computed(() => crowd.value === null ? 0 : -crowd.value.from / crowd
         </p>
         <template v-else>
           <p data-test="postcard-crowd">
-            <b>{{ crowd.ahead }} went home ahead.</b> The one in the middle {{ middle }}. You did better than {{ crowd.beaten }} of them.
+            <b>{{ crowd.ahead }} went home ahead.</b> The one in the middle {{ middle }}. You did better than {{ crowd.beaten }} of them{{ madeIt ? ', but you left while you were ahead and they played on' : '' }}.
           </p>
           <div
             class="hist"
@@ -127,7 +133,7 @@ const even = computed(() => crowd.value === null ? 0 : -crowd.value.from / crowd
             >{{ formatCents((crowd.from + crowd.bars.length - 1) * crowd.stepCents) }} or more</span>
           </div>
           <p class="key">
-            <span><i />went home behind</span><span><i class="is-up" />went home ahead</span>
+            <span><i />went home behind</span><span><i class="is-up" />went home even or ahead</span>
           </p>
           <p class="fine">
             Each bar counts the people whose night ended at that amount; the taller the bar, the more of them. They made the same stops with the same bets, for as long as their $200 lasted. Only the luck was different.

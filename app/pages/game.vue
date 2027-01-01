@@ -9,6 +9,7 @@ import { useTour } from '~/composables/useTour'
 import { beginVisit, endVisit } from '~/composables/useVisit'
 import { unlockAudio } from '~/utils/audio'
 import { isFreePlay } from '~/utils/freePlay'
+import AppBroke from '~/components/AppBroke.vue'
 import NightBar from '~/components/night/NightBar.vue'
 import { cabinetFor } from '~/components/cabinet/registry'
 
@@ -32,7 +33,6 @@ function onKeydown(e: KeyboardEvent) {
     if (!e.repeat) theater.peekPress()
     return
   }
-  if (e.repeat) return
   const isSpace = e.code === 'Space'
   const isEnter = e.code === 'Enter'
   if (!isSpace && !isEnter) return
@@ -41,6 +41,10 @@ function onKeydown(e: KeyboardEvent) {
   if (target !== null && (['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'A', 'SUMMARY'].includes(target.tagName) || target.isContentEditable)) return
   // Never spin (and debit) behind an open dialog such as the PAR sheet.
   if (typeof document !== 'undefined' && document.querySelector('[role="dialog"][data-state="open"]') !== null) return
+  if (e.repeat) { // held down: no more spins, and no scrolling the machine away either
+    if (isSpace) e.preventDefault()
+    return
+  }
   if (store.currentDef?.family === 'pachislo') return // pachislo spins via its own controls
   if (store.currentDef?.family === 'cascade') return // cascade spins via its own cabinet
   if (store.currentDef?.family === 'blackjack-reel') {
@@ -73,7 +77,7 @@ onMounted(() => {
   // keeps its own state, so nothing in progress there is lost.
   if (wanted !== null && wanted !== store.currentMachineId) {
     try {
-      store.selectMachine(wanted)
+      store.enterMachine(wanted) // opens a session for someone who came straight from a link
     } catch {
       if (store.currentMachineId === null) {
         navigateTo('/')
@@ -82,8 +86,7 @@ onMounted(() => {
     }
   }
   // Free play is a walk-up machine: playable without a started session. Betting
-  // machines still require one — but the floor now opens it for you on entry, so
-  // this guard only catches a deep link straight to /game with no session.
+  // machines need one. Only /game with no machine and no session gets this far.
   const def = store.currentDef
   const freePlay = def !== null && isFreePlay(def)
   if (!freePlay && (store.phase !== 'playing' || store.currentMachineId === null)) navigateTo('/')
@@ -177,13 +180,16 @@ onUnmounted(() => {
     >
       <NightBar />
     </div>
+    <AppBroke class="own-cab-broke" />
     <div class="own-cab-bar own-cab-tools">
-      <GameCabinetToolbar />
+      <GameCabinetToolbar v-show="store.demo === null" />
+      <GameBonusDemo />
     </div>
     <GameTheaterStage :narrow="false">
+      <!-- a demonstration gets a cabinet of its own, so yours comes back as you left it -->
       <component
         :is="cabinet.component"
-        :key="store.currentMachineId ?? ''"
+        :key="`${store.currentMachineId}${store.demo === null ? '' : ' demo'}`"
       />
     </GameTheaterStage>
     <GameSoundSwitches class="own-cab-sound" />
@@ -285,9 +291,11 @@ onUnmounted(() => {
 @media (min-width: 1200px) { /* beside the logo, where the scene has room */
   .own-cab-sound { position: absolute; left: 14px; top: 10px; flex-direction: column; align-items: flex-start; padding: 0; }
   .is-night > .own-cab-sound { top: 90px; } /* below the night's clock */
+  .own-cab-broke ~ .own-cab-sound { position: relative; left: auto; top: auto; flex-direction: row; padding: 14px 14px 0; } /* under the machine instead */
 }
 .own-cab-free { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; padding: 14px 14px 0; }
 .own-cab-bar { padding: 8px 14px; }
+.own-cab-broke { position: relative; z-index: 1; max-width: 1252px; margin: 10px auto 0; }
 .own-cab-bar + .own-cab-tools { padding-top: 0; }
 /* a night on a phone: the tools wait below the machine, so Spin stays on the screen */
 @media (max-width: 520px) {

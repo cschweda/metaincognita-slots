@@ -104,12 +104,12 @@ export const MACHINE_STORIES: Readonly<Record<string, MachineStory>> = {
   },
   'series-e-3line': {
     era: 'electric',
-    roots: 'It is a copy of a real Bally dollar machine, model E-1202, worked out from Bally\'s own parts catalog. By the end of the 1960s Bally had built most of the world\'s slot machines.',
+    roots: 'It is modeled on a real Bally dollar machine, the E-1202. The reels, lines and cabinet follow Bally\'s own parts catalog. Where the symbols sit and what they pay are our own design. By the end of the 1960s Bally was selling most of the world\'s new slot machines, by its own count.',
     changed: 'Series E put a small computer inside a mechanical machine. The reels still stop where they stop, with 22 honest positions each. The computer only reads them and pays.'
   },
   'series-e-multiplier': {
     era: 'electric',
-    roots: 'It is a copy of a real Bally dollar machine, model E-1203, from the same family as the 3-Line, worked out from Bally\'s own parts catalog.',
+    roots: 'It is modeled on a real Bally dollar machine, the E-1203, from the same family as the 3-Line. The reels and cabinet follow Bally\'s own parts catalog. Where the symbols sit and what they pay are our own design.',
     changed: 'It pays more for each extra coin and saves the jackpot for the third. That simple nudge to bet the most is still on casino floors today.'
   }
 }

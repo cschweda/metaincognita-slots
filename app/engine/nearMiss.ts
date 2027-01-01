@@ -73,6 +73,8 @@ function stepperCallouts(def: StepperMachineDef | WheelMachineDef, out: SpinOutc
 function ballyCallouts(def: MachineDef & { family: 'bally-em' }, out: SpinOutcome): NearMissCallout[] {
   const jackpotSymbol = def.paytable[0]?.symbol
   if (jackpotSymbol === undefined) return []
+  const paysOnIt = new Set(def.paytable.filter(e => e.symbol === jackpotSymbol).map(e => e.id))
+  if (out.wins.some(w => paysOnIt.has(w.entryId))) return [] // it just paid: it meant plenty
   const label = def.symbols[jackpotSymbol]?.label ?? jackpotSymbol
   // more reels show one by sheer luck, so a long row takes two to be worth a word
   const onLine = out.grid.filter(col => col[1] === jackpotSymbol).length

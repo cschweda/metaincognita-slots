@@ -6,9 +6,10 @@ import { formatCentsExact, formatCredits } from '~/utils/format'
  * The spoken/live-region narration for one outcome — honest by design (a win
  * under the bet is announced as a net loss). Pure text: the store passes its
  * current bankrollCents so the balance can be spoken.
+ * Without one (a demonstration) no balance is spoken.
  */
-export function describeOutcome(def: MachineDef, out: SpinOutcome, bankrollCents: number): string {
-  if (def.family === 'lock-reel') {
+export function describeOutcome(def: MachineDef, out: SpinOutcome, bankrollCents: number | null): string {
+  if (bankrollCents !== null && def.family === 'lock-reel') {
     // Spoken at resolve: the GRAND (grid fill) flag, then the collect, then
     // the banked dollars + balance. A bonus TRIGGER would carry no collect
     // (it pays at the bonus's own resolve), so a 0-payout outcome just reports
@@ -29,7 +30,7 @@ export function describeOutcome(def: MachineDef, out: SpinOutcome, bankrollCents
     parts.push(`Balance ${formatCredits(Math.floor(bankrollCents / def.denominationCents))} credits.`)
     return parts.join(' ')
   }
-  if (def.family === 'blackjack-reel') {
+  if (bankrollCents !== null && def.family === 'blackjack-reel') {
     const dollars = (credits: number): string => formatCentsExact(credits * def.denominationCents)
     for (const e of out.featureEvents) {
       if (e.type === 'crash') return `Flamed out on reel ${e.reel + 1} at ×${e.multiplier.toFixed(2)} — lost the bet. Balance ${formatCentsExact(bankrollCents)}.`
@@ -79,6 +80,6 @@ export function describeOutcome(def: MachineDef, out: SpinOutcome, bankrollCents
   for (const p of out.progressiveEvents) {
     parts.push(`PROGRESSIVE: ${formatCredits(p.amountCredits)} credits!`)
   }
-  parts.push(`Balance ${formatCredits(Math.floor(bankrollCents / def.denominationCents))} credits.`)
+  if (bankrollCents !== null) parts.push(`Balance ${formatCredits(Math.floor(bankrollCents / def.denominationCents))} credits.`)
   return parts.join(' ')
 }
