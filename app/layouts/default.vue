@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
 
 const navItems = [
   { to: '/', icon: 'i-lucide-store', label: 'Floor' },
-  { to: '/sim-lab', icon: 'i-lucide-flask-conical', label: 'Sim Lab' },
+  { to: '/sim-lab', icon: 'i-lucide-users', label: 'Count room' },
   { to: '/learn', icon: 'i-lucide-book-open', label: 'Learn' },
   { to: '/learn/glossary', icon: 'i-lucide-book-a', label: 'Glossary' },
   { to: '/history', icon: 'i-lucide-scroll-text', label: 'History' },

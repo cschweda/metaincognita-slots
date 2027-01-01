@@ -23,13 +23,13 @@ const cells = computed(() => {
   if (m === null) return []
   const end = m.capExpectedEndCents
   return [
-    { label: props.def?.family === 'pachislo' ? 'Per paid game, on average' : 'Per spin', value: `${formatCentsExact(m.perSpinCostCents)} in · ${formatCentsExact(m.perSpinLossCents)} kept by the house`, gloss: 'Bet size, and the house edge\'s expected toll on each spin' },
-    { label: 'If every spin plays', value: `${formatCents(m.capCoinInCents)} wagered · expect to lose ${formatCents(m.capExpectedLossCents)}`, gloss: 'Coin-in and expected loss over the full spin cap, before variance has its say' },
+    { label: props.def?.family === 'pachislo' ? 'Per paid game, on average' : 'Per spin', value: `${formatCentsExact(m.perSpinCostCents)} in · ${formatCentsExact(m.perSpinLossCents)} kept by the house`, gloss: 'What a spin costs, and the casino\'s slice of it' },
+    { label: 'If you play every spin', value: `${formatCents(m.capCoinInCents)} bet · about ${formatCents(m.capExpectedLossCents)} lost`, gloss: 'Everything you would bet over all your spins, and the casino\'s slice of it' },
     end >= 0
-      ? { label: 'Expected end (model)', value: formatCents(end), gloss: 'Starting bankroll minus the expected loss, if no bust cuts the session short' }
-      : { label: 'Expectation busts you first', value: m.expectationBustSpins === null ? '—' : `~${spins(m.expectationBustSpins)}`, gloss: 'At pure expectation the bankroll hits $0 before the spin cap' },
-    { label: 'Typical swing from luck', value: `±${formatCents(m.sessionSigmaCents)}`, gloss: 'One standard deviation of a session\'s ending bankroll — how loudly variance talks over the edge' },
-    { label: 'Edge outgrows luck after', value: m.n0Spins === null ? 'never (no edge)' : `~${spins(m.n0Spins)}`, gloss: 'Spins until the expected loss exceeds one standard deviation of luck — before this, variance dominates' }
+      ? { label: 'You\'d leave with, on average', value: formatCents(end), gloss: 'The money you brought, minus the casino\'s slice, if you never run out' }
+      : { label: 'The money runs out first, on average', value: m.expectationBustSpins === null ? '—' : `~${spins(m.expectationBustSpins)}`, gloss: 'The casino\'s slice alone uses up your money before the spins are done' },
+    { label: 'Luck usually moves that by', value: `±${formatCents(m.sessionSigmaCents)}`, gloss: 'One standard deviation: about two visits in three end within this much of the average' },
+    { label: 'The casino\'s slice outweighs luck after', value: m.n0Spins === null ? 'never: this one pays back more than it takes' : `~${spins(m.n0Spins)}`, gloss: 'Before this many spins, luck usually matters more. After it, the slice does.' }
   ]
 })
 
@@ -61,15 +61,14 @@ const reconcile = computed(() => {
   <section class="rounded-xl bg-neutral-900/70 border border-neutral-800 p-4 space-y-3">
     <div class="flex items-baseline gap-2">
       <h2 class="text-sm font-bold text-neutral-100">
-        The math, before you spin{{ def === null ? '' : `: ${def.name}` }}
+        What the math expects{{ def === null ? '' : ` on ${def.name}` }}
       </h2>
-      <span class="text-[10px] uppercase tracking-widest text-amber-400/80 border border-amber-500/30 rounded px-1.5 py-0.5">model</span>
     </div>
     <p
       v-if="model === null"
       class="text-xs text-neutral-400"
     >
-      Computing this machine's exact math…
+      Working it out…
     </p>
     <div
       v-else
@@ -82,7 +81,7 @@ const reconcile = computed(() => {
         :title="c.gloss"
         class="space-y-0.5"
       >
-        <div class="text-[10px] uppercase tracking-widest text-neutral-400">
+        <div class="text-xs text-neutral-400">
           {{ c.label }}
         </div>
         <div class="text-sm font-mono text-neutral-200">
@@ -95,22 +94,19 @@ const reconcile = computed(() => {
       data-test="lab-reconcile"
       class="text-xs text-neutral-400"
     >
-      Your run on {{ reconcile.machine }}: a session bet
-      <span class="font-mono text-neutral-200">{{ reconcile.bet }}</span> on average (going bust
-      ends the betting early). At a {{ reconcile.edge }} edge that should leave
-      <span class="font-mono text-amber-300">{{ reconcile.expected }}</span>. The measured average
-      was <span class="font-mono text-neutral-200">{{ reconcile.measured }}</span>,
-      {{ reconcile.gap }}. With {{ reconcile.sessions }} sessions, luck alone usually moves it by up
+      Your run on {{ reconcile.machine }}: each person bet
+      <span class="font-mono text-neutral-200">{{ reconcile.bet }}</span> on average (running out of money ends the betting early). The machine keeps {{ reconcile.edge }} of every bet, so they should have left with
+      <span class="font-mono text-amber-300">{{ reconcile.expected }}</span>. Really, they left with <span class="font-mono text-neutral-200">{{ reconcile.measured }}</span>,
+      {{ reconcile.gap }}. With {{ reconcile.sessions }} people, luck alone usually moves it by up
       to {{ reconcile.luck }} either way{{ reconcile.beyond }}
     </p>
     <p
       v-if="def !== null && def.family === 'pachislo'"
       class="text-xs text-neutral-400"
     >
-      Volatility figure is the attribution model at the default operator setting. A stock machine
-      also holds won bonuses back: a session that ends with flags still in stock walks away from
-      them, so short sessions measure well below the long-run RTP (roughly 84% over 400 games
-      against 91.5%). That gap is abandoned stock, not luck.
+      Stock Rush can hold a bonus back until you land it. People who leave first walk away from it,
+      so short visits get back less than the long run does: about 84% over 400 games, against
+      91.5%. That gap is prizes left behind, not bad luck.
     </p>
   </section>
 </template>

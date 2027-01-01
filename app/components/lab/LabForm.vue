@@ -8,7 +8,7 @@ import { cryptoSeed } from '~/engine/rng'
 import { requiredBet } from '~/utils/floorIntel'
 import { MAX_SESSIONS, MAX_SPIN_CAP, clampInt, headlineBet, loadLabConfig, saveLabConfig } from '~/utils/labConfig'
 
-defineProps<{ running: boolean }>()
+defineProps<{ running: boolean, /** too many spins to play without asking */ big?: boolean }>()
 const emit = defineEmits<{
   /** the second one is the machine to compare with, when there is one */
   run: [SimRunParams, SimRunParams | null]
@@ -43,11 +43,10 @@ watch(compareId, () => {
   if (rival.value !== null) compareBet.value = headlineBet(rival.value)
 })
 
-const warn = computed(() => sessions.value > 50_000)
-
 const cap = computed(() => clampInt(spinCap.value, MAX_SPIN_CAP))
 const runs = computed(() => clampInt(sessions.value, MAX_SESSIONS))
-const whole = (n: number): string => n.toLocaleString('en-US')
+/** room for the number being typed */
+const wide = (n: unknown): { width: string } => ({ width: `${Math.max(2, String(n).length) + 3.2}ch` })
 
 function paramsFor(machine: MachineDef, coins: number): SimRunParams {
   const startCredits = Math.max(1, Math.round((bankrollDollars.value * 100) / machine.denominationCents))
@@ -86,18 +85,25 @@ watch([machineId, bankrollDollars, bet, spinCap, sessions, compareId, compareBet
 </script>
 
 <template>
-  <div class="rounded-xl bg-neutral-900/70 border border-neutral-800 p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
-    <label
-      for="lab-machine"
-      class="text-xs text-neutral-400 col-span-2 sm:col-span-1"
-    >
-      Machine
-      <select
+  <div class="ask">
+    <p>
+      Send <input
+        id="lab-sessions"
+        v-model.number="sessions"
+        data-test="sessions"
+        name="sessions"
+        type="number"
+        min="1"
+        :max="MAX_SESSIONS"
+        :style="wide(sessions)"
+        aria-label="How many people"
+      >
+      {{ runs === 1 ? 'person' : 'people' }} to <select
         id="lab-machine"
         v-model="machineId"
         data-test="machine"
         name="machine"
-        class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm text-neutral-200"
+        aria-label="Machine"
       >
         <option
           v-for="m in FLOOR"
@@ -107,46 +113,17 @@ watch([machineId, bankrollDollars, bet, spinCap, sessions, compareId, compareBet
           {{ m.name }}
         </option>
       </select>
-    </label>
-    <label
-      for="lab-bankroll"
-      class="text-xs text-neutral-400"
-    >
-      Bankroll ($)
-      <input
+      with <span class="money">$<input
         id="lab-bankroll"
         v-model.number="bankrollDollars"
         data-test="bankroll"
         name="bankroll"
         type="number"
         min="1"
-        class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm font-mono text-neutral-200"
-      >
-    </label>
-    <label
-      for="lab-bet"
-      class="text-xs text-neutral-400"
-    >
-      Bet (coins){{ lockedBet !== null ? ' · fixed' : '' }}
-      <input
-        id="lab-bet"
-        v-model.number="bet"
-        data-test="bet"
-        name="bet"
-        type="number"
-        min="1"
-        :max="def.maxCoins"
-        :disabled="lockedBet !== null"
-        :title="lockedBet !== null ? `This machine only takes its full ${lockedBet}-coin bet` : undefined"
-        class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm font-mono text-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-    </label>
-    <label
-      for="lab-cap"
-      class="text-xs text-neutral-400"
-    >
-      Spin cap per session
-      <input
+        :style="wide(bankrollDollars)"
+        aria-label="Dollars each"
+      ></span> each
+      for up to <input
         id="lab-cap"
         v-model.number="spinCap"
         data-test="cap"
@@ -154,90 +131,77 @@ watch([machineId, bankrollDollars, bet, spinCap, sessions, compareId, compareBet
         type="number"
         min="1"
         :max="MAX_SPIN_CAP"
-        class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm font-mono text-neutral-200"
-      >
-    </label>
-    <label
-      for="lab-sessions"
-      class="text-xs text-neutral-400"
-    >
-      Sessions
-      <input
-        id="lab-sessions"
-        v-model.number="sessions"
-        data-test="sessions"
-        name="sessions"
-        type="number"
-        min="1"
-        :max="MAX_SESSIONS"
-        class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm font-mono text-neutral-200"
-      >
-    </label>
-    <label
-      for="lab-compare"
-      class="text-xs text-neutral-400"
-      :class="rival === null ? 'col-span-2' : ''"
-    >
-      Compare with
-      <select
+        :style="wide(spinCap)"
+        aria-label="Most spins each"
+      > spins{{ lockedBet === null ? ', betting' : '.' }}
+      <template v-if="lockedBet === null">
+        <input
+          id="lab-bet"
+          v-model.number="bet"
+          data-test="bet"
+          name="bet"
+          type="number"
+          min="1"
+          :max="def.maxCoins"
+          :style="wide(bet)"
+          aria-label="Coins a spin"
+        > {{ bet === 1 ? 'coin' : 'coins' }} a spin.
+      </template>
+      Beside them, <select
         id="lab-compare"
         v-model="compareId"
         data-test="compare"
         name="compare"
-        class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm text-neutral-200"
+        aria-label="Second machine"
       >
         <option value="">
-          No second machine
-        </option>
-        <option
+          nobody else
+        </option><option
           v-for="m in FLOOR.filter(x => x.id !== machineId)"
           :key="m.id"
           :value="m.id"
         >
           {{ m.name }}
         </option>
-      </select>
-    </label>
-    <label
-      v-if="rival !== null"
-      for="lab-compare-bet"
-      class="text-xs text-neutral-400"
-    >
-      Its bet (coins){{ rivalLockedBet !== null ? ' · fixed' : '' }}
-      <input
-        id="lab-compare-bet"
-        v-model.number="compareBet"
-        data-test="compare-bet"
-        name="compare-bet"
-        type="number"
-        min="1"
-        :max="rival.maxCoins"
-        :disabled="rivalLockedBet !== null"
-        :title="rivalLockedBet !== null ? `This machine only takes its full ${rivalLockedBet}-coin bet` : undefined"
-        class="mt-1 block w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-sm font-mono text-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-    </label>
-    <p
-      data-test="lab-cap-help"
-      class="col-span-2 sm:col-span-5 text-xs text-neutral-400"
-    >
-      A session is one visitor with their own bankroll. They stop when the money runs out or at
-      the spin cap, whichever comes first. This run:
-      {{ whole(runs) }} {{ runs === 1 ? 'session' : 'sessions' }} × up to {{ whole(cap) }}
-      {{ cap === 1 ? 'spin' : 'spins' }} = at most {{ whole(runs * cap) }} spins{{ rival === null ? '.' : ' on each machine, with the same bankroll on both.' }}
+      </select>{{ rival !== null && rivalLockedBet === null ? ', betting' : '.' }}
+      <template v-if="rival !== null && rivalLockedBet === null">
+        <input
+          id="lab-compare-bet"
+          v-model.number="compareBet"
+          data-test="compare-bet"
+          name="compare-bet"
+          type="number"
+          min="1"
+          :max="rival.maxCoins"
+          :style="wide(compareBet)"
+          aria-label="Coins a spin on the second machine"
+        > {{ compareBet === 1 ? 'coin' : 'coins' }} a spin.
+      </template>
     </p>
-    <div class="col-span-2 sm:col-span-5 flex items-center gap-3">
-      <UButton
-        data-test="run"
-        :disabled="running"
-        @click="emitRun"
-      >
-        Run simulation
-      </UButton>
-      <span
-        v-if="warn"
-        class="text-xs text-amber-400"
-      >Large run — this may take a while.</span>
-    </div>
+    <button
+      type="button"
+      data-test="run"
+      :disabled="running"
+      @click="emitRun"
+    >
+      {{ big ? 'Send them in' : 'Send different people' }}
+    </button>
+    <span
+      v-if="big"
+      data-test="lab-big"
+    >That’s a lot of spins, so it may take a while.</span>
   </div>
 </template>
+
+<style scoped>
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+p { flex-basis: 100%; font: 400 clamp(21px, 2.7vw, 30px)/56px var(--font-sign); }
+input, select { min-height: 44px; max-width: 100%; padding: 0 14px; border-radius: 22px; background: #ffc93c; color: #2a1500; font: 700 17px/1 system-ui, sans-serif; vertical-align: middle; text-align: center; }
+input { appearance: textfield; }
+input::-webkit-inner-spin-button { display: none; }
+select { appearance: none; padding-right: 36px; text-align: left; background: #ffc93c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232a1500' stroke-width='2'/%3E%3C/svg%3E") right 14px center/12px no-repeat; }
+.money { white-space: nowrap; }
+button { min-height: 46px; padding: 0 24px; border-radius: 23px; background: #f9ecd2; color: #0d3b37; font-weight: 700; font-size: 16px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>

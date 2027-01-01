@@ -1,55 +1,88 @@
 <!-- app/pages/learn/index.vue -->
 <script setup lang="ts">
+import { FLOOR_ART } from '~/components/floor/floorArt'
+import CrowdPicture from '~/components/lab/CrowdPicture.vue'
 import { useTrophyStore } from '~/stores/trophies'
-import LearnTopicCard from '~/components/learn/LearnTopicCard.vue'
+import { SHELVES } from '~/utils/pamphlets'
 
 const trophies = useTrophyStore()
-const topics = [
-  { to: '/learn/house-edge', icon: 'i-lucide-percent', title: 'House edge', blurb: 'Why every machine quietly keeps a slice of every dollar — and how slowly that truth shows up.' },
-  { to: '/learn/telnaes-reels', icon: 'i-lucide-dices', title: 'Telnaes virtual reels', blurb: 'The patent that let three physical reels hide a million-to-one jackpot behind near-misses.' },
-  { to: '/learn/hold-and-spin', icon: 'i-lucide-grip', title: 'Hold & spin math', blurb: 'The respin-reset feature as a Markov chain: how often the board actually fills.' },
-  { to: '/learn/gargoyles-eye', icon: 'i-lucide-gem', title: 'Gargoyle\'s Eye multiplier', blurb: 'What an additive ×N gem is really worth, and why additive ≠ multiplicative.' },
-  { to: '/learn/cascade-tumble', icon: 'i-lucide-layers', title: 'Cascades (tumble math)', blurb: 'Winning symbols shatter and the survivors fall — how one bet chains five paid grids, and why the exact math is a branching monster.' },
-  { to: '/learn/pachislo', icon: 'i-lucide-cherry', title: 'Pachislo: the flag lottery', blurb: 'You stop the reels; a hidden lottery already decided. Flags, stock, the ≤4-stop slip — and the operator key.' },
-  { to: '/learn/ldw-near-miss', icon: 'i-lucide-party-popper', title: 'LDWs & near misses', blurb: 'The win that loses money and the almost-jackpot that never was — the floor\'s two best tricks, measured live.' },
-  { to: '/learn/myths', icon: 'i-lucide-flame', title: 'Myths: due, hot & cold', blurb: 'No machine is ever due and none of them run hot — a quarter-million live spins prove the reels have no memory.' },
-  { to: '/learn/psychology', icon: 'i-lucide-brain', title: 'The psychology of the floor', blurb: 'LDW parties, the variable-ratio hook, credits-not-dollars, buttons that don\'t steer — every trick, running here with the receipts on.' },
-  { to: '/learn/volatility', icon: 'i-lucide-activity', title: 'Volatility: same edge, different ride', blurb: 'Two machines can share an RTP while one starves you between jackpots — sd/coin and N₀ for the whole floor, live.' },
-  { to: '/learn/big-jackpot', icon: 'i-lucide-crown', title: 'The million-dollar jackpot', blurb: 'Big Lulu\'s prize is 1 in 25.6 billion. What that means in years and dollars, and why a bigger one wouldn\'t help you.' },
-  { to: '/learn/dice', icon: 'i-lucide-dice-5', title: 'Dice have no memory', blurb: 'High Roller Row\'s dice, thrown 200,000 times: the number you keep missing is never due.' },
-  { to: '/learn/up-to', icon: 'i-lucide-chevrons-up', title: 'What “up to ×27” means', blurb: 'Thunderhoof\'s biggest multiplier is real, and it comes in 1 free game in 13,824. How to read the words “up to”.' },
-  { to: '/learn/glossary', icon: 'i-lucide-book-open', title: 'Glossary', blurb: 'Every term on this floor in plain English — RTP to ways, no jargon left standing.' }
-]
 </script>
 
 <template>
-  <div class="px-4 py-8 max-w-[900px] mx-auto space-y-8">
-    <header class="space-y-2">
-      <h1 class="text-4xl font-bold tracking-tight">
-        <span class="text-amber-400">Learn</span> the math
-      </h1>
-      <p class="text-neutral-400 max-w-2xl leading-relaxed">
-        The floor shows you spinning reels. These pages show you the machinery underneath — the same
-        numbers the PAR sheet, X-ray, and Sim Lab are built from.
-      </p>
-    </header>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <LearnTopicCard
-        v-for="t in topics"
-        :key="t.to"
-        v-bind="t"
-        :done="trophies.lessons.includes(t.to)"
-      />
+  <div class="rack">
+    <div class="wide">
+      <header>
+        <h1>Take one. They're free.</h1>
+        <p>What casinos never print on a brochure. Each one takes a few minutes, and answers the question on its cover.</p>
+      </header>
+      <section
+        v-for="(s, i) in SHELVES"
+        :key="s.name"
+      >
+        <h2>{{ s.name }}</h2>
+        <div class="row">
+          <NuxtLink
+            v-for="p in s.pamphlets"
+            :key="p.to"
+            :to="p.to"
+            class="leaflet"
+            data-test="pamphlet"
+            :style="{ background: p.paper, color: p.ink }"
+          >
+            <b>{{ p.question }}</b>
+            <img
+              :src="FLOOR_ART[p.art]!.hero"
+              alt=""
+            >
+            <span
+              v-if="trophies.lessons.includes(p.to)"
+              class="read"
+              data-test="lesson-done"
+            >Read</span>
+          </NuxtLink>
+          <NuxtLink
+            v-if="i === 0"
+            to="/sim-lab"
+            class="poster"
+          >
+            <b>Watch 1,000 people play</b>
+            <CrowdPicture
+              :parts="[42, 6, 12]"
+              :per-row="10"
+              aria-hidden="true"
+            />
+            <span>Open the count room</span>
+          </NuxtLink>
+        </div>
+        <div class="lip" />
+      </section>
     </div>
-    <NuxtLink
-      to="/sim-lab"
-      class="inline-flex items-center gap-2 text-sm text-amber-400 hover:text-amber-300"
-    >
-      <UIcon
-        name="i-lucide-flask-conical"
-        class="w-4 h-4"
-      />
-      See it in action in the Sim Lab →
-    </NuxtLink>
   </div>
 </template>
+
+<style scoped>
+.rack { min-height: 100%; padding: 30px max(4vw, 14px) 60px; background: repeating-linear-gradient(90deg, #4a2816 0 3px, #6b3c20 3px 74px, #5f341b 74px 150px); color: #f9ecd2; }
+.wide { max-width: 1180px; margin: auto; }
+header { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 32px; }
+h1 { font: 400 clamp(32px, 5vw, 50px)/1.08 var(--font-sign); text-wrap: balance; }
+header p { max-width: 44ch; font-size: 17px; }
+section { margin-top: 30px; }
+h2 { margin-bottom: 12px; font: 400 20px/1.2 Bungee, sans-serif; color: #ffe2a0; }
+.row { display: grid; grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); align-items: end; gap: 18px; padding: 16px 16px 0; border-radius: 10px 10px 0 0; background: #1c0d07; }
+.lip { height: 26px; border-radius: 0 0 8px 8px; background: linear-gradient(#a9683a, #7c4622); box-shadow: 0 12px 18px #0007; }
+.leaflet { position: relative; display: flex; flex-direction: column; aspect-ratio: .72; min-width: 0; overflow: hidden; padding: 14px 14px 0; border-radius: 4px 4px 0 0; box-shadow: inset 7px 0 0 #0000001c, 4px 0 12px #0008; transition: translate .18s; }
+b { font: 400 22px/1.1 var(--font-sign); text-wrap: balance; }
+.leaflet img { width: 88%; aspect-ratio: 1; min-height: 0; margin: auto auto -6%; object-fit: contain; filter: drop-shadow(0 4px 0 #0003); }
+.read { position: absolute; right: 8px; bottom: 10px; padding: 1px 8px; border: 2px solid #1a6b2e; border-radius: 6px; background: #fffaf0; color: #1a6b2e; font-weight: 700; font-size: 14px; rotate: -6deg; }
+.poster { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding: 14px 16px; border-radius: 6px; background: #0d4a45; }
+.poster span { font-weight: 700; color: #ffc93c; }
+.poster :deep(canvas) { max-width: 190px; }
+:focus-visible { outline: 3px solid #ffd24a; outline-offset: 3px; }
+@media (hover: hover) { .leaflet:hover { translate: 0 -10px; } }
+@media (max-width: 640px) {
+  .row { grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 12px 0; }
+  b { font-size: 19px; }
+  .poster { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .leaflet { transition: none; } }
+</style>

@@ -13,7 +13,7 @@ const toCents = (credits: number): number => Math.round(credits * denom.value)
 const setup = computed(() => {
   const r = props.result
   const n = (x: number): string => x.toLocaleString('en-US')
-  return `${n(r.sessions)} ${r.sessions === 1 ? 'session' : 'sessions'}, each starting with ${formatCents(toCents(r.startCredits))}, `
+  return `${n(r.sessions)} ${r.sessions === 1 ? 'person' : 'people'}, each starting with ${formatCents(toCents(r.startCredits))}, `
     + `betting ${n(r.bet)} ${r.bet === 1 ? 'coin' : 'coins'} (${formatCentsExact(toCents(r.bet))}) a spin, for up to ${n(r.spinCap)} spins`
 })
 
@@ -22,19 +22,19 @@ const played = computed(() => {
   const r = props.result
   const n = (x: number): string => Math.round(x).toLocaleString('en-US')
   const total = `${n(r.avgSpins * r.sessions)} spins played in all.`
-  if (r.riskOfRuin === 0) return `${total} Every session reached the spin cap.`
-  return `${total} ${formatPercent(r.riskOfRuin)} of sessions ran out of money before the cap, so the average session lasted ${n(r.avgSpins)} of its ${n(r.spinCap)} spins. A bigger bankroll or a smaller bet lasts longer.`
+  if (r.riskOfRuin === 0) return `${total} Everyone played every spin.`
+  return `${total} ${formatPercent(r.riskOfRuin)} of them ran out of money early, so the average person got ${n(r.avgSpins)} of their ${n(r.spinCap)} spins. More money or a smaller bet lasts longer.`
 })
 
 const cards = computed(() => [
-  { label: 'Risk of ruin', value: formatPercent(props.result.riskOfRuin), tone: 'rose', gloss: 'The share of simulated sessions that lost the whole bankroll before stopping' },
-  { label: 'Ended ahead', value: formatPercent(props.result.pctAhead), tone: 'emerald', gloss: 'The share of sessions that walked away with more than they started' },
-  { label: 'Median end', value: formatCents(toCents(props.result.medianEnd)), tone: 'neutral', gloss: 'Half the sessions ended with less than this, half with more' },
-  { label: 'Mean end', value: formatCents(toCents(props.result.meanEnd)), tone: 'neutral', gloss: 'The average ending bankroll across all simulated sessions' },
-  { label: 'Avg session length', value: `${Math.round(props.result.avgSpins).toLocaleString('en-US')} spins`, tone: 'neutral', gloss: 'Average paid spins before a session ended (bust or spin cap)' },
-  { label: 'Avg max drawdown', value: formatCents(toCents(props.result.avgMaxDrawdown)), tone: 'amber', gloss: 'Average deepest dip below a session\'s best point — the stomach-drop number' },
-  { label: 'Empirical RTP', value: formatPercent(props.result.empiricalRtp, 2), tone: 'neutral', gloss: 'What these simulated sessions actually paid back, as a share of all coin-in' },
-  { label: 'House edge', value: formatPercent(props.result.houseEdge, 2), tone: 'amber', gloss: 'One minus RTP: the share of every wager the machine keeps, on average' }
+  { label: 'Ran out of money', value: formatPercent(props.result.riskOfRuin), tone: 'rose', gloss: 'The share of people who couldn\'t pay for another spin. Casinos call it the risk of ruin.' },
+  { label: 'Left with more', value: formatPercent(props.result.pctAhead), tone: 'emerald', gloss: 'The share of people who walked away with more than they brought' },
+  { label: 'The person in the middle left with', value: formatCents(toCents(props.result.medianEnd)), tone: 'neutral', gloss: 'Half the people left with less than this, and half with more. This is the median.' },
+  { label: 'The average person left with', value: formatCents(toCents(props.result.meanEnd)), tone: 'neutral', gloss: 'Everyone\'s money at the end, shared out equally. This is the mean.' },
+  { label: 'Spins played, on average', value: `${Math.round(props.result.avgSpins).toLocaleString('en-US')} spins`, tone: 'neutral', gloss: 'Paid spins before people ran out of money or reached their limit' },
+  { label: 'Worst losing stretch, on average', value: formatCents(toCents(props.result.avgMaxDrawdown)), tone: 'amber', gloss: 'How far people fell from their best moment. Casinos call it the maximum drawdown.' },
+  { label: 'What came back to them', value: formatPercent(props.result.empiricalRtp, 2), tone: 'neutral', gloss: 'The share of all the money bet that this crowd got back' },
+  { label: 'What the machine should keep', value: formatPercent(props.result.houseEdge, 2), tone: 'amber', gloss: 'The share of every bet it keeps in the long run: the house edge' }
 ])
 const toneClass: Record<string, string> = {
   rose: 'text-rose-400', emerald: 'text-emerald-400', amber: 'text-amber-400', neutral: 'text-neutral-200'
@@ -61,7 +61,7 @@ const toneClass: Record<string, string> = {
         data-test="lab-stale"
         class="mt-1 text-sm text-amber-400"
       >
-        You've changed the settings since this run. Press Run simulation to update the results.
+        You've changed the settings since this run. Press Send them in for the new ones.
       </p>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -72,7 +72,7 @@ const toneClass: Record<string, string> = {
         :title="c.gloss"
         class="rounded-xl bg-neutral-900/70 border border-neutral-800 px-3 py-2"
       >
-        <div class="text-[10px] uppercase tracking-widest text-neutral-400">
+        <div class="text-xs text-neutral-400">
           {{ c.label }}
         </div>
         <div
@@ -84,11 +84,11 @@ const toneClass: Record<string, string> = {
       </div>
     </div>
     <p class="text-xs text-neutral-400">
-      Hover any card for a plain-English definition — or read the
+      Point at any number to see what it means, or read the
       <NuxtLink
         to="/learn/glossary"
         class="text-amber-400/80 hover:text-amber-300 underline underline-offset-2"
-      >glossary</NuxtLink>.
+      >list of words</NuxtLink>.
     </p>
   </div>
 </template>

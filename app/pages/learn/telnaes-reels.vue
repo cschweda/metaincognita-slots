@@ -1,7 +1,12 @@
+<!-- app/pages/learn/telnaes-reels.vue -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { DIAMOND_DOUBLER } from '~/machines/diamond-doubler'
-import { formatOdds } from '~/utils/format'
+import { SEVENS_ABLAZE } from '~/machines/sevens-ablaze'
+import { WONDER_WHEEL } from '~/machines/wonder-wheel'
+import { formatOdds, formatPercent } from '~/utils/format'
+import { teaseRate } from '~/utils/teaseRate'
+import LearnPamphlet from '~/components/learn/LearnPamphlet.vue'
 import LearnSection from '~/components/learn/LearnSection.vue'
 import LearnDisclosure from '~/components/learn/LearnDisclosure.vue'
 
@@ -44,200 +49,64 @@ const reel1Rows = computed(() => {
   }).sort((a, b) => b.virtCount - a.virtCount)
 })
 
-// Per-reel convenience for the intuition text
-const r1 = computed(() => reelRows.value[0]!)
-const physOdds = computed(() => formatOdds(r1.value.physProb))
-const virtOdds = computed(() => formatOdds(r1.value.virtProb))
-
 // Combined 3-reel jackpot odds (product across all reels)
 const physJackpot = computed(() => reelRows.value.reduce((acc, r) => acc * r.physProb, 1))
 const virtJackpot = computed(() => reelRows.value.reduce((acc, r) => acc * r.virtProb, 1))
-const headline = computed(() => `${formatOdds(virtJackpot.value)} virtual vs ${formatOdds(physJackpot.value)} physical`)
+const r1 = reelRows.value[0]!
+/** how much rarer the jackpot is than the reels make it look */
+const rarer = physJackpot.value / virtJackpot.value
+
+// Weighted reels against the same reels with every stop equally likely.
+const wheel = teaseRate(WONDER_WHEEL)
+const sevens = teaseRate(SEVENS_ABLAZE)
 </script>
 
 <template>
-  <div class="px-4 py-8 max-w-[760px] mx-auto space-y-8">
-    <nav class="text-xs text-neutral-400">
-      <NuxtLink
-        to="/learn"
-        class="hover:text-amber-400"
-      >← Learn</NuxtLink>
-    </nav>
-    <h1 class="text-3xl font-bold">
-      Telnaes virtual reels
-    </h1>
+  <LearnPamphlet to="/learn/telnaes-reels">
     <LearnSection
-      title="The patent that changed everything"
-      :headline="headline"
-      headline-label="Three-Diamond-Wild jackpot — virtual vs physical odds (all 3 reels)"
+      title="The reels you see aren't the reels that count"
+      :figure="formatOdds(virtJackpot)"
+      :label="`The real odds of Diamond Doubler's top prize. Count the symbols on its reels and you'd guess ${formatOdds(physJackpot)}.`"
     >
-      <template #intuition>
-        <p>
-          In 1984, Inge Telnaes was granted US patent 4,448,419 — the idea that a slot machine's RNG
-          doesn't need to pick directly from physical reel stops. Instead, it picks from a much
-          larger set of <strong>virtual stops</strong>, each mapped onto a physical stop.
-          A jackpot symbol with 1 physical stop can be given just 2 or 3 virtual stops out of 72.
-          Each reel is then only a little rarer than it looks, but the reels multiply — while still letting it land on screen
-          for near-miss drama.
-        </p>
-        <p>
-          Diamond Doubler uses this pattern exactly.
-          Each reel has <strong>{{ r1.physStops }} physical stops</strong> but
-          <strong>{{ r1.virtStops }} virtual entries</strong>.
-          The Diamond Wild appears once on every physical strip
-          (physical odds: {{ physOdds }} per reel), but the virtual map gives it only
-          {{ r1.virtCount }} out of {{ r1.virtStops }} virtual slots on reel 1 (virtual odds: {{ virtOdds }}), and 2 on each of the others.
-          The machine's X-ray shows this mapping for your last spin.
-        </p>
-        <p>
-          Across all three reels the squeeze compounds: the three-Diamond-Wild jackpot pays at
-          roughly {{ formatOdds(virtJackpot) }} on the virtual reels versus
-          {{ formatOdds(physJackpot) }} on the physical strips — about three times rarer than
-          the visible reels imply.
-        </p>
-      </template>
-
-      <LearnDisclosure label="Show the math — per-reel physical vs virtual breakdown">
-        <p class="text-neutral-400 text-xs mb-2">
-          Physical stops = actual positions on the reel strip; virtual stops = the weighted RNG pool.
-          The Diamond Wild jackpot symbol (DW) maps onto fewer virtual slots than its physical presence alone would imply.
-        </p>
-
-        <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
-          Diamond Wild (jackpot) — all 3 reels
-        </h3>
-        <div
-          class="overflow-x-auto mb-4"
-          role="region"
-          aria-label="Table"
-          tabindex="0"
-        >
-          <table class="w-full text-xs font-mono">
-            <thead class="text-neutral-400">
-              <tr class="text-left">
-                <th class="py-1 pr-2">
-                  Reel
-                </th>
-                <th class="py-1 px-2 text-right">
-                  Phys stops
-                </th>
-                <th class="py-1 px-2 text-right">
-                  Virt stops
-                </th>
-                <th class="py-1 px-2 text-right">
-                  DW phys count
-                </th>
-                <th class="py-1 px-2 text-right">
-                  DW virt count
-                </th>
-                <th class="py-1 px-2 text-right">
-                  Physical odds
-                </th>
-                <th class="py-1 pl-2 text-right">
-                  Virtual odds
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-neutral-800/60">
-              <tr
-                v-for="row in reelRows"
-                :key="row.reel"
-              >
-                <td class="py-1 pr-2 text-neutral-200">
-                  Reel {{ row.reel }}
-                </td>
-                <td class="py-1 px-2 text-right text-neutral-300">
-                  {{ row.physStops }}
-                </td>
-                <td class="py-1 px-2 text-right text-neutral-300">
-                  {{ row.virtStops }}
-                </td>
-                <td class="py-1 px-2 text-right text-emerald-400">
-                  {{ row.physCount }}
-                </td>
-                <td class="py-1 px-2 text-right text-amber-400">
-                  {{ row.virtCount }}
-                </td>
-                <td class="py-1 px-2 text-right text-neutral-300">
-                  {{ formatOdds(row.physProb) }}
-                </td>
-                <td class="py-1 pl-2 text-right text-rose-400">
-                  {{ formatOdds(row.virtProb) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">
-          Reel 1 — all symbols (physical vs virtual weight)
-        </h3>
-        <div
-          class="overflow-x-auto"
-          role="region"
-          aria-label="Table"
-          tabindex="0"
-        >
-          <table class="w-full text-xs font-mono">
-            <thead class="text-neutral-400">
-              <tr class="text-left">
-                <th class="py-1 pr-2">
-                  Symbol
-                </th>
-                <th class="py-1 px-2 text-right">
-                  Phys count
-                </th>
-                <th class="py-1 px-2 text-right">
-                  Virt count
-                </th>
-                <th class="py-1 px-2 text-right">
-                  Phys prob
-                </th>
-                <th class="py-1 pl-2 text-right">
-                  Virt prob
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-neutral-800/60">
-              <tr
-                v-for="row in reel1Rows"
-                :key="row.symbol"
-              >
-                <td class="py-1 pr-2 text-neutral-200">
-                  {{ row.symbol }}
-                </td>
-                <td class="py-1 px-2 text-right text-neutral-300">
-                  {{ row.physCount }}
-                </td>
-                <td class="py-1 px-2 text-right text-amber-400">
-                  {{ row.virtCount }}
-                </td>
-                <td class="py-1 px-2 text-right text-neutral-300">
-                  {{ (row.physProb * 100).toFixed(2) }}%
-                </td>
-                <td class="py-1 pl-2 text-right text-neutral-300">
-                  {{ (row.virtProb * 100).toFixed(2) }}%
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="text-neutral-400 text-xs mt-2">
-          All figures computed at render time from <code>DIAMOND_DOUBLER.physicalStrips</code> /
-          <code>.virtualMaps</code>. The combined 3-reel jackpot (3× DW) probability is the product of
-          each reel's virtual DW probability.
-        </p>
-      </LearnDisclosure>
-
-      <NuxtLink
-        to="/sim-lab"
-        class="inline-flex items-center gap-2 text-sm text-amber-400 hover:text-amber-300"
-      >
-        <UIcon
-          name="i-lucide-flask-conical"
-          class="w-4 h-4"
-        /> See variance at work in the Sim Lab →
-      </NuxtLink>
+      <p>On the oldest machines, every stop on a reel was as likely as any other. If you could see one jackpot symbol among 22 stops, your chance was 1 in 22.</p>
+      <p>In 1984 an inventor named Inge Telnaes patented a cleverer way. A computer picks from a much longer hidden list, and each line on the list points to a stop on the reel. Give a stop plenty of lines and it comes up all the time. Give the jackpot only a few, and it hardly ever does.</p>
+      <p>Diamond Doubler works like this. Each reel has <b>{{ r1.physStops }} stops you can see</b> and a hidden list of <b>{{ r1.virtStops }} lines</b>. The jackpot symbol gets {{ r1.virtCount }} lines on the first reel and 2 on each of the others. That makes the top prize about {{ rarer.toFixed(1) }} times rarer than it looks.</p>
     </LearnSection>
-  </div>
+    <LearnSection
+      title="So they can show you the jackpot and not pay it"
+      :figure="formatPercent(wheel.actual)"
+      :label="`How often Wonder Wheel's top symbol stops just above or below the line on at least one reel. If every stop were equally likely, it would be ${formatPercent(wheel.unweighted)}.`"
+    >
+      <p>Look at what sits next to the jackpot symbol. If its neighbors get plenty of lines on the hidden list, the jackpot keeps stopping one row away. It feels close. It isn't.</p>
+      <p>It depends on how the maker set the list. On Sevens Ablaze the top symbol stops one row away <em>less</em> often than it would by chance: {{ formatPercent(sevens.actual) }} instead of {{ formatPercent(sevens.unweighted) }}. And Canal Royale has no hidden list at all, so its close calls are plain luck. They still get to you.</p>
+      <p><b>A near miss is just a miss.</b> The next spin has exactly the same odds as the last one. Open a machine's X-ray and it will point out near misses as they happen.</p>
+      <LearnDisclosure label="The casino's words for this">
+        <p>The stops you can see are <b>physical stops</b>. The hidden list is the <b>virtual reel</b>, and its lines are <b>virtual stops</b>. Almost winning is a <b>near miss</b>.</p>
+      </LearnDisclosure>
+      <LearnDisclosure label="Show the numbers">
+        <p>The jackpot symbol on each reel of Diamond Doubler. Multiply the three reels together and you get the odds of all three at once.</p>
+        <table>
+          <thead><tr><th>Reel</th><th>Lines on the list</th><th>It looks like</th><th>It really is</th></tr></thead><tbody>
+            <tr
+              v-for="row in reelRows"
+              :key="row.reel"
+            >
+              <td>Reel {{ row.reel }}</td><td>{{ row.virtCount }} of {{ row.virtStops }}</td><td>{{ formatOdds(row.physProb) }}</td><td>{{ formatOdds(row.virtProb) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Every symbol on the first reel:</p>
+        <table>
+          <thead><tr><th>Symbol</th><th>It looks like</th><th>It really is</th></tr></thead><tbody>
+            <tr
+              v-for="row in reel1Rows"
+              :key="row.symbol"
+            >
+              <td>{{ row.symbol }}</td><td>{{ formatPercent(row.physProb) }}</td><td>{{ formatPercent(row.virtProb) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </LearnDisclosure>
+    </LearnSection>
+  </LearnPamphlet>
 </template>

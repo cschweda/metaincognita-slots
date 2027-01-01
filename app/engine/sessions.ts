@@ -357,6 +357,8 @@ export interface SimLabOptions extends SessionOptions {
   machineId: string
   sessions: number
   seed: number
+  /** the share the machine keeps at this bet, when already known: working it out can take seconds */
+  houseEdge?: number
   trajectorySampleCap?: number // # of early sessions to record trajectories for (default 60)
   survivalBins?: number
   histogramBins?: number
@@ -397,7 +399,7 @@ export function createSimLabRun(def: MachineDef, opts: SimLabOptions): SimLabRun
   }
 
   function result(): SimLabResult {
-    const houseEdge = 1 - exactRtp(def, { coins: opts.bet }).rtpPerCoin
+    const houseEdge = opts.houseEdge ?? 1 - exactRtp(def, { coins: opts.bet }).rtpPerCoin
     return aggregateSessions(records, [...bustedSamples, ...survivedSamples], {
       machineId: opts.machineId,
       startCredits: opts.startCredits,

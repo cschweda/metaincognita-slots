@@ -28,7 +28,7 @@ describe('trophies', () => {
   })
 
   it('knows every lesson page there is', () => {
-    const pages = readdirSync('app/pages/learn').map(f => f.replace('.vue', '')).filter(f => f !== 'index' && f !== 'glossary')
+    const pages = readdirSync('app/pages/learn').filter(f => f.endsWith('.vue')).map(f => f.replace('.vue', '')).filter(f => f !== 'index' && f !== 'glossary')
     expect([...LESSONS].sort()).toEqual(pages.map(p => `/learn/${p}`).sort())
   })
 

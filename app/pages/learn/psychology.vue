@@ -7,7 +7,9 @@ import { onMounted, ref } from 'vue'
 import { LDW_PAID_SPINS as N, type LdwExperimentResult } from '~/utils/ldwExperiment'
 import { ldwExperimentAsync } from '~/utils/rtpClient'
 import { formatPercent } from '~/utils/format'
+import LearnPamphlet from '~/components/learn/LearnPamphlet.vue'
 import LearnSection from '~/components/learn/LearnSection.vue'
+import LearnDisclosure from '~/components/learn/LearnDisclosure.vue'
 
 const exp = ref<LdwExperimentResult | null>(null)
 onMounted(async () => {
@@ -16,163 +18,38 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="px-4 py-8 max-w-[760px] mx-auto space-y-8">
-    <nav class="text-xs text-neutral-400">
-      <NuxtLink
-        to="/learn"
-        class="hover:text-amber-400"
-      >← Learn</NuxtLink>
-    </nav>
-    <h1 class="text-3xl font-bold">
-      The psychology of the floor
-    </h1>
-    <p class="text-neutral-400 text-sm">
-      None of the tricks below require a dishonest machine — the math can be
-      exactly as published and the room still wins your evening. Every one of
-      them is running on this floor right now, deliberately, with the receipts
-      turned on.
-    </p>
-
+  <LearnPamphlet to="/learn/psychology">
+    <p>None of this needs a crooked machine. The odds can be exactly as advertised and the room still gets your evening. All of it is running on this floor right now, on purpose, so you can catch it.</p>
     <LearnSection
-      title="The party is for you, not the win"
-      :headline="exp ? formatPercent(exp.ldwShareOfWins) : 'measuring…'"
-      headline-label="Share of celebrated Canal Royale 'wins' that actually lost money — measured live in your browser"
+      title="It celebrates your losses"
+      :figure="exp ? formatPercent(exp.ldwShareOfWins, 0) : 'Spinning…'"
+      label="of the “wins” on Canal Royale paid back less than the bet"
     >
-      <template #intuition>
-        <p>
-          Bet 25, win back 14, and the cabinet celebrates like you're rich: that's a
-          <strong>loss disguised as a win</strong>, and the celebration is the whole
-          point — your memory keeps the jingle, not the subtraction. The number above
-          is how often the party you see on a modern multi-line machine is thrown
-          for money you just lost.
-        </p>
-        <p>
-          This floor does it too, on purpose. Every reveal jingle here scales with
-          the <em>payout</em>, exactly like a real cabinet — an LDW gets a real
-          little fanfare — while the result bar and the
-          <NuxtLink
-            to="/history"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >session history</NuxtLink> speak the net truth beside it. Hear the trick
-          and read the receipt in the same second; that contrast is the lesson. (The
-          full measurement lives on
-          <NuxtLink
-            to="/learn/ldw-near-miss"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >LDWs &amp; near misses</NuxtLink> — and the sound has a mute in the nav.)
-        </p>
-      </template>
+      <p>Bet 25, win 14, and the machine plays you a tune. You remember the tune, not the sum. The machines here do it too, but beside the music they tell you the truth. <NuxtLink to="/learn/ldw-near-miss">Did I win, or just hear bells?</NuxtLink></p>
     </LearnSection>
-
     <LearnSection
-      title="The hook is the schedule"
-      :headline="exp ? `${formatPercent(exp.hitPct)} pay · ${formatPercent(exp.trueWinPct)} profit` : 'measuring…'"
-      headline-label="Canal Royale spins that pay something vs. spins that actually beat the bet — same live experiment"
+      title="You never know which spin will pay"
+      :figure="exp ? `${formatPercent(exp.hitPct, 0)} and ${formatPercent(exp.trueWinPct, 0)}` : 'Spinning…'"
+      label="Canal Royale spins that pay something, and spins that pay more than the bet"
     >
-      <template #intuition>
-        <p>
-          Psychology labs call it <strong>variable-ratio reinforcement</strong>:
-          rewards that arrive after an unpredictable number of tries. It is the most
-          persistence-inducing schedule behavioral science has found — Skinner's
-          pigeons pecked themselves ragged on it — and a slot machine is its purest
-          commercial form. Not the biggest rewards, not the most rewards:
-          <em>unpredictable</em> rewards, at a rate tuned so quitting always feels
-          one spin early.
-        </p>
-        <p>
-          The tuning is visible in the live pair above: over half the spins deliver
-          <em>something</em> — a flash, a chime, a number — while far fewer actually
-          return more than they cost. The schedule keeps you responding; the
-          <NuxtLink
-            to="/learn/house-edge"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >edge</NuxtLink> does the arithmetic.
-        </p>
-      </template>
+      <p>If a machine paid on every tenth spin, you'd get bored. If it never paid, you'd leave. But a prize that could come <em>any</em> time keeps people, and even pigeons, pressing the button longer than anything else researchers have tried. Stopping always feels one spin too early.</p>
     </LearnSection>
-
-    <LearnSection title="Almost can be engineered">
-      <template #intuition>
-        <p>
-          Jackpot, jackpot, one row off. The near miss lights up some of
-          the same parts of the brain as a win. People say it feels worse than a plain
-          miss, and it still makes them want to play more. And on weighted reels it can be a placement choice, made to show up
-          more often than chance while your odds never move. The X-ray panel calls out
-          near misses the moment they happen;
-          <NuxtLink
-            to="/learn/ldw-near-miss"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >the LDW page counts them live and shows which machines here do it</NuxtLink>, and
-          <NuxtLink
-            to="/learn/myths"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >the myths page</NuxtLink> shows why "so close" carries zero information.
-        </p>
-      </template>
+    <LearnSection title="It keeps you close">
+      <p>Jackpot, jackpot, one row off. A near miss lights up some of the same parts of the brain as a win. People say it feels worse than a plain loss, and it still makes them want to go again. <NuxtLink to="/learn/telnaes-reels">Why do I keep almost winning?</NuxtLink></p>
     </LearnSection>
-
-    <LearnSection title="Credits keep dollars abstract">
-      <template #intuition>
-        <p>
-          On the penny video slots here, a $10 bill becomes <strong>1,000
-            credits</strong> and a 25¢ max bet reads as a friendly little "25". That's
-          not a display quirk — it's <em>denomination distancing</em>. Money you've
-          converted stops feeling spent, numbers without dollar signs stop feeling
-          like prices, and 500 always feels bigger than $5.00. Every cabinet on this
-          floor shows the honest dollar figure alongside the credits, which is
-          something many real ones don't put in front of you.
-        </p>
-      </template>
+    <LearnSection title="It hides the dollars">
+      <p>On a penny machine a $10 bill turns into <b>1,000 credits</b>, and a 25¢ bet is just a friendly little “25”. Credits don't feel like money, and 500 sounds like more than $5. Every machine here shows you the dollars too.</p>
     </LearnSection>
-
-    <LearnSection title="Buttons that don't steer">
-      <template #intuition>
-        <p>
-          Stop buttons, lucky timing, your ritual before the max-bet press: the
-          <strong>illusion of control</strong>. The floor's cleanest demonstration is
-          <NuxtLink
-            to="/learn/pachislo"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >Stock Rush</NuxtLink> — you stop all three reels yourself, and no press can
-          win a prize the hidden flag lottery didn't draw before your first press; the
-          machine quietly slides your stop up to four symbols to enforce it. All your
-          aim decides is how soon a prize already drawn gets paid. Feeling in control
-          keeps people playing. Open the X-ray after a spin to see the random numbers that had
-          already decided it.
-        </p>
-      </template>
+    <LearnSection title="It lets you feel in charge">
+      <p>Stop buttons, good timing, the way you always tap twice. None of it steers anything. On <NuxtLink to="/learn/pachislo">Stock Rush</NuxtLink> you stop every reel yourself, and still can't win a prize that wasn't drawn before your first press. Open the X-ray after a spin to see the numbers that had already decided it.</p>
     </LearnSection>
-
-    <LearnSection title="Time on device">
-      <template #intuition>
-        <p>
-          The industry's real success metric isn't your loss per spin — it's
-          <strong>time on device</strong>. Fast spin cadence, credits instead of
-          cash, no clocks, no windows, wins announced everywhere and exits announced
-          nowhere: the room is engineered so stopping never quite comes up. The edge
-          is small per spin and inevitable per thousand, so the product being sold
-          is the thousand.
-        </p>
-        <p>
-          This floor builds the exits in. The
-          <NuxtLink
-            to="/history"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >history page</NuxtLink> tells you what your session <em>should</em> have
-          cost at the exact edges versus what it did; the
-          <NuxtLink
-            to="/sim-lab"
-            class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
-          >Sim Lab</NuxtLink> computes N₀ — how long luck can hide the edge — before
-          you spin; and Start over is always in reach, two clicks away: one to ask, one to confirm.
-        </p>
-      </template>
+    <LearnSection title="It never tells you to go home">
+      <p>No clocks, no windows, fast spins, and every win announced to the whole room. The casino's slice of one spin is small. Its slice of a thousand isn't, so what it really sells is the next spin.</p>
+      <p>Here, the way out is easy to find. <NuxtLink to="/history">History</NuxtLink> shows what your visit should have cost and what it did. <NuxtLink to="/sim-lab">The count room</NuxtLink> shows how a visit usually ends before you start. And Start over is always two clicks away. Feeling sure it's all a <NuxtLink to="/learn/myths">matter of time</NuxtLink>? It isn't.</p>
+      <LearnDisclosure label="The casino's words for this">
+        <p>A celebrated loss is a <b>loss disguised as a win</b>. Prizes that come at unpredictable times are <b>variable-ratio reinforcement</b>. Feeling in charge when you aren't is the <b>illusion of control</b>. And what casinos try to increase is <b>time on device</b>: how long you stay in the chair.</p>
+        <p>The percentages come from {{ N.toLocaleString('en-US') }} spins your browser just played on the real Canal Royale.</p>
+      </LearnDisclosure>
     </LearnSection>
-
-    <p class="text-xs text-neutral-500">
-      Every number above was computed in your browser from the same engine the
-      games run on — {{ N.toLocaleString('en-US') }} seeded spins, identical on
-      every reload.
-    </p>
-  </div>
+  </LearnPamphlet>
 </template>
