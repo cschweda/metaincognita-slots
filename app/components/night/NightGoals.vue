@@ -25,6 +25,9 @@ const rows = computed(() => {
 })
 const best = computed(() => rows.value[0])
 const worst = computed(() => rows.value.at(-1))
+/** Big Lulu shows it, but only for the goals where it's true. */
+const tooBig = computed(() => rows.value.some(r => r.id === 'big-lulu' && r.broke > r.made))
+const moral = computed(() => tooBig.value ? ', and past a point it mostly means broke: look at Big Lulu' : '')
 const count = (n: number): string => n === 0 ? 'almost nobody' : String(n)
 </script>
 
@@ -48,7 +51,7 @@ const count = (n: number): string => n === 0 ? 'almost nobody' : String(n)
     </div>
     <template v-if="best && worst">
       <p data-test="goal-odds">
-        Of 100 people who play {{ best.name }} all night at {{ best.bet }} a spin, <b>{{ count(best.made) }} make it</b> and <b>{{ count(best.broke) }} go{{ best.broke === 0 ? 'es' : '' }} broke</b>.
+        Of 100 people who play {{ best.name }} at {{ best.bet }} a spin and go home the moment they reach {{ formatCents(goal!) }}, <b>{{ count(best.made) }} make it</b> and <b>{{ count(best.broke) }} go{{ best.broke === 0 ? 'es' : '' }} broke</b>. Many who stay longer lose it again.
         On {{ worst.name }}, at {{ worst.bet }}, {{ count(worst.made) }} make{{ worst.made === 0 ? 's' : '' }} it and {{ count(worst.broke) }} go{{ worst.broke === 0 ? 'es' : '' }} broke.
       </p>
       <details>
@@ -85,7 +88,7 @@ const count = (n: number): string => n === 0 ? 'almost nobody' : String(n)
           </tbody>
         </table>
         <p>
-          Everybody else is still playing at midnight, usually with less than $200. A bigger bet gets you there sooner or broke sooner, and past a point it mostly means broke: look at Big Lulu. The house keeps its share either way.
+          These people stop as soon as they have their goal. Everybody else is still playing at midnight, usually with less than $200. A bigger bet gets you there sooner or broke sooner{{ moral }}. The house keeps its share either way.
         </p>
       </details>
     </template>

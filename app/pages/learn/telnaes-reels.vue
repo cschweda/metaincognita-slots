@@ -76,8 +76,8 @@ const headline = computed(() => `${formatOdds(virtJackpot.value)} virtual vs ${f
           In 1984, Inge Telnaes was granted US patent 4,448,419 — the idea that a slot machine's RNG
           doesn't need to pick directly from physical reel stops. Instead, it picks from a much
           larger set of <strong>virtual stops</strong>, each mapped onto a physical stop.
-          A jackpot symbol with 1 physical stop can be given only 2–3 virtual stops out of 72,
-          making it far rarer than the physical reel suggests — while still letting it land on screen
+          A jackpot symbol with 1 physical stop can be given just 2 or 3 virtual stops out of 72.
+          Each reel is then only a little rarer than it looks, but the reels multiply — while still letting it land on screen
           for near-miss drama.
         </p>
         <p>
@@ -85,8 +85,8 @@ const headline = computed(() => `${formatOdds(virtJackpot.value)} virtual vs ${f
           Each reel has <strong>{{ r1.physStops }} physical stops</strong> but
           <strong>{{ r1.virtStops }} virtual entries</strong>.
           The Diamond Wild appears once on every physical strip
-          (physical odds: {{ physOdds }} per reel), but the virtual map assigns it only
-          {{ r1.virtCount }} out of {{ r1.virtStops }} virtual slots (virtual odds: {{ virtOdds }}).
+          (physical odds: {{ physOdds }} per reel), but the virtual map gives it only
+          {{ r1.virtCount }} out of {{ r1.virtStops }} virtual slots on reel 1 (virtual odds: {{ virtOdds }}), and 2 on each of the others.
           The machine's X-ray shows this mapping for your last spin.
         </p>
         <p>

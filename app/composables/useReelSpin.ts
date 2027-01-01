@@ -87,9 +87,12 @@ export function useReelSpin(opts: ReelSpinOptions) {
     if (opts.skip?.() === true) return
     if (reduced.value) {
       settle()
-      store.revealDone()
-      voice.value.reelStop(opts.reelCount() - 1, opts.reelCount()) // one settle click
-      revealSound()
+      // a moment later, not here: others watch `spinning` too, and must see it go on and off
+      timers.push(setTimeout(() => {
+        store.revealDone()
+        voice.value.reelStop(opts.reelCount() - 1, opts.reelCount()) // one settle click
+        revealSound()
+      }, 0))
       return
     }
 

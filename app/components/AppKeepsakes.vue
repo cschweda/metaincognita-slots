@@ -21,7 +21,11 @@ async function load(e: Event): Promise<void> {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (file === undefined) return
-  const found = file.size > BIGGEST_FILE ? null : trophies.addFrom(await file.text())
+  if (file.size > BIGGEST_FILE) {
+    input.value = ''
+    return say('That file is too big to be a copy saved from this page, so nothing changed.', true)
+  }
+  const found = trophies.addFrom(await file.text())
   input.value = '' // so the same file can be picked again
   if (found === null) say('That isn\'t a copy saved from this page, so nothing changed.', true)
   else if (found.postcards + found.stamps + found.trophies === 0) say('Everything in that copy is here already.')

@@ -22,6 +22,8 @@ export const PEOPLE = 1000
 export interface NightStop { id: string, coins: number, spins: number, betCents: number, paidCents: number, oddsLevel?: number }
 export interface NightMoment { cents: number, id: string, spin: number }
 export interface Night {
+  /** when it began; its postcard has the same number, so one night makes one card */
+  id: number
   /** what you'd like to go home with; null for just a night out */
   goalCents: Goal | null
   minutes: number
@@ -38,7 +40,9 @@ export interface Crowd {
   medianCents: number
   /** how many you did better than */
   beaten: number
-  /** how many went home with your goal or more; only when you had one */
+  /** how many had your goal in hand at some point, as the invitation counts them; only when you had one */
+  reached?: number
+  /** cards from before v0.34: how many still had it at the end */
   made?: number
   /** people per bar; the first bar starts at `from` bars from even, the last takes everything above */
   bars: number[]
@@ -60,7 +64,7 @@ export interface Postcard {
 }
 
 export function freshNight(goalCents: Goal | null = null): Night {
-  return { goalCents, minutes: 0, spins: 0, stops: [], best: null, run: null }
+  return { id: Date.now(), goalCents, minutes: 0, spins: 0, stops: [], best: null, run: null }
 }
 
 /** Some machines take one bet only. */
@@ -90,6 +94,10 @@ export function bookNight(night: Night, def: MachineDef, out: SpinOutcome, coins
     night.spins++
     const here = night.stops.filter(s => s.id === def.id).reduce((a, s) => a + s.spins, 0)
     night.run = { cents: 0, id: def.id, spin: here }
+  } else if (stop.id !== def.id) {
+    // a bonus won here earlier, and played now: it belongs to this machine, not the last one
+    stop = night.stops.findLast(s => s.id === def.id) ?? stop
+    if (night.run?.id !== stop.id) night.run = { cents: 0, id: stop.id, spin: night.stops.filter(s => s.id === stop!.id).reduce((a, s) => a + s.spins, 0) }
   }
   stop.betCents += bet
   stop.paidCents += paid
@@ -105,9 +113,9 @@ export function nightClock(minutes: number): string {
   return `${OPENS_AT - 12 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} pm`
 }
 
-export function postcardFrom(night: Night, cashCents: number, id: number): Postcard {
+export function postcardFrom(night: Night, cashCents: number): Postcard {
   return {
-    id,
+    id: night.id,
     spins: night.spins,
     stops: night.stops.map(s => ({ ...s })),
     betCents: night.stops.reduce((a, s) => a + s.betCents, 0),
@@ -120,9 +128,10 @@ export function postcardFrom(night: Night, cashCents: number, id: number): Postc
 }
 
 /** One person has your night: the same stops and bets, for as long as their $200 lasts. */
-function oneNight(stops: readonly NightStop[], rand: () => number): number {
+function oneNight(stops: readonly NightStop[], rand: () => number): { net: number, most: number } {
   const states = new Map<string, MachineSessionState>()
   let cash = PURSE_CENTS
+  let most = cash
   for (const s of stops) {
     const def = FLOOR.find(d => d.id === s.id)
     if (def === undefined) continue
@@ -141,14 +150,16 @@ function oneNight(stops: readonly NightStop[], rand: () => number): number {
       feedProgressive(def, state.progressive, 'after', out.coinsIn)
       if (isOwnSpin(out.gameKind, out.coinsIn)) left--
       cash += Math.round(out.totalPayout * def.denominationCents) - Math.round(out.coinsIn * def.denominationCents)
+      most = Math.max(most, cash)
     }
   }
-  return cash - PURSE_CENTS
+  return { net: cash - PURSE_CENTS, most }
 }
 
 export function runNights(stops: readonly NightStop[], mineCents: number, people = PEOPLE, goalCents: number | null = null): Crowd {
   const rand = mulberry32(20261225)
-  const nets = Array.from({ length: people }, () => oneNight(stops, rand)).sort((a, b) => a - b)
+  const nights = Array.from({ length: people }, () => oneNight(stops, rand))
+  const nets = nights.map(n => n.net).sort((a, b) => a - b)
   // steps of whole $5s, about twenty bars, with the few luckiest gathered in the last one
   const top = nets[Math.floor(people * 0.97)]!
   const stepCents = Math.max(500, Math.ceil((top - nets[0]!) / 22 / 500) * 500)
@@ -158,7 +169,7 @@ export function runNights(stops: readonly NightStop[], mineCents: number, people
     ahead: nets.filter(n => n > 0).length,
     medianCents: nets[Math.floor(people / 2)]!,
     beaten: nets.filter(n => n < mineCents).length,
-    ...(goalCents === null ? {} : { made: nets.filter(n => n + PURSE_CENTS >= goalCents).length }),
+    ...(goalCents === null ? {} : { reached: nights.filter(n => n.most >= goalCents).length }),
     bars,
     from,
     stepCents
@@ -190,14 +201,14 @@ function readMoment(raw: unknown): NightMoment | null {
 }
 export function readNight(raw: unknown): Night | null {
   if (!obj(raw) || !num(raw.minutes) || !num(raw.spins)) return null
-  return { goalCents: isGoal(raw.goalCents) ? raw.goalCents : null, minutes: raw.minutes, spins: raw.spins, stops: readStops(raw.stops), best: readMoment(raw.best), run: readMoment(raw.run) }
+  return { id: num(raw.id, 1, 1e14) ? raw.id : Date.now(), goalCents: isGoal(raw.goalCents) ? raw.goalCents : null, minutes: raw.minutes, spins: raw.spins, stops: readStops(raw.stops), best: readMoment(raw.best), run: readMoment(raw.run) }
 }
 export function readPostcard(raw: unknown): Postcard | null {
   if (!obj(raw) || !num(raw.id, 1, 1e14) || !num(raw.spins, 1) || !num(raw.betCents) || !num(raw.netCents, -PURSE_CENTS)) return null
   const c = raw.crowd
   const crowd = obj(c) && num(c.ahead) && num(c.medianCents, -1e12) && num(c.beaten) && num(c.from, -1e6) && num(c.stepCents, 1)
     && Array.isArray(c.bars) && c.bars.length > 0 && c.bars.length < 200 && c.bars.every(b => num(b))
-    ? { ahead: c.ahead, medianCents: c.medianCents, beaten: c.beaten, ...(num(c.made) ? { made: c.made } : {}), bars: c.bars as number[], from: c.from, stepCents: c.stepCents }
+    ? { ahead: c.ahead, medianCents: c.medianCents, beaten: c.beaten, ...(num(c.reached) ? { reached: c.reached } : {}), ...(num(c.made) ? { made: c.made } : {}), bars: c.bars as number[], from: c.from, stepCents: c.stepCents }
     : null
   return {
     id: raw.id, spins: raw.spins, stops: readStops(raw.stops), betCents: raw.betCents, netCents: raw.netCents,

@@ -5,7 +5,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- When your money is gone, the floor and the machine say so: what you bet, what came back, and a
+  button to start over.
+
+### Changed
+- The night's odds say what they count: people who go home the moment they reach their goal. The
+  postcard now counts other people the same way.
+- The two Ballys are described as modeled on the real machines. Their reels and lines follow
+  Bally's catalog; the symbol order and the pays are our own.
+- Plainer, more careful wording about near misses, growing jackpots and the patent lesson.
+
 ### Fixed
+- A night out is saved on its own, so your usual money can't be lost to it: not with two tabs
+  open, and not when the browser's storage is full. Nights already under way carry over.
+- One night makes one postcard, whatever you click. Free games are credited to the machine that
+  gave them.
+- Going home, starting over or clearing everything in one tab is followed by the others.
+- Loading a saved copy never pushes out your own postcards, and a large copy can be loaded again.
+- With reduced motion on, automatic spinning plays every spin and Lulu's tour moves along.
+- A link to a machine opens it for a first-time visitor too.
+- Lessons opened by their address are ticked when you finish them.
+- Holding the space bar no longer scrolls the machine away.
+- The X-ray no longer tells a jackpot winner that the symbol means nothing.
+- The cost meter keeps the bet the spins were played at. A short night's average cost isn't $0.
 - The top bar fits on the smallest phones. Below 400 px the two sound switches show their pictures only.
 
 ## [0.33.0] - 2026-12-26

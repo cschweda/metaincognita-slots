@@ -108,8 +108,8 @@ describe('Wonder Wheel cabinet', () => {
     const { store, at, arm } = setup()
     await arm()
     await at('spin').trigger('click')
+    await vi.waitFor(() => expect(store.spinning).toBe(false))
     await flushPromises()
-    expect(store.spinning).toBe(false)
     expect(at('message').text()).toContain('The wheel pays')
   })
 
