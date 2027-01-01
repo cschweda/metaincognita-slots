@@ -25,7 +25,9 @@ Lab, and fourteen /learn explainers on the math the floor never shows.
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
-- **0.34.0** keeps **every postcard**, with a copy you can save and load, and makes the
+- **0.34.0** keeps a **night out** apart from your usual money, so neither can lose the
+  other, and says so plainly when your money runs out.
+- **0.33.0** keeps **every postcard**, with a copy you can save and load, and makes the
   passport a way in: click a circle and you're at that machine.
 - **0.32.0** gives a night out a **goal**, with the odds of making it, and of going
   broke trying, on every machine.
