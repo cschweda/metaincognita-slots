@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.34.0] - 2027-01-01
 
 ### Added
 - When your money is gone, the floor and the machine say so: what you bet, what came back, and a
