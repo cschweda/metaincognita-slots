@@ -117,7 +117,7 @@ describe('trophies', () => {
     const [mine, empty] = [make(true), make(false)]
     expect([mine.find('.back').text(), empty.find('.back').text()]).toEqual(['vintage', 'Play me'])
     expect([mine.find('img').exists(), empty.find('img').exists()]).toEqual([true, false])
-    expect(empty.find('button').attributes('aria-label')).toBe('Big Lulu: not stamped yet. Go to the machine')
+    expect(empty.find('button').attributes('aria-label')).toBe('Big Lulu: not stamped yet. Play me')
   })
 
   it('takes you to the machine from any stamp, played or not, and keeps the saved session', async () => {

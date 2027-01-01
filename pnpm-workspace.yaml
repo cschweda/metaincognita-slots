@@ -1,3 +1,7 @@
+# Bad package releases are usually caught within days, so wait three before taking a new one
+# (in minutes). For an urgent security fix, name the package in minimumReleaseAgeExclude.
+minimumReleaseAge: 4320
+
 ignoredBuiltDependencies:
   - '@parcel/watcher'
   - '@tailwindcss/oxide'

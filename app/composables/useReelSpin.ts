@@ -9,6 +9,16 @@ export const REEL_CELL_PX = 96
 export const REEL_GAP_PX = 8
 const STRIDE = REEL_CELL_PX + REEL_GAP_PX
 const BUFFER = 16 // filler cells above the landing window
+/** A press this soon after the first is a double click, not a wish to stop. */
+const STOP_AFTER_MS = 250
+
+/** Reels are turning, and a press of Spin may stop them. One machine is on screen at a time. */
+export const canStopReels = ref(false)
+const stopAsked = ref(0)
+/** Quick stop: skips the show. The result was booked when Spin was pressed. */
+export function stopReels(): void {
+  if (canStopReels.value) stopAsked.value++
+}
 
 export interface ReelSpinOptions {
   reelCount: () => number // getter so a late/changed def is tracked reactively
@@ -72,7 +82,9 @@ export function useReelSpin(opts: ReelSpinOptions) {
     timers.forEach(clearTimeout)
     timers = []
   }
+  let started = 0
   function settle() {
+    canStopReels.value = false
     buffer.value = []
     offsetY.value = Array(opts.reelCount()).fill(0)
     blur.value = Array(opts.reelCount()).fill(0)
@@ -97,6 +109,8 @@ export function useReelSpin(opts: ReelSpinOptions) {
     }
 
     revealed.value = 0
+    canStopReels.value = true
+    started = performance.now()
     const durations = Array.from({ length: opts.reelCount() }, (_, r) => 1100 + r * 220)
     const landing = BUFFER * stride
     // 'down' first jumps (no transition) to the old symbols at the strip's far end
@@ -131,8 +145,18 @@ export function useReelSpin(opts: ReelSpinOptions) {
     }
   })
 
+  watch(stopAsked, () => {
+    if (!store.spinning || !canStopReels.value || performance.now() - started < STOP_AFTER_MS) return
+    clearTimers()
+    voice.value.reelStop(opts.reelCount() - 1, opts.reelCount()) // they all land as one
+    store.revealDone()
+    settle()
+    revealSound()
+  })
+
   onUnmounted(() => {
     clearTimers()
+    canStopReels.value = false
     if (store.spinning) stopTune() // left mid-spin: the reels go quiet too
     store.revealDone()
   })
