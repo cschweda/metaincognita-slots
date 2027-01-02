@@ -22,7 +22,7 @@ describe('whether the last reel still decides something big', () => {
   it('counts the real stops that would finish a jackpot', () => {
     const def = get('diamond-doubler')
     if (def.family !== 'stepper') throw new Error('diamond-doubler is a stepper')
-    const top = Object.entries(def.symbols).find(([, s]) => s.wild !== undefined)?.[0] ?? def.physicalStrips[0]![0]!
+    const top = def.wildSymbol!
     const two = [stopOf(def, 0, top), stopOf(def, 1, top)]
     const odds = lastReelOdds(def, rig(def, [...two, 0.5]))!
     expect(odds.of).toBe(def.virtualMaps[2]!.length)
