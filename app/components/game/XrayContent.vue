@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useSlotsStore } from '~/stores/slots'
 import { nearMisses } from '~/engine'
+import { BIG_WIN, lastReelOdds, reelsStartBonus } from '~/engine/lastReel'
 import { useExactRtp } from '~/composables/useExactRtp'
 import { edgeOpts } from '~/utils/floorIntel'
 import { formatOdds, formatPercent } from '~/utils/format'
@@ -19,6 +20,9 @@ const callouts = computed(() => {
   if (def.value === null || out.value === null) return []
   return nearMisses(def.value, out.value)
 })
+
+/** why the last reel took its time, when it did */
+const suspense = computed(() => def.value === null || out.value === null ? null : lastReelOdds(def.value, out.value))
 
 const draws = computed(() => out.value?.trace.draws.slice(0, 24) ?? [])
 const presses = computed(() => out.value?.trace.presses ?? null)
@@ -183,6 +187,15 @@ const wheelTruth = computed(() => {
       class="text-neutral-300"
     >
       {{ store.spinning ? 'The reels are still turning. The details appear when they stop.' : 'Take a spin, then open this again to see how it was decided.' }}
+    </p>
+
+    <p
+      v-if="suspense !== null"
+      data-test="xray-suspense"
+      class="rounded-lg border border-amber-500/30 bg-amber-500/5 px-2.5 py-1.5 text-amber-200/90 leading-snug"
+    >
+      The last reel could still win big: {{ suspense.good }} of its {{ suspense.of }} stops would have added at
+      least {{ BIG_WIN }} times the bet{{ def !== null && reelsStartBonus(def) ? ' or started a bonus' : '' }}. That's the only time it slows down here.
     </p>
 
     <div

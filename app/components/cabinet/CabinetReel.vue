@@ -8,6 +8,8 @@ const props = defineProps<{
   offsetY: number
   blur: number
   durationMs: number
+  /** the others have landed, and this one can still win something big */
+  hot?: boolean
   /** winning cells as `${reel}:${row}`, only once every reel has landed */
   hits: Set<string>
   art: Record<string, string>
@@ -17,7 +19,10 @@ const isHit = (row: number): boolean => props.hits.has(`${props.reel}:${row}`)
 </script>
 
 <template>
-  <div class="cr">
+  <div
+    class="cr"
+    :class="{ 'is-hot': hot }"
+  >
     <div
       :style="{
         transform: `translateY(${offsetY}px)`,
@@ -51,13 +56,16 @@ const isHit = (row: number): boolean => props.hits.has(`${props.reel}:${row}`)
 
 <style scoped>
 .cr { position: relative; flex: 1; overflow: hidden; }
+.is-hot::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; box-shadow: inset 0 0 0 5px #ffd23f, inset 0 0 34px #ffb300cc; }
 .cr-cell { display: grid; place-items: center; position: relative; transition: filter .2s; border-bottom: 2px solid rgba(255, 255, 255, .18); }
 .cr-cell svg { overflow: visible; }
 .is-dim { filter: brightness(.38) saturate(.6); }
 .is-hit { z-index: 2; }
 .is-hit svg { filter: drop-shadow(0 0 12px #fff59a); }
 @media (prefers-reduced-motion: no-preference) {
+  .is-hot::after { animation: cr-hot .5s ease-in-out infinite alternate; }
   .is-hit svg { animation: cr-pop .7s ease-in-out infinite alternate; }
 }
+@keyframes cr-hot { from { opacity: .55; } }
 @keyframes cr-pop { from { transform: scale(.96) rotate(-2deg); } to { transform: scale(1.12) rotate(2deg); } }
 </style>

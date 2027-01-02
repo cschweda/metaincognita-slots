@@ -11,6 +11,9 @@ import { useSlotsStore } from '../../app/stores/slots'
 import { Particles } from '../../app/utils/particles'
 import { fakeContext } from '../helpers-canvas'
 
+// wins here are made up after the spin, so the last reel never waits for them
+vi.mock('../../app/engine/lastReel', () => ({ lastReelOdds: () => null }))
+
 describe('Dragon\'s Hoard drawing', () => {
   it('paints the same valley every visit, with only valid numbers', () => {
     const a = fakeContext()

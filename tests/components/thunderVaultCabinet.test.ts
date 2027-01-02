@@ -136,7 +136,7 @@ describe('Thunder Vault cabinet', () => {
       store.spinOnce()
       await flushPromises()
       if (store.spinning) expect(boxes()).toEqual(before)
-      vi.advanceTimersByTime(3000)
+      vi.advanceTimersByTime(4400)
       await flushPromises()
       const orbs = store.lastOutcome!.grid.flatMap((col, r) => col.flatMap((s, row) => s === 'OR' ? [`${r}:${row}`] : []))
       expect(Object.keys(boxes()).sort()).toEqual(orbs.sort())

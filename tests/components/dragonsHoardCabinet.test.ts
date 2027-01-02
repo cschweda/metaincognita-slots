@@ -54,7 +54,7 @@ describe('Dragon\'s Hoard cabinet', () => {
     expect(at('message').text()).toBe('Good luck…')
     expect(at('paid').text()).toBe('…')
     expect(wrapper.find('.is-hit').exists()).toBe(false)
-    vi.advanceTimersByTime(1500)
+    vi.advanceTimersByTime(3000)
     await flushPromises()
     expect(at('paid').text()).toBe(String(store.lastOutcome!.totalPayout))
     expect(at('message').text()).toMatch(/You're (up|down)|broke even/)

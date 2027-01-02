@@ -22,7 +22,7 @@ async function setup(feature?: VideoFeatureState) {
   const play = async () => {
     store.spinOnce()
     await flushPromises()
-    vi.advanceTimersByTime(3000) // the reels stop
+    vi.advanceTimersByTime(4400) // the reels stop, even after a suspenseful last one
     await flushPromises()
     vi.advanceTimersByTime(3000) // the car arrives
     await flushPromises()

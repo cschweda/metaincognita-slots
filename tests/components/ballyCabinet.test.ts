@@ -67,7 +67,7 @@ describe('the vintage Bally cabinet', () => {
     expect(at('handle').attributes('disabled')).toBeDefined()
     await at('handle').trigger('click')
     expect(at('paid').text()).toBe('…')
-    await wait(2500)
+    await wait(4000)
     expect(store.spinning).toBe(false)
     expect(store.shownCreditBalance).toBe(before - 3 + store.lastOutcome!.totalPayout)
     expect(at('handle').classes()).not.toContain('is-pulled')
@@ -83,7 +83,7 @@ describe('the vintage Bally cabinet', () => {
     for (let i = 0; i < 40 && paid === 0; i++) {
       await at('spin').trigger('click')
       expect(w.findAll('[data-test="tray-coin"]')).toHaveLength(0)
-      await wait(2500)
+      await wait(4000)
       paid = store.lastOutcome!.totalPayout
       expect(w.findAll('[data-test="tray-coin"]')).toHaveLength(Math.min(30, paid))
     }
@@ -100,7 +100,7 @@ describe('the vintage Bally cabinet', () => {
     store.machineStates[SERIES_E_MULTIPLIER.id]!.progressive = { kind: 'single', value: 6000, coins: 0 }
     await flushPromises()
     expect(meter()).toBe('7,777')
-    await wait(2500)
+    await wait(4000)
     expect(meter()).toBe('6,000')
   })
 
@@ -125,7 +125,7 @@ describe('the vintage Bally cabinet', () => {
     const before = store.shownBankrollCents
     await at('handle').trigger('click')
     expect(store.shownBankrollCents).toBe(before - 1000)
-    await wait(3500)
+    await wait(5000)
     expect(store.spinning).toBe(false)
     await at('how').trigger('click')
     expect(at('how-text').text()).toContain('Lulus on all 8 reels')
