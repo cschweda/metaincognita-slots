@@ -3,7 +3,7 @@
 import { initMachineState, spin } from './index'
 import type { FeatureEvent, MachineDef, MachineSessionState, SpinOutcome } from './types'
 
-/** A big win pays at least this many times the bet. */
+/** A big win adds at least this many times the bet to what's already won. */
 export const BIG_WIN = 15
 
 /**
@@ -22,7 +22,7 @@ export function reelsStartBonus(def: MachineDef): boolean {
 }
 
 export interface LastReelOdds {
-  /** stops that would win big or start a bonus */
+  /** stops that would add a big win or start a bonus */
   good: number
   /** stops in all, each as likely as the next */
   of: number
@@ -39,14 +39,20 @@ export function lastReelOdds(def: MachineDef, out: SpinOutcome): LastReelOdds | 
   const after = draws.slice(last + 1).map(d => d.raw)
   const of = draws[last]!.range
   const big = BIG_WIN * out.coins
-  let good = 0
+  const pays: number[] = []
+  const starts: boolean[] = []
   for (let stop = 0; stop < of; stop++) {
     const raws = [...before, (stop + 0.5) / of, ...after]
     let i = 0
     const again = spin(def, stateFor(def, out), out.coins, () => raws[i++] ?? 0.5)
-    if (again.totalPayout >= big || again.featureEvents.some(e => STARTS.has(e.type))) good++
+    pays.push(again.totalPayout)
+    starts.push(again.featureEvents.some(e => STARTS.has(e.type)))
   }
-  return good === 0 || good === of ? null : { good, of }
+  // what every stop gives is won already, and the last reel doesn't decide it
+  const sure = Math.min(...pays)
+  const bonusSure = starts.every(Boolean)
+  const good = pays.filter((p, s) => p - sure >= big || (starts[s]! && !bonusSure)).length
+  return good === 0 ? null : { good, of }
 }
 
 function stateFor(def: MachineDef, out: SpinOutcome): MachineSessionState {

@@ -194,7 +194,7 @@ const wheelTruth = computed(() => {
       data-test="xray-suspense"
       class="rounded-lg border border-amber-500/30 bg-amber-500/5 px-2.5 py-1.5 text-amber-200/90 leading-snug"
     >
-      The last reel could still win big: {{ suspense.good }} of its {{ suspense.of }} stops would have paid at
+      The last reel could still win big: {{ suspense.good }} of its {{ suspense.of }} stops would have added at
       least {{ BIG_WIN }} times the bet{{ def !== null && reelsStartBonus(def) ? ' or started a bonus' : '' }}. That's the only time it slows down here.
     </p>
 

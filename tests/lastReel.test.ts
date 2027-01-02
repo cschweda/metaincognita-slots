@@ -32,6 +32,18 @@ describe('whether the last reel still decides something big', () => {
     expect(odds.good).toBeGreaterThan(0)
   })
 
+  it('is about what the last reel adds: seven of Big Lulu\'s eight crowns already pay', () => {
+    const def = get('big-lulu')
+    if (def.family !== 'bally-em') throw new Error('big-lulu is a Bally')
+    const row = def.strips.map(s => ((s.indexOf('LU') - 1 + def.stops) % def.stops + 0.5) / def.stops)
+    const crowns = def.strips[7]!.filter(s => s === 'LU').length
+    expect(lastReelOdds(def, rig(def, row))).toEqual({ good: crowns, of: def.stops })
+    // and a big win that's safe whatever it does isn't suspense
+    const five = row.map((r, i) => i < 5 ? r : (def.strips[i]!.findIndex((_, s) => def.strips[i]![(s + 1) % def.stops] === 'OR') + 0.5) / def.stops)
+    expect(rig(def, five).totalPayout).toBeGreaterThan(BIG_WIN)
+    expect(lastReelOdds(def, rig(def, five))).toBeNull()
+  })
+
   it.each(machines.map(d => [d.id, d] as const))('%s: the odds don\'t depend on where the last reel really stopped', (_, def) => {
     const rand = mulberry32(7)
     let seen = 0
