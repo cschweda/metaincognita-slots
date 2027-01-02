@@ -1,7 +1,9 @@
 // app/composables/useReelSpin.ts
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { lastReelOdds } from '~/engine/lastReel'
 import { useSlotsStore } from '~/stores/slots'
 import { useReducedMotion } from '~/composables/useReducedMotion'
+import { tone } from '~/utils/audio'
 import { stopTune } from '~/utils/machineMusic'
 import { voiceFor } from '~/utils/soundBank'
 
@@ -9,6 +11,8 @@ export const REEL_CELL_PX = 96
 export const REEL_GAP_PX = 8
 const STRIDE = REEL_CELL_PX + REEL_GAP_PX
 const BUFFER = 16 // filler cells above the landing window
+/** How much longer the last reel turns when it can still win something big. */
+export const SUSPENSE_MS = 1400
 /** A press this soon after the first is a double click, not a wish to stop. */
 const STOP_AFTER_MS = 250
 
@@ -57,6 +61,8 @@ export function useReelSpin(opts: ReelSpinOptions) {
   const blur = ref<number[]>(Array(opts.reelCount()).fill(0))
   const durationMs = ref<number[]>(Array(opts.reelCount()).fill(0))
   const revealed = ref(opts.reelCount())
+  /** the one reel everything now depends on, or -1 */
+  const hot = ref(-1)
   let timers: ReturnType<typeof setTimeout>[] = []
   // What the glass shows at rest, so a 'down' spin starts from it.
   let shown = opts.grid().map(col => [...col])
@@ -85,6 +91,7 @@ export function useReelSpin(opts: ReelSpinOptions) {
   let started = 0
   function settle() {
     canStopReels.value = false
+    hot.value = -1
     buffer.value = []
     offsetY.value = Array(opts.reelCount()).fill(0)
     blur.value = Array(opts.reelCount()).fill(0)
@@ -109,23 +116,35 @@ export function useReelSpin(opts: ReelSpinOptions) {
     }
 
     revealed.value = 0
+    hot.value = -1
     canStopReels.value = true
     started = performance.now()
     const durations = Array.from({ length: opts.reelCount() }, (_, r) => 1100 + r * 220)
-    const landing = BUFFER * stride
+    // The last reel takes longer only when it can still win something big. It gets more symbols
+    // to turn through as well, so it sets off at its usual speed and gives nothing away.
+    const cells = durations.map(() => BUFFER)
+    const last = durations.length - 1
+    const out = store.lastOutcome
+    const suspense = last > 0 && store.currentDef !== null && out?.machineId === store.currentDef.id
+      && lastReelOdds(store.currentDef, out) !== null
+    if (suspense) {
+      const usual = durations[last]!
+      durations[last] = usual + SUSPENSE_MS
+      cells[last] = Math.round(BUFFER * durations[last]! / usual)
+    }
     // 'down' first jumps (no transition) to the old symbols at the strip's far end
     durationMs.value = down ? durations.map(() => 0) : durations
     buffer.value = Array.from({ length: opts.reelCount() }, (_, r) => {
-      const b = Array.from({ length: BUFFER }, pick)
+      const b = Array.from({ length: cells[r]! }, pick)
       return down ? [...b.slice(opts.visibleRows), ...(shown[r] ?? [])] : b
     })
-    offsetY.value = Array(opts.reelCount()).fill(down ? -(BUFFER - opts.visibleRows + (opts.grid()[0]?.length ?? 0)) * stride : 0)
+    offsetY.value = cells.map(n => down ? -(n - opts.visibleRows + (opts.grid()[0]?.length ?? 0)) * stride : 0)
     blur.value = Array(opts.reelCount()).fill(0)
     voice.value.spinStart(store.currentMachineId ?? undefined, opts.reelCount(), store.lastOutcome?.coinsIn ?? 0)
 
     timers.push(setTimeout(() => {
       durationMs.value = durations
-      offsetY.value = offsetY.value.map(() => down ? 0 : -landing)
+      offsetY.value = cells.map(n => down ? 0 : -n * stride)
       blur.value = blur.value.map(() => 2)
     }, down ? 40 : 16))
     for (let r = 0; r < opts.reelCount(); r++) {
@@ -136,6 +155,11 @@ export function useReelSpin(opts: ReelSpinOptions) {
       timers.push(setTimeout(() => {
         revealed.value = r + 1
         voice.value.reelStop(r, opts.reelCount())
+        if (suspense && r === last - 1) {
+          hot.value = last
+          // seven rising notes, each on its own timer so a quick stop cuts them off
+          for (let n = 0; n < 7; n++) timers.push(setTimeout(() => tone(294 * 2 ** (n / 6), 0.16, 0.05, 'triangle'), n * 210))
+        }
         if (r === opts.reelCount() - 1) {
           store.revealDone()
           settle() // collapse the buffer: strips === grid (exact outcome, clean a11y tree)
@@ -161,5 +185,5 @@ export function useReelSpin(opts: ReelSpinOptions) {
     store.revealDone()
   })
 
-  return { strips, offsetY, blur, durationMs, revealed, cellPx: REEL_CELL_PX, gapPx: REEL_GAP_PX, stride, visibleRows: opts.visibleRows, buffer: BUFFER }
+  return { strips, offsetY, blur, durationMs, revealed, hot, cellPx: REEL_CELL_PX, gapPx: REEL_GAP_PX, stride, visibleRows: opts.visibleRows, buffer: BUFFER }
 }

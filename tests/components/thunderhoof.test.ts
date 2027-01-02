@@ -20,7 +20,7 @@ function setup(feature?: VideoFeatureState) {
   const play = async () => {
     store.spinOnce()
     await flushPromises()
-    vi.advanceTimersByTime(3000)
+    vi.advanceTimersByTime(4400)
     await flushPromises()
   }
   return { store, w, play }

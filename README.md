@@ -4,8 +4,8 @@
 
 # Metaincognita Slots
 
-![version](https://img.shields.io/badge/version-0.36.0-d4a847)
-![tests](https://img.shields.io/badge/tests-1302%20passing-16a34a)
+![version](https://img.shields.io/badge/version-0.37.0-d4a847)
+![tests](https://img.shields.io/badge/tests-1323%20passing-16a34a)
 [![ci](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml/badge.svg)](https://github.com/cschweda/metaincognita-slots/actions/workflows/ci.yml)
 ![nuxt 4](https://img.shields.io/badge/nuxt-4-00dc82)
 ![typescript strict](https://img.shields.io/badge/typescript-strict-3178c6)
@@ -18,7 +18,7 @@ machine archetypes, then see exactly what the casino never shows you: the
 reel strips, the Telnaes virtual-reel weights, the near misses,
 and the precise mathematics of the house edge.
 
-**Status: v0.36.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
+**Status: v0.37.0.** Seventeen machines, X-ray mode, PAR sheets (each machine's
 internal math card: pays, odds, reel maps), session history, a
 count room that sends 1,000 pretend people to a machine, and a rack of fourteen
 pamphlets on what the floor never tells you.
@@ -26,6 +26,8 @@ pamphlets on what the floor never tells you.
 The machines are getting looks to match their era, one at a time: modern ones
 look like today's bright video slots, vintage ones look faded and scratched.
 
+- **0.37.0** adds **honest suspense**: the last reel takes longer only when it can still win something
+  big, and the X-ray says how many of its stops would have.
 - **0.36.0** turns the lessons into a **rack of casino pamphlets**, each answering a plain question,
   and the Sim Lab into **the count room**, where you watch what happens to 1,000 people.
 - **0.35.0** adds **quick stop**: press Spin again and the reels land at once.

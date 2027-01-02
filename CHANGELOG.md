@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.37.0] - 2027-01-01
+
+### Added
+- **Honest suspense.** When the last reel can still finish a win of 15 times the bet or more, or
+  start a bonus, it glows and takes a little longer. It never does when it couldn't, and it never
+  hints at the result. The X-ray says how many of its stops would have done it. Quick stop skips
+  it, and it stays off if your device asks for less motion.
+
 ## [0.36.0] - 2027-01-01
 
 ### Changed

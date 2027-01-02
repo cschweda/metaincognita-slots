@@ -27,7 +27,7 @@ const def = computed(() => store.currentDef as StepperMachineDef | null)
 const theme = CLASSIC_THEMES[store.currentMachineId ?? ''] ?? CLASSIC_THEMES['diamond-doubler']!
 const { labelFor } = useReelSymbols(def)
 const { canSpin, stuck } = useSpinControls()
-const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
+const { strips, offsetY, blur, durationMs, revealed, hot } = useReelSpin({
   reelCount: () => REELS,
   visibleRows: 3,
   grid: () => {
@@ -146,6 +146,7 @@ const atMax = computed(() => store.currentBet === def.value?.maxCoins)
         :offset-y="offsetY[r] ?? 0"
         :blur="blur[r] ?? 0"
         :duration-ms="durationMs[r] ?? 0"
+        :hot="hot === r"
         :hits="hits"
         :art="theme.symbols"
         :label-for="labelFor"

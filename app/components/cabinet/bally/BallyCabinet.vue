@@ -54,7 +54,7 @@ const { labelFor } = useReelSymbols(def)
 const { canSpin, spin, stuck } = useSpinControls()
 const reels = def.value?.strips.length ?? 5
 
-const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
+const { strips, offsetY, blur, durationMs, revealed, hot } = useReelSpin({
   reelCount: () => reels,
   visibleRows: 3,
   grid: () => {
@@ -353,6 +353,7 @@ onBeforeUnmount(() => {
               :offset-y="offsetY[r] ?? 0"
               :blur="blur[r] ?? 0"
               :duration-ms="durationMs[r] ?? 0"
+              :hot="hot === r"
               :hits="hits"
               :art="BALLY_SYMBOLS"
               :label-for="labelFor"

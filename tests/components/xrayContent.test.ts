@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import XrayContent from '../../app/components/game/XrayContent.vue'
+import { lastReelOdds } from '../../app/engine/lastReel'
 import { useSlotsStore } from '../../app/stores/slots'
 
 const stubs = { UIcon: true, LazyGameXrayParkedPanel: true }
@@ -38,5 +40,24 @@ describe('XrayContent', () => {
       // settling onto the line is averaging, not the edge at work
       expect(w.text()).not.toContain('house edge doing its work')
     }
+  })
+
+  it('says why the last reel slowed down, and nothing when it didn\'t', async () => {
+    const store = useSlotsStore()
+    store.startSession(100_000_000)
+    store.selectMachine('dragons-hoard')
+    const w = mount(XrayContent, { global: { stubs } })
+    const seen = new Set<boolean>()
+    for (let i = 0; i < 400 && seen.size < 2; i++) {
+      store.spinOnce()
+      store.revealDone()
+      await nextTick()
+      const odds = lastReelOdds(store.currentDef!, store.lastOutcome!)
+      const note = w.find('[data-test="xray-suspense"]')
+      expect(note.exists()).toBe(odds !== null)
+      if (odds !== null) expect(note.text()).toContain(`${odds.good} of its ${odds.of} stops`)
+      seen.add(odds !== null)
+    }
+    expect(seen.size).toBe(2)
   })
 })

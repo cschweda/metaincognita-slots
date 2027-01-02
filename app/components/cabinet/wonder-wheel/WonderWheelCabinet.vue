@@ -51,7 +51,7 @@ watch(() => store.lastOutcome, () => {
   const out = ownOutcome()
   if (out !== null && out.grid.length === REELS) lastGrid.value = out.grid
 }, { immediate: true, flush: 'sync' }) // sync: the strips must never lag the booked outcome
-const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
+const { strips, offsetY, blur, durationMs, revealed, hot } = useReelSpin({
   reelCount: () => REELS,
   visibleRows: 3,
   grid: () => lastGrid.value ?? def.value?.physicalStrips.map(s => [s[s.length - 1]!, s[0]!, s[1]!]) ?? [],
@@ -299,6 +299,7 @@ onBeforeUnmount(() => {
             :offset-y="offsetY[r] ?? 0"
             :blur="blur[r] ?? 0"
             :duration-ms="durationMs[r] ?? 0"
+            :hot="hot === r"
             :hits="hits"
             :art="WHEEL_SYMBOLS"
             :label-for="labelFor"

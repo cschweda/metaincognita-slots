@@ -91,7 +91,7 @@ const grid = computed<string[][]>(() => {
     && g[0]!.every(s => [1, 2].some(r => !g[r]!.includes(s) && !(d.wildSymbol !== null && g[r]!.includes(d.wildSymbol))))
   return window(d.strips[0]!.findIndex((_, from) => quiet(window(from))))
 })
-const { strips, offsetY, blur, durationMs, revealed } = useReelSpin({
+const { strips, offsetY, blur, durationMs, revealed, hot } = useReelSpin({
   reelCount: () => REELS,
   visibleRows: ROWS.length,
   grid: () => grid.value,
@@ -379,6 +379,7 @@ onBeforeUnmount(() => {
             :offset-y="offsetY[r] ?? 0"
             :blur="blur[r] ?? 0"
             :duration-ms="durationMs[r] ?? 0"
+            :hot="hot === r"
             :hits="hits"
             :art="theme.symbols"
             :label-for="labelFor"
